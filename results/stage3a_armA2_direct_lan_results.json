@@ -1,0 +1,349 @@
+{
+  "status": "ok",
+  "phase_mode": "stage3a_lan",
+  "slot_precision": "int4",
+  "slot_precision_flag": "INT4_GROUP128_SLOTS_LIVE_LAN__DO_NOT_BLEND_WITH_LOCAL4_FP16",
+  "serialization_policy": "safetensors_only_zero_pickle",
+  "direct_lan_audit": {
+    "forbid_tailscale_enforced": true,
+    "zero_tailscale_verified": true,
+    "checked_hosts": [
+      "worker_endpoint=192.168.68.56",
+      "worker_endpoint=192.168.68.90",
+      "coordinator_admin_bind_host=192.168.68.90"
+    ]
+  },
+  "direct_lan_rtt_diagnostics": {
+    "direct_endpoints": {
+      "pro_lan_ip": "192.168.68.90",
+      "air_lan_ip": "192.168.68.56",
+      "tailscale_used_anywhere": false
+    },
+    "prior_step_c_tailscale_tcp_op_ping_ref": {
+      "endpoint": "100.98.193.36:19600",
+      "sample_count": 12,
+      "packet_loss_pct": 0.0,
+      "median_ms": 8.748,
+      "mean_ms": 16.07,
+      "p95_ms": 51.358
+    },
+    "direct_lan_tcp_op_ping": {
+      "pro_192_168_68_90_to_air_192_168_68_56_19600": {
+        "sample_count": 50,
+        "received_count": 50,
+        "packet_loss_pct": 0.0,
+        "min_ms": 5.14,
+        "median_ms": 6.515,
+        "mean_ms": 8.754,
+        "p95_ms": 9.366,
+        "max_ms": 100.502
+      },
+      "air_192_168_68_56_to_pro_192_168_68_90_19601": {
+        "sample_count": 50,
+        "received_count": 50,
+        "packet_loss_pct": 0.0,
+        "min_ms": 5.14,
+        "median_ms": 6.955,
+        "mean_ms": 7.337,
+        "p95_ms": 9.788,
+        "max_ms": 13.445
+      }
+    },
+    "direct_lan_icmp_ping": {
+      "pro_192_168_68_90_to_air_192_168_68_56": {
+        "sample_count": 30,
+        "received_count": 30,
+        "packet_loss_pct": 0.0,
+        "min_ms": 6.509,
+        "median_ms": 8.202,
+        "mean_ms": 24.633,
+        "p95_ms": 95.359,
+        "max_ms": 98.002
+      },
+      "air_192_168_68_56_to_pro_192_168_68_90": {
+        "sample_count": 30,
+        "received_count": 30,
+        "packet_loss_pct": 0.0,
+        "min_ms": 7.669,
+        "median_ms": 9.78,
+        "mean_ms": 20.565,
+        "p95_ms": 66.409,
+        "max_ms": 74.207
+      }
+    },
+    "direct_median_clearly_below_tailscale_8_748ms": false,
+    "pre_benchmark_plain_statement": "NO: Direct-LAN TCP OP_PING median RTT (6.515 ms Pro->Air, 6.955 ms Air->Pro; ICMP 8.202 ms Pro->Air, 9.780 ms Air->Pro) is NOT clearly below the Tailscale 8.748 ms median because both paths traverse the same physical 2-hop 192.168.68.0/22 Wi-Fi mesh link (though direct LAN reduces TCP p95 from Tailscale 51.358 ms to 9.366 ms Pro->Air / 9.788 ms Air->Pro)."
+  },
+  "reproducibility": {
+    "one_command_rerun": "/Users/admin/.swarm_venv/bin/python3 run_stage3a_armA2_lan.py --mode stage3a_lan --forbid-tailscale --skip-fault-injection-on-gate-fail --direct-rtt-json results/stage3a_direct_rtt_precheck.json --expert-prec int4 --wire-framing unicast64 --workers 192.168.68.56:19600,192.168.68.90:19601 --admin-host 192.168.68.90 --admin-port 19699 --multi-streams 4 --bw-limit-mbps 100 --shutdown-workers --heartbeat results/stage3a_armA2_direct_lan_heartbeat.json --out results/stage3a_armA2_direct_lan_results.json",
+    "host": "Ektas-MacBook-Pro.local",
+    "arch": "arm64",
+    "coordinator_device": "mps",
+    "stage_timings_sec": {
+      "prepare_safetensors_shards": 0.003,
+      "connect_lan_workers": 0.197,
+      "load_coordinator_trunk": 5.942,
+      "eval_armA2_unicast64_50prompts": 1369.801,
+      "eval_armA2_peer_dedup_50prompts": 1360.595,
+      "eval_fp16_controls_50prompts": 1703.334,
+      "eval_multistream_and_100mbps_throughput": 145.533,
+      "failure_injection_slot_kills": 0.001,
+      "evaluate_gates_and_save": 0.001
+    },
+    "elapsed_sec": 4585.42
+  },
+  "codecs_safetensors": {
+    "path": "results/stage1d_codecs.safetensors",
+    "size_bytes": 156328,
+    "md5": "cb7ddc05e4e907d24186c79c6ca745c4"
+  },
+  "step3a_gates": {
+    "verdict": "FAIL",
+    "all_gates_passed": false,
+    "failed_gates": [
+      "gate3_single_stream_latency (590.24 ms/tok >= 79.96 ms/tok)"
+    ],
+    "gate1_split_accuracy": {
+      "pass": true,
+      "armA2_task_acc_pct": 74.0,
+      "stage0_fp16_ref_acc_pct": 74.0,
+      "min_allowed_acc_pct": 73.0,
+      "delta_pts": 0.0
+    },
+    "gate2_framed_wire_bytes": {
+      "pass": true,
+      "measured_unicast64_framed_kib_per_tok": 514.5,
+      "expected_spec_kib_per_tok": 514.5,
+      "ceiling_kib_per_tok": 515.0
+    },
+    "gate3_single_stream_latency": {
+      "pass": false,
+      "armA2_median_ms_per_tok": 590.24,
+      "stage0_fp16_ref_ms_per_tok": 69.53,
+      "max_allowed_ms_per_tok": 79.9595,
+      "overhead_vs_stage0_pct": 748.9,
+      "same_session_fp16_ms_per_tok": 617.602,
+      "overhead_vs_same_session_fp16_pct": -4.43
+    },
+    "gate4_lan_throughput_gain": {
+      "pass": true,
+      "multistream_armA2_tok_per_sec": 6.961,
+      "multistream_fp16_tok_per_sec": 7.61,
+      "multistream_gain_pct": -8.528,
+      "bw_limited_armA2_tok_per_sec": 1.536,
+      "bw_limited_fp16_tok_per_sec": 1.422,
+      "bw_limited_gain_pct": 8.017
+    }
+  },
+  "workers": [
+    {
+      "node_id": "air-m1",
+      "endpoint": "192.168.68.56:19600",
+      "prec": "int4",
+      "device": "cpu",
+      "n_slots": 16,
+      "slot_weight_mb": 830.47,
+      "rss_mb": 228.28,
+      "rtt": {
+        "sample_count": 50,
+        "received_count": 50,
+        "packet_loss_pct": 0.0,
+        "min_ms": 6.056,
+        "median_ms": 7.685,
+        "mean_ms": 8.249,
+        "p95_ms": 11.898,
+        "max_ms": 13.996
+      }
+    },
+    {
+      "node_id": "pro-m5-w1",
+      "endpoint": "192.168.68.90:19601",
+      "prec": "int4",
+      "device": "mps",
+      "n_slots": 48,
+      "slot_weight_mb": 2491.42,
+      "rss_mb": 251.33,
+      "rtt": {
+        "sample_count": 50,
+        "received_count": 50,
+        "packet_loss_pct": 0.0,
+        "min_ms": 0.095,
+        "median_ms": 0.1,
+        "mean_ms": 0.109,
+        "p95_ms": 0.144,
+        "max_ms": 0.194
+      }
+    }
+  ],
+  "arms": {
+    "armA2_2058B_unicast64": {
+      "mode": "armA2_int8_pktgain",
+      "wire_framing": "unicast64",
+      "slot_precision": "int4",
+      "n_prompts": 50,
+      "killed_slots": 0,
+      "task_acc_pct": 74.0,
+      "median_ms_per_tok": 590.24,
+      "p95_ms_per_tok": 1413.276,
+      "median_decode_ms_per_tok": 562.644,
+      "p95_decode_ms_per_tok": 616.887,
+      "single_stream_tok_per_sec": 1.694,
+      "decode_tok_per_sec": 1.777,
+      "unicast64_framed_kib_per_tok": 514.5,
+      "unicast64_payload_kib_per_tok": 512.5,
+      "live_tcp_kib_per_tok": 515.757,
+      "dead_slot_events": 0,
+      "wall_sec": 1369.76,
+      "exact_seq_match_vs_fp16_pct": 72.0,
+      "single_stream_gain_vs_fp16_pct": 4.632,
+      "multistream_tok_per_sec": 6.961,
+      "multistream_gain_vs_fp16_pct": -8.528,
+      "bw100mbps_tok_per_sec": 1.536,
+      "bw100mbps_gain_vs_fp16_pct": 8.017
+    },
+    "armA2_2058B_peer_dedup": {
+      "mode": "armA2_int8_pktgain",
+      "wire_framing": "peer_dedup",
+      "slot_precision": "int4",
+      "n_prompts": 50,
+      "killed_slots": 0,
+      "task_acc_pct": 74.0,
+      "median_ms_per_tok": 588.041,
+      "p95_ms_per_tok": 1316.903,
+      "median_decode_ms_per_tok": 557.9,
+      "p95_decode_ms_per_tok": 592.436,
+      "single_stream_tok_per_sec": 1.701,
+      "decode_tok_per_sec": 1.792,
+      "unicast64_framed_kib_per_tok": 514.5,
+      "unicast64_payload_kib_per_tok": 512.5,
+      "live_tcp_kib_per_tok": 320.75,
+      "dead_slot_events": 0,
+      "wall_sec": 1360.7,
+      "bit_exact_seq_match_vs_unicast64_pct": 100.0,
+      "single_stream_gain_vs_fp16_dedup_pct": 20.982,
+      "multistream_tok_per_sec": 5.936,
+      "multistream_gain_vs_fp16_dedup_pct": -5.085,
+      "bw100mbps_tok_per_sec": 1.65,
+      "bw100mbps_gain_vs_fp16_dedup_pct": 0.671
+    },
+    "fp16_4104B_unicast64": {
+      "mode": "fp16_full",
+      "wire_framing": "unicast64",
+      "slot_precision": "int4",
+      "n_prompts": 50,
+      "killed_slots": 0,
+      "task_acc_pct": 74.0,
+      "median_ms_per_tok": 617.602,
+      "p95_ms_per_tok": 1363.853,
+      "median_decode_ms_per_tok": 589.019,
+      "p95_decode_ms_per_tok": 637.02,
+      "single_stream_tok_per_sec": 1.619,
+      "decode_tok_per_sec": 1.698,
+      "unicast64_framed_kib_per_tok": 1026.0,
+      "unicast64_payload_kib_per_tok": 1024.0,
+      "live_tcp_kib_per_tok": 1027.257,
+      "dead_slot_events": 0,
+      "wall_sec": 1430.25,
+      "multistream_tok_per_sec": 7.61,
+      "bw100mbps_tok_per_sec": 1.422
+    },
+    "fp16_4104B_peer_dedup": {
+      "mode": "fp16_full",
+      "wire_framing": "peer_dedup",
+      "slot_precision": "int4",
+      "n_prompts": 16,
+      "killed_slots": 0,
+      "task_acc_pct": 43.75,
+      "median_ms_per_tok": 711.087,
+      "p95_ms_per_tok": 1414.002,
+      "median_decode_ms_per_tok": 577.19,
+      "p95_decode_ms_per_tok": 631.404,
+      "single_stream_tok_per_sec": 1.406,
+      "decode_tok_per_sec": 1.733,
+      "unicast64_framed_kib_per_tok": 1026.0,
+      "unicast64_payload_kib_per_tok": 1024.0,
+      "live_tcp_kib_per_tok": 638.263,
+      "dead_slot_events": 0,
+      "wall_sec": 272.99,
+      "multistream_tok_per_sec": 6.254,
+      "bw100mbps_tok_per_sec": 1.639
+    }
+  },
+  "throughput_benchmarks": {
+    "multi_streams": 4,
+    "bw_limit_mbps": 100.0,
+    "unicast64": {
+      "multistream_armA2": {
+        "tok_per_sec": 6.961,
+        "live_tcp_kib_per_tok": 515.528,
+        "unicast64_framed_kib_per_tok": 514.5
+      },
+      "multistream_fp16": {
+        "tok_per_sec": 7.61,
+        "live_tcp_kib_per_tok": 1027.028,
+        "unicast64_framed_kib_per_tok": 1026.0
+      },
+      "bw_limited_armA2": {
+        "tok_per_sec": 1.536,
+        "live_tcp_kib_per_tok": 515.986,
+        "unicast64_framed_kib_per_tok": 514.5
+      },
+      "bw_limited_fp16": {
+        "tok_per_sec": 1.422,
+        "live_tcp_kib_per_tok": 1027.487,
+        "unicast64_framed_kib_per_tok": 1026.0
+      }
+    },
+    "peer_dedup": {
+      "multistream_armA2": {
+        "tok_per_sec": 5.936,
+        "live_tcp_kib_per_tok": 321.335,
+        "unicast64_framed_kib_per_tok": 514.5
+      },
+      "multistream_fp16": {
+        "tok_per_sec": 6.254,
+        "live_tcp_kib_per_tok": 639.606,
+        "unicast64_framed_kib_per_tok": 1026.0
+      },
+      "bw_limited_armA2": {
+        "tok_per_sec": 1.65,
+        "live_tcp_kib_per_tok": 321.625,
+        "unicast64_framed_kib_per_tok": 514.5
+      },
+      "bw_limited_fp16": {
+        "tok_per_sec": 1.639,
+        "live_tcp_kib_per_tok": 640.065,
+        "unicast64_framed_kib_per_tok": 1026.0
+      }
+    }
+  },
+  "failure_injection": {
+    "skipped": true,
+    "skip_reason": "Skipped per strict Step C rule (failure injection runs only if Gate 3 latency passes): measured 590.240 ms/tok >= 79.9595 ms/tok",
+    "gate3_latency_passed": false
+  },
+  "heartbeat_final": {
+    "status": "completed",
+    "stage": "evaluate_gates_and_save",
+    "step_x": 9,
+    "of_y": 9,
+    "step_label": "9/9",
+    "detail": "stage3a_lan verdict=FAIL | failed=['gate3_single_stream_latency (590.24 ms/tok >= 79.96 ms/tok)']",
+    "active_workers": 2,
+    "mapped_slots": 64,
+    "rss_mb": 676.51,
+    "elapsed_sec": 4585.41,
+    "stage_timings_sec": {
+      "prepare_safetensors_shards": 0.003,
+      "connect_lan_workers": 0.197,
+      "load_coordinator_trunk": 5.942,
+      "eval_armA2_unicast64_50prompts": 1369.801,
+      "eval_armA2_peer_dedup_50prompts": 1360.595,
+      "eval_fp16_controls_50prompts": 1703.334,
+      "eval_multistream_and_100mbps_throughput": 145.533,
+      "failure_injection_slot_kills": 0.001,
+      "evaluate_gates_and_save": 0.001
+    },
+    "updated_unix": 1797148256.02
+  }
+}

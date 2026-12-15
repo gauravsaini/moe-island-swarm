@@ -1,0 +1,26 @@
+{
+  "status": "completed",
+  "pid": 24378,
+  "host": "Ektas-MacBook-Pro.local",
+  "updated_unix": 1797119992.65,
+  "updated_iso": "2026-12-13T10:59:52+1100",
+  "elapsed_sec": 4596.18,
+  "step_x": 28,
+  "step_y": 28,
+  "progress_pct": 100.0,
+  "current_stage": "done",
+  "detail": "FAIL (best <=1,048 B is armE2_ef_pred_delta_int4_perchannel_g512 at 1040.0 B framed: PPL delta +5.15%)",
+  "rss_mb": 28115.35,
+  "stage_timings_sec": {
+    "load_model_corpora_and_safetensors": 21.446,
+    "eval_uncompressed_ceiling": 128.908,
+    "pca_and_holdout_mse_from_saved": 135.835,
+    "armA_fullrank_quantization": 1354.119,
+    "armD_adapter_training_strength": 815.828,
+    "armB_combine_only": 816.213,
+    "armC_partial_layers_and_compounding": 430.321,
+    "armE_error_feedback": 739.022,
+    "inversion_probe": 150.919,
+    "codec_latency_bench": 3.571
+  }
+}

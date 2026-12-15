@@ -1,0 +1,24 @@
+{
+  "status": "completed",
+  "stage": "evaluate_gates_and_save",
+  "step_x": 9,
+  "of_y": 9,
+  "step_label": "9/9",
+  "detail": "stage3a_local4 verdict=PASS | failed=[]",
+  "active_workers": 4,
+  "mapped_slots": 64,
+  "rss_mb": 585.81,
+  "elapsed_sec": 469.12,
+  "stage_timings_sec": {
+    "prepare_safetensors_shards": 0.003,
+    "spawn_local4_workers": 4.603,
+    "load_coordinator_trunk": 2.294,
+    "eval_armA2_unicast64_50prompts": 119.504,
+    "eval_armA2_peer_dedup_50prompts": 117.866,
+    "eval_fp16_controls_50prompts": 139.475,
+    "eval_multistream_and_100mbps_throughput": 35.993,
+    "failure_injection_slot_kills": 49.378,
+    "evaluate_gates_and_save": 0.0
+  },
+  "updated_unix": 1797134445.46
+}

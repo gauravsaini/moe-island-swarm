@@ -1,0 +1,19 @@
+{
+  "status": "completed",
+  "stage": "save_3a0_codec_json",
+  "step_x": 4,
+  "of_y": 4,
+  "step_label": "4/4",
+  "detail": "3a0_isolated_codec_timing_complete",
+  "active_workers": 0,
+  "mapped_slots": 0,
+  "rss_mb": 59.11,
+  "elapsed_sec": 1.28,
+  "stage_timings_sec": {
+    "load_calibrated_scales": 0.02,
+    "benchmark_armA2_batch_numpy": 0.559,
+    "benchmark_full_token_16layer_and_fp16_control": 0.698,
+    "save_3a0_codec_json": 0.0
+  },
+  "updated_unix": 1797153706.13
+}

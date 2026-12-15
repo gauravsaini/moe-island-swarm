@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760.00 480.00" width="760.00" height="480.00">
+  <rect x="0.00" y="0.00" width="760.00" height="480.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/>
+  <text x="380.00" y="20.00" font-family="Helvetica, Arial, sans-serif" font-size="11.00" font-weight="bold" fill="#1F2328" text-anchor="middle">OLMoE-1B-7B Stage v2 Routing Physics Audit (6,208 Disjoint Real Tokens)</text>
+  <text x="204.00" y="36.00" font-family="Helvetica, Arial, sans-serif" font-size="8.60" font-weight="bold" fill="#1F2328" text-anchor="middle">(a) Expert Popularity: Vertical Slots vs Per-Layer (WT2 4,096 tok)</text>
+  <rect x="54.00" y="46.00" width="300.00" height="168.00" fill="#FAFAFA" stroke="#9CA3AF" stroke-width="0.90"/>
+  <line x1="54.00" y1="214.00" x2="354.00" y2="214.00" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="49.00" y="217.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">0%</text>
+  <line x1="54.00" y1="172.00" x2="354.00" y2="172.00" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="49.00" y="175.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">25%</text>
+  <line x1="54.00" y1="130.00" x2="354.00" y2="130.00" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="49.00" y="133.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">50%</text>
+  <line x1="54.00" y1="88.00" x2="354.00" y2="88.00" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="49.00" y="91.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">75%</text>
+  <line x1="54.00" y1="46.00" x2="354.00" y2="46.00" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="49.00" y="49.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">100%</text>
+  <text x="91.50" y="226.00" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="normal" fill="#4B5563" text-anchor="middle">8</text>
+  <text x="129.00" y="226.00" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="normal" fill="#4B5563" text-anchor="middle">16</text>
+  <text x="204.00" y="226.00" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="normal" fill="#4B5563" text-anchor="middle">32</text>
+  <text x="279.00" y="226.00" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="normal" fill="#4B5563" text-anchor="middle">48</text>
+  <text x="316.50" y="226.00" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="normal" fill="#4B5563" text-anchor="middle">56</text>
+  <text x="354.00" y="226.00" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="normal" fill="#4B5563" text-anchor="middle">64</text>
+  <polyline points="58.69,211.38 72.75,203.50 91.50,193.00 129.00,172.00 204.00,130.00 279.00,88.00 316.50,67.00 354.00,46.00" fill="none" stroke="#9CA3AF" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3,2"/>
+  <polyline points="58.69,210.09 72.75,200.44 91.50,187.93 129.00,165.52 204.00,121.73 279.00,82.41 316.50,62.85 354.00,46.00" fill="none" stroke="#D55E00" stroke-width="1.60" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="58.69,206.88 72.75,191.12 91.50,175.83 129.00,150.14 204.00,105.47 279.00,67.74 316.50,53.49 354.00,46.00" fill="none" stroke="#0072B2" stroke-width="1.80" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="58.69" cy="206.88" r="2.70" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="72.75" cy="191.12" r="2.70" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="91.50" cy="175.83" r="2.70" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="129.00" cy="150.14" r="2.70" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="204.00" cy="105.47" r="2.70" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="279.00" cy="67.74" r="2.70" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="316.50" cy="53.49" r="2.70" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="354.00" cy="46.00" r="2.70" fill="#0072B2" stroke="#FFFFFF" stroke-width="1.00"/>
+  <rect x="62.00" y="54.00" width="174.00" height="44.00" rx="3.00" ry="3.00" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="0.70"/>
+  <text x="68.00" y="65.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="bold" fill="#0072B2" text-anchor="start">Blue: Per-layer OOD hotness</text>
+  <text x="68.00" y="77.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#D55E00" text-anchor="start">Orange: Vertical-slot OOD hotness</text>
+  <text x="68.00" y="89.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#6B7280" text-anchor="start">Dashed: Uniform load-balanced line</text>
+  <text x="575.00" y="36.00" font-family="Helvetica, Arial, sans-serif" font-size="8.60" font-weight="bold" fill="#1F2328" text-anchor="middle">(b) Cross-Layer Co-Routing Stickiness vs 12.5% Uniform</text>
+  <rect x="418.00" y="46.00" width="314.00" height="168.00" fill="#FAFAFA" stroke="#9CA3AF" stroke-width="0.90"/>
+  <line x1="418.00" y1="214.00" x2="732.00" y2="214.00" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="413.00" y="217.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="end">0.0%</text>
+  <line x1="418.00" y1="189.29" x2="732.00" y2="189.29" stroke="#059669" stroke-width="0.90" stroke-linecap="round" stroke-dasharray="3,2"/>
+  <text x="413.00" y="192.29" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="end">12.5%</text>
+  <line x1="418.00" y1="164.59" x2="732.00" y2="164.59" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="413.00" y="167.59" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="end">25.0%</text>
+  <line x1="418.00" y1="115.18" x2="732.00" y2="115.18" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="413.00" y="118.18" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="end">50.0%</text>
+  <line x1="418.00" y1="65.76" x2="732.00" y2="65.76" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="413.00" y="68.76" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="end">75.0%</text>
+  <rect x="432.20" y="189.53" width="23.55" height="24.47" fill="#9CA3AF" stroke="#374151" stroke-width="0.50"/>
+  <rect x="458.75" y="97.82" width="23.55" height="116.18" fill="#009E73" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="443.98" y="185.53" font-family="Helvetica, Arial, sans-serif" font-size="6.80" font-weight="normal" fill="#374151" text-anchor="middle">12.4%</text>
+  <text x="470.52" y="93.82" font-family="Helvetica, Arial, sans-serif" font-size="6.80" font-weight="bold" fill="#065F46" text-anchor="middle">58.8%</text>
+  <text x="457.25" y="226.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Lag +1</text>
+  <rect x="510.70" y="190.12" width="23.55" height="23.88" fill="#9CA3AF" stroke="#374151" stroke-width="0.50"/>
+  <rect x="537.25" y="100.71" width="23.55" height="113.29" fill="#009E73" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="522.48" y="186.12" font-family="Helvetica, Arial, sans-serif" font-size="6.80" font-weight="normal" fill="#374151" text-anchor="middle">12.1%</text>
+  <text x="549.02" y="96.71" font-family="Helvetica, Arial, sans-serif" font-size="6.80" font-weight="bold" fill="#065F46" text-anchor="middle">57.3%</text>
+  <text x="535.75" y="226.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Lag +2</text>
+  <rect x="589.20" y="188.46" width="23.55" height="25.54" fill="#9CA3AF" stroke="#374151" stroke-width="0.50"/>
+  <rect x="615.75" y="104.07" width="23.55" height="109.93" fill="#009E73" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="600.98" y="184.46" font-family="Helvetica, Arial, sans-serif" font-size="6.80" font-weight="normal" fill="#374151" text-anchor="middle">12.9%</text>
+  <text x="627.52" y="100.07" font-family="Helvetica, Arial, sans-serif" font-size="6.80" font-weight="bold" fill="#065F46" text-anchor="middle">55.6%</text>
+  <text x="614.25" y="226.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Lag +3</text>
+  <rect x="667.70" y="189.77" width="23.55" height="24.23" fill="#9CA3AF" stroke="#374151" stroke-width="0.50"/>
+  <rect x="694.25" y="105.97" width="23.55" height="108.03" fill="#009E73" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="679.48" y="185.77" font-family="Helvetica, Arial, sans-serif" font-size="6.80" font-weight="normal" fill="#374151" text-anchor="middle">12.3%</text>
+  <text x="706.02" y="101.97" font-family="Helvetica, Arial, sans-serif" font-size="6.80" font-weight="bold" fill="#065F46" text-anchor="middle">54.7%</text>
+  <text x="692.75" y="226.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Lag +4</text>
+  <rect x="426.00" y="51.00" width="224.00" height="28.00" rx="3.00" ry="3.00" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="0.70"/>
+  <text x="432.00" y="62.00" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="normal" fill="#374151" text-anchor="start">Gray: Vertical slot e -&gt; e (~12.4% = random)</text>
+  <text x="432.00" y="73.00" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="bold" fill="#065F46" text-anchor="start">Green: Best OOD partner e -&gt; e* (54.7-58.8%)</text>
+  <text x="204.00" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="8.60" font-weight="bold" fill="#1F2328" text-anchor="middle">(c) Remote Network Round-Trips / Token by Topology</text>
+  <rect x="54.00" y="268.00" width="300.00" height="172.00" fill="#FAFAFA" stroke="#9CA3AF" stroke-width="0.90"/>
+  <line x1="54.00" y1="440.00" x2="354.00" y2="440.00" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="49.00" y="443.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">0</text>
+  <line x1="54.00" y1="398.30" x2="354.00" y2="398.30" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="49.00" y="401.30" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">4</text>
+  <line x1="54.00" y1="356.61" x2="354.00" y2="356.61" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="49.00" y="359.61" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">8</text>
+  <line x1="54.00" y1="314.91" x2="354.00" y2="314.91" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="49.00" y="317.91" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">12</text>
+  <line x1="54.00" y1="273.21" x2="354.00" y2="273.21" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="49.00" y="276.21" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">16</text>
+  <rect x="65.00" y="285.06" width="28.00" height="154.94" fill="#DC2626" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="79.00" y="281.06" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#111827" text-anchor="middle">14.86</text>
+  <text x="79.00" y="452.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#374151" text-anchor="middle">Stage3a</text>
+  <text x="79.00" y="462.00" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="normal" fill="#4B5563" text-anchor="middle">Vert 0-15</text>
+  <rect x="115.00" y="339.23" width="28.00" height="100.77" fill="#D55E00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="129.00" y="335.23" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#111827" text-anchor="middle">9.67</text>
+  <text x="129.00" y="452.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#374151" text-anchor="middle">Cold-16</text>
+  <text x="129.00" y="462.00" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="normal" fill="#4B5563" text-anchor="middle">Per-Layer</text>
+  <rect x="165.00" y="347.71" width="28.00" height="92.29" fill="#E69F00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="179.00" y="343.71" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#111827" text-anchor="middle">8.85</text>
+  <text x="179.00" y="452.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#374151" text-anchor="middle">MinCut16</text>
+  <text x="179.00" y="462.00" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="normal" fill="#4B5563" text-anchor="middle">Per-Layer</text>
+  <rect x="215.00" y="401.37" width="28.00" height="38.63" fill="#56B4E9" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="229.00" y="397.37" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#111827" text-anchor="middle">3.71</text>
+  <text x="229.00" y="452.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#374151" text-anchor="middle">L0-1 Pin</text>
+  <text x="229.00" y="462.00" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="normal" fill="#4B5563" text-anchor="middle">+HotRep8</text>
+  <rect x="265.00" y="429.58" width="28.00" height="10.42" fill="#0072B2" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="279.00" y="425.58" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#111827" text-anchor="middle">1.00</text>
+  <text x="279.00" y="452.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#374151" text-anchor="middle">4-Layer</text>
+  <text x="279.00" y="462.00" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="normal" fill="#4B5563" text-anchor="middle">Island</text>
+  <rect x="315.00" y="438.54" width="28.00" height="1.46" fill="#009E73" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="329.00" y="434.54" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#111827" text-anchor="middle">0.14</text>
+  <text x="329.00" y="452.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="bold" fill="#374151" text-anchor="middle">8-Tok</text>
+  <text x="329.00" y="462.00" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="normal" fill="#4B5563" text-anchor="middle">SelfDraft</text>
+  <text x="575.00" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="8.60" font-weight="bold" fill="#1F2328" text-anchor="middle">(d) 2-Layer Lookahead Recall of True Top-8 Experts (%)</text>
+  <rect x="418.00" y="268.00" width="314.00" height="172.00" fill="#FAFAFA" stroke="#9CA3AF" stroke-width="0.90"/>
+  <line x1="418.00" y1="440.00" x2="732.00" y2="440.00" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="413.00" y="443.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">0%</text>
+  <line x1="418.00" y1="404.17" x2="732.00" y2="404.17" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="413.00" y="407.17" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">25%</text>
+  <line x1="418.00" y1="368.33" x2="732.00" y2="368.33" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="413.00" y="371.33" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">50%</text>
+  <line x1="418.00" y1="332.50" x2="732.00" y2="332.50" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="413.00" y="335.50" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">75%</text>
+  <line x1="418.00" y1="296.67" x2="732.00" y2="296.67" stroke="#E5E7EB" stroke-width="0.60" stroke-linecap="round"/>
+  <text x="413.00" y="299.67" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="end">100%</text>
+  <rect x="426.74" y="422.08" width="18.84" height="17.92" fill="#9CA3AF" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="436.16" y="419.08" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="normal" fill="#111827" text-anchor="middle">12</text>
+  <rect x="447.08" y="351.15" width="18.84" height="88.85" fill="#E69F00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="456.50" y="348.15" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="normal" fill="#111827" text-anchor="middle">62</text>
+  <rect x="467.42" y="342.32" width="18.84" height="97.68" fill="#0072B2" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="476.84" y="339.32" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="bold" fill="#111827" text-anchor="middle">68</text>
+  <text x="457.25" y="453.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="bold" fill="#374151" text-anchor="middle">Top-8 Prefetch</text>
+  <rect x="505.24" y="413.12" width="18.84" height="26.88" fill="#9CA3AF" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="514.66" y="410.12" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="normal" fill="#111827" text-anchor="middle">19</text>
+  <rect x="525.58" y="333.68" width="18.84" height="106.32" fill="#E69F00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="535.00" y="330.68" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="normal" fill="#111827" text-anchor="middle">74</text>
+  <rect x="545.92" y="329.68" width="18.84" height="110.32" fill="#0072B2" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="555.34" y="326.68" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="bold" fill="#111827" text-anchor="middle">77</text>
+  <text x="535.75" y="453.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="bold" fill="#374151" text-anchor="middle">Top-12 Prefetch</text>
+  <rect x="583.74" y="404.17" width="18.84" height="35.83" fill="#9CA3AF" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="593.16" y="401.17" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="normal" fill="#111827" text-anchor="middle">25</text>
+  <rect x="604.08" y="323.53" width="18.84" height="116.47" fill="#E69F00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="613.50" y="320.53" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="normal" fill="#111827" text-anchor="middle">81</text>
+  <rect x="624.42" y="322.24" width="18.84" height="117.76" fill="#0072B2" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="633.84" y="319.24" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="bold" fill="#111827" text-anchor="middle">82</text>
+  <text x="614.25" y="453.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="bold" fill="#374151" text-anchor="middle">Top-16 Prefetch</text>
+  <rect x="662.24" y="386.25" width="18.84" height="53.75" fill="#9CA3AF" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="671.66" y="383.25" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="normal" fill="#111827" text-anchor="middle">38</text>
+  <rect x="682.58" y="311.87" width="18.84" height="128.13" fill="#E69F00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="692.00" y="308.87" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="normal" fill="#111827" text-anchor="middle">89</text>
+  <rect x="702.92" y="313.26" width="18.84" height="126.74" fill="#0072B2" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="712.34" y="310.26" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="bold" fill="#111827" text-anchor="middle">88</text>
+  <text x="692.75" y="453.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="bold" fill="#374151" text-anchor="middle">Top-24 Prefetch</text>
+  <rect x="424.00" y="273.00" width="226.00" height="24.00" rx="3.00" ry="3.00" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="0.70"/>
+  <text x="430.00" y="283.00" font-family="Helvetica, Arial, sans-serif" font-size="6.60" font-weight="bold" fill="#1F2937" text-anchor="start">Gray: Random | Orange: S_{l-2} IDs | Blue: h_{l-2} probe</text>
+  <text x="430.00" y="293.00" font-family="Helvetica, Arial, sans-serif" font-size="6.50" font-weight="normal" fill="#004A77" text-anchor="start">cos(h_l, h_{l+2}) mean = 0.6560 (prompt-disjoint CV)</text>
+</svg>

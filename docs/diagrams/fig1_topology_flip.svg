@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="980" height="470" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif">
+  <defs>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c94a38"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="470" rx="12" fill="#fcfbf9" stroke="#e5e0d8" stroke-width="1.5"/>
+
+  <!-- Left Panel: Stage 3a Vertical 64-Slot Trap -->
+  <rect x="24" y="22" width="452" height="426" rx="10" fill="#fff8f6" stroke="#edd4ce" stroke-width="1.5"/>
+  <text x="44" y="52" font-size="15" font-weight="700" fill="#991b1b">A. Vertical Logical-Slot Split (Stage 3a)</text>
+  <text x="44" y="72" font-size="12" fill="#6b5b57">Memory-first cut: 16 layers × top-8 experts = 16 Wi-Fi barriers/token</text>
+
+  <!-- Pro column left -->
+  <rect x="44" y="92" width="166" height="270" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="127" y="114" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">MacBook Pro M5 (32 GB)</text>
+  <text x="127" y="130" text-anchor="middle" font-size="11" fill="#475569">Trunk + Slots 16..63 (48 slots)</text>
+
+  <!-- Air column left -->
+  <rect x="290" y="92" width="166" height="270" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="373" y="114" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">MacBook Air M1 (8 GB)</text>
+  <text x="373" y="130" text-anchor="middle" font-size="11" fill="#475569">Slots 0..15 (256 Q4 experts)</text>
+
+  <!-- 6 representative layer rows showing Ping-Pong across L0..L15 -->
+  <g font-size="10.5" font-weight="600">
+    <rect x="58" y="144" width="138" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="127" y="160" text-anchor="middle" fill="#1d4ed8">L0 Attn + Slots 16..63</text>
+    <rect x="304" y="144" width="138" height="24" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="373" y="160" text-anchor="middle" fill="#b91c1c">L0 Slots 0..15 + Sleep</text>
+    <line x1="198" y1="152" x2="300" y2="152" stroke="#c94a38" stroke-width="1.6" marker-end="url(#arrRed)"/>
+    <line x1="300" y1="162" x2="198" y2="162" stroke="#c94a38" stroke-width="1.6" stroke-dasharray="3,2" marker-end="url(#arrRed)"/>
+
+    <rect x="58" y="178" width="138" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="127" y="194" text-anchor="middle" fill="#1d4ed8">L1 Attn + Slots 16..63</text>
+    <rect x="304" y="178" width="138" height="24" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="373" y="194" text-anchor="middle" fill="#b91c1c">L1 Slots 0..15 + Sleep</text>
+    <line x1="198" y1="186" x2="300" y2="186" stroke="#c94a38" stroke-width="1.6" marker-end="url(#arrRed)"/>
+    <line x1="300" y1="196" x2="198" y2="196" stroke="#c94a38" stroke-width="1.6" stroke-dasharray="3,2" marker-end="url(#arrRed)"/>
+
+    <rect x="58" y="212" width="138" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="127" y="228" text-anchor="middle" fill="#1d4ed8">L2 Attn + Slots 16..63</text>
+    <rect x="304" y="212" width="138" height="24" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="373" y="228" text-anchor="middle" fill="#b91c1c">L2 Slots 0..15 + Sleep</text>
+    <line x1="198" y1="220" x2="300" y2="220" stroke="#c94a38" stroke-width="1.6" marker-end="url(#arrRed)"/>
+    <line x1="300" y1="230" x2="198" y2="230" stroke="#c94a38" stroke-width="1.6" stroke-dasharray="3,2" marker-end="url(#arrRed)"/>
+
+    <text x="250" y="260" text-anchor="middle" font-size="11.5" fill="#991b1b">⋮  15.17 active Wi-Fi RTTs/tok (94.8% layers)  ⋮</text>
+
+    <rect x="58" y="276" width="138" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="127" y="292" text-anchor="middle" fill="#1d4ed8">L14 Attn + Slots 16..63</text>
+    <rect x="304" y="276" width="138" height="24" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="373" y="292" text-anchor="middle" fill="#b91c1c">L14 Slots 0..15 + Sleep</text>
+    <line x1="198" y1="284" x2="300" y2="284" stroke="#c94a38" stroke-width="1.6" marker-end="url(#arrRed)"/>
+    <line x1="300" y1="294" x2="198" y2="294" stroke="#c94a38" stroke-width="1.6" stroke-dasharray="3,2" marker-end="url(#arrRed)"/>
+
+    <rect x="58" y="310" width="138" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="127" y="326" text-anchor="middle" fill="#1d4ed8">L15 Attn + Slots 16..63</text>
+    <rect x="304" y="310" width="138" height="24" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="373" y="326" text-anchor="middle" fill="#b91c1c">L15 Slots 0..15 + Sleep</text>
+    <line x1="198" y1="318" x2="300" y2="318" stroke="#c94a38" stroke-width="1.6" marker-end="url(#arrRed)"/>
+    <line x1="300" y1="328" x2="198" y2="328" stroke="#c94a38" stroke-width="1.6" stroke-dasharray="3,2" marker-end="url(#arrRed)"/>
+  </g>
+
+  <text x="250" y="352" text-anchor="middle" font-size="11" fill="#7f1d1d" font-weight="600">Stop-and-wait DVFS tax: +332.3 ms/tok</text>
+
+  <!-- Summary pill left -->
+  <rect x="44" y="376" width="412" height="56" rx="8" fill="#fee2e2" stroke="#f87171" stroke-width="1.2"/>
+  <text x="250" y="399" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">562.644 ms/tok Wi-Fi Decode (FAIL &gt; 79.96 ms)</text>
+  <text x="250" y="419" text-anchor="middle" font-size="11.5" fill="#7f1d1d">514.50 KiB/tok wire · 122.96 ms zero-compute RTT floor · 74.0% acc</text>
+
+  <!-- Right Panel: Stage v2 Step 2B Horizontal Island -->
+  <rect x="504" y="22" width="452" height="426" rx="10" fill="#f2fbf9" stroke="#b7e4dc" stroke-width="1.5"/>
+  <text x="524" y="52" font-size="15" font-weight="700" fill="#115e59">B. Horizontal 4-Layer Island + Warmers (Stage v2 Step 2B)</text>
+  <text x="524" y="72" font-size="12" fill="#3f625d">Communication-first cut: 1.000 Wi-Fi RTT/token · 128× less wire traffic</text>
+
+  <!-- Pro column right -->
+  <rect x="524" y="92" width="182" height="270" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="615" y="114" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">MacBook Pro M5 (32 GB)</text>
+  <text x="615" y="130" text-anchor="middle" font-size="11" fill="#475569">Layers 0..11 Complete (9.76 GiB)</text>
+
+  <rect x="538" y="146" width="154" height="128" rx="7" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.4"/>
+  <text x="615" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">L0 → L11 Zero-Copy FP16</text>
+  <text x="615" y="191" text-anchor="middle" font-size="10.8" fill="#1e40af">All 64 experts/layer in-process</text>
+  <text x="615" y="208" text-anchor="middle" font-size="10.8" fill="#1e40af">0 B weight copy · 8 B uint8 idx</text>
+  <text x="615" y="226" text-anchor="middle" font-size="10.8" font-weight="600" fill="#0f766e">0% wire exposure on L0..L11</text>
+  <text x="615" y="254" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">30.63 ms/tok (67.6%)</text>
+
+  <rect x="538" y="286" width="154" height="32" rx="6" fill="#fef9c3" stroke="#facc15"/>
+  <text x="615" y="306" text-anchor="middle" font-size="10.8" font-weight="600" fill="#854d0e">MPS 250 µs Keepwarm + LM Head</text>
+
+  <!-- Air column right -->
+  <rect x="760" y="92" width="176" height="270" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="848" y="114" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">MacBook Air M1 (8 GB)</text>
+  <text x="848" y="130" text-anchor="middle" font-size="11" fill="#475569">L12..L15 Island (0.90 GiB)</text>
+
+  <rect x="772" y="164" width="152" height="138" rx="7" fill="#ecfdf5" stroke="#34d399" stroke-width="1.4"/>
+  <text x="848" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">L12 → L15 Island Worker</text>
+  <text x="848" y="209" text-anchor="middle" font-size="10.8" fill="#047857">FP16 Trunk + Local KV Cache</text>
+  <text x="848" y="226" text-anchor="middle" font-size="10.8" fill="#047857">256 Q4 Experts (fused_q4_neon)</text>
+  <text x="848" y="243" text-anchor="middle" font-size="10.8" fill="#047857">QoS 0x21 + threads=1 + Warmer</text>
+  <text x="848" y="263" text-anchor="middle" font-size="10.8" font-weight="600" fill="#065f46">32.0 expert evals/tok · 1.16 GiB RSS</text>
+  <text x="848" y="287" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064e3b">7.338 ms/RPC (16.2%)</text>
+
+  <!-- Single Hop Arrows -->
+  <path d="M 694 206 L 768 206" stroke="#0f766e" stroke-width="2.6" marker-end="url(#arrTeal)"/>
+  <text x="733" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">h12: 2,058 B</text>
+
+  <path d="M 768 260 L 694 296" stroke="#0f766e" stroke-width="2.6" marker-end="url(#arrTeal)"/>
+  <text x="736" y="297" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">h15: 2,058 B</text>
+
+  <text x="740" y="346" text-anchor="middle" font-size="11" font-weight="600" fill="#115e59">Exposed Wi-Fi RTT + framing: 7.089 ms (15.7%)</text>
+
+  <!-- Summary pill right -->
+  <rect x="524" y="376" width="412" height="56" rx="8" fill="#ccfbf1" stroke="#14b8a6" stroke-width="1.4"/>
+  <text x="730" y="399" text-anchor="middle" font-size="13.5" font-weight="700" fill="#115e59">45.284 ms/tok Wi-Fi Decode — 12.42× Faster (PASS ≤ 55 ms)</text>
+  <text x="730" y="419" text-anchor="middle" font-size="11.5" fill="#0f766e">4.02 KiB/tok (128× cut) · 22.08 tok/s · 76.0% acc (+72 pts vs solo cap)</text>
+</svg>

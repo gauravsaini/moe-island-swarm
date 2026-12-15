@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "stage": "save_air_clean_bench_json",
+  "step_x": 5,
+  "of_y": 5,
+  "step_label": "5/5",
+  "detail": "air_fix2_done | expert_med=0.0680 ms | standalone_0ms=2.149 ms/tok | weights=0.7734 GiB | peak_rss=0.8248 GiB",
+  "active_workers": 0,
+  "mapped_slots": 0,
+  "rss_mb": 885.95,
+  "elapsed_sec": 2.56,
+  "stage_timings_sec": {
+    "load_air_fused_q4_slots_0_15": 0.925,
+    "benchmark_fix2_single_expert_dram_cold_256": 0.149,
+    "replay_air_64tok_0ms_gap": 0.228,
+    "replay_air_64tok_1ms_wired_dvfs_gap": 1.262,
+    "save_air_clean_bench_json": 0.001
+  },
+  "updated_unix": 1797161978.26
+}

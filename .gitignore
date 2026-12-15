@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.so
+*.dylib
+*.log
+*.pid
+*.safetensors
+*.parquet
+*.pt
+.DS_Store
+shards/
+paper/moe_slot_swarm/build.log

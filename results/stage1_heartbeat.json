@@ -1,0 +1,24 @@
+{
+  "status": "completed",
+  "pid": 2961,
+  "host": "Ektas-MacBook-Pro.local",
+  "updated_unix": 1797093283.46,
+  "updated_iso": "2026-12-13T03:34:43+1100",
+  "elapsed_sec": 3825.11,
+  "step_x": 34,
+  "step_y": 34,
+  "progress_pct": 100.0,
+  "current_stage": "done",
+  "detail": "FAIL (best <=528 B is dim 512 at 528 B framed: PPL delta +3313.05%)",
+  "rss_mb": 27722.35,
+  "stage_timings_sec": {
+    "load_model_and_corpora": 10.858,
+    "fit_adapters": 441.799,
+    "eval_uncompressed_ceiling": 101.674,
+    "eval_compression_sweep": 1824.597,
+    "eval_asymmetric_and_shuffle": 541.984,
+    "eval_per_layer_sensitivity_d128": 718.253,
+    "write_trace_sidecars": 26.936,
+    "inversion_probe_and_latency": 159.009
+  }
+}

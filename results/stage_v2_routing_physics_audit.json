@@ -1,0 +1,883 @@
+{
+  "stage": "stage_v2_step1_routing_physics_audit",
+  "model": "allenai/OLMoE-1B-7B-0125-Instruct",
+  "policy": {
+    "zero_pickle_ast_verified": true,
+    "quarantine_excluded": true,
+    "ood_calibration_split": "HotpotQA (2,048 tokens = 32,768 layer routings)",
+    "primary_eval_split": "WikiText-2 (4,096 tokens = 65,536 layer routings)",
+    "decode_eval_split": "Stage 1C math/code/factual greedy decode (64 tokens x 16 layers x 2048-d hidden_f32)"
+  },
+  "input_artifacts": {
+    "stage1d_trace_calib_packets.parquet": {
+      "tokens": 2048,
+      "size_bytes": 14804699,
+      "md5": "5ca2bc0c7c7a250f59b371b996c51a47"
+    },
+    "stage1d_trace_eval_packets.parquet": {
+      "tokens": 4096,
+      "size_bytes": 27320689,
+      "md5": "379b8ffd1e8b9123beefc834dcd49d8b"
+    },
+    "stage3a_step1c_routing_trace.safetensors": {
+      "tokens": 64,
+      "size_bytes": 8454552,
+      "md5": "c1dd7831f6413bd7898d8ac974a0bc87"
+    }
+  },
+  "zipf_and_weight_concentration": {
+    "uniform_reference_share_pct": {
+      "top_1": 1.56,
+      "top_2": 3.12,
+      "top_4": 6.25,
+      "top_6": 9.38,
+      "top_8": 12.5,
+      "top_12": 18.75,
+      "top_16": 25.0,
+      "top_24": 37.5,
+      "top_32": 50.0,
+      "top_48": 75.0,
+      "top_56": 87.5,
+      "top_64": 100.0
+    },
+    "vertical_slots_64": {
+      "gini_wikitext2": 0.0953,
+      "gini_hotpotqa": 0.1113,
+      "entropy_nats_wikitext2": 4.1444,
+      "uniform_max_entropy_nats": 4.1589,
+      "max_to_min_load_ratio_wikitext2": 2.355,
+      "hottest_8_vertical_slots_hotpot": [
+        40,
+        37,
+        26,
+        49,
+        3,
+        18,
+        58,
+        59
+      ],
+      "coldest_16_vertical_slots_hotpot": [
+        56,
+        42,
+        30,
+        27,
+        16,
+        0,
+        14,
+        21,
+        8,
+        6,
+        4,
+        38,
+        33,
+        60,
+        51,
+        25
+      ],
+      "hit_share_oracle_wikitext2_pct": {
+        "top_1": 2.33,
+        "top_2": 4.43,
+        "top_4": 8.6,
+        "top_6": 12.63,
+        "top_8": 16.47,
+        "top_12": 23.83,
+        "top_16": 30.97,
+        "top_24": 44.28,
+        "top_32": 56.67,
+        "top_48": 79.84,
+        "top_56": 90.5,
+        "top_64": 100.0
+      },
+      "hit_share_ood_hotpot_to_wikitext2_pct": {
+        "top_1": 2.33,
+        "top_2": 4.42,
+        "top_4": 8.07,
+        "top_6": 11.94,
+        "top_8": 15.52,
+        "top_12": 22.13,
+        "top_16": 28.86,
+        "top_24": 42.29,
+        "top_32": 54.92,
+        "top_48": 78.33,
+        "top_56": 89.97,
+        "top_64": 100.0
+      },
+      "router_weight_share_ood_hotpot_to_wikitext2_pct": {
+        "top_1": 2.49,
+        "top_2": 4.63,
+        "top_4": 8.62,
+        "top_6": 12.46,
+        "top_8": 15.97,
+        "top_12": 22.36,
+        "top_16": 29.07,
+        "top_24": 42.62,
+        "top_32": 55.56,
+        "top_48": 78.64,
+        "top_56": 90.5,
+        "top_64": 100.0
+      }
+    },
+    "per_layer_independent_experts_16x64": {
+      "mean_layer_gini_wikitext2": 0.3204,
+      "max_layer_gini_wikitext2": 0.3999,
+      "per_layer_ginis": [
+        0.2716,
+        0.2101,
+        0.3027,
+        0.3063,
+        0.3593,
+        0.36,
+        0.3999,
+        0.3434,
+        0.3137,
+        0.2716,
+        0.2904,
+        0.3173,
+        0.3141,
+        0.348,
+        0.3553,
+        0.3628
+      ],
+      "per_layer_peak_over_mean_ratio": [
+        3.053,
+        2.572,
+        3.254,
+        3.449,
+        4.684,
+        4.088,
+        4.762,
+        3.289,
+        3.273,
+        3.283,
+        4.199,
+        3.965,
+        3.812,
+        4.883,
+        2.713,
+        3.436
+      ],
+      "mean_adjacent_layer_same_id_freq_corr": -0.0153,
+      "hit_share_oracle_wikitext2_pct": {
+        "top_1": 5.73,
+        "top_2": 10.35,
+        "top_4": 17.05,
+        "top_6": 22.55,
+        "top_8": 27.5,
+        "top_12": 36.36,
+        "top_16": 44.5,
+        "top_24": 59.13,
+        "top_32": 71.68,
+        "top_48": 91.36,
+        "top_56": 97.6,
+        "top_64": 100.0
+      },
+      "hit_share_ood_hotpot_to_wikitext2_pct": {
+        "top_1": 4.24,
+        "top_2": 7.61,
+        "top_4": 13.62,
+        "top_6": 18.45,
+        "top_8": 22.72,
+        "top_12": 30.21,
+        "top_16": 38.01,
+        "top_24": 50.96,
+        "top_32": 64.6,
+        "top_48": 87.06,
+        "top_56": 95.54,
+        "top_64": 100.0
+      },
+      "router_weight_share_ood_hotpot_to_wikitext2_pct": {
+        "top_1": 4.37,
+        "top_2": 7.66,
+        "top_4": 13.81,
+        "top_6": 18.74,
+        "top_8": 22.92,
+        "top_12": 30.83,
+        "top_16": 38.75,
+        "top_24": 51.79,
+        "top_32": 66.12,
+        "top_48": 88.31,
+        "top_56": 96.49,
+        "top_64": 100.0
+      },
+      "hit_share_ood_hotpot_to_decode64_pct": {
+        "top_1": 1.83,
+        "top_2": 2.99,
+        "top_4": 4.27,
+        "top_6": 6.38,
+        "top_8": 10.27,
+        "top_12": 16.15,
+        "top_16": 22.85,
+        "top_24": 33.83,
+        "top_32": 43.41,
+        "top_48": 67.44,
+        "top_56": 77.81,
+        "top_64": 100.0
+      }
+    },
+    "within_token_top8_softmax_concentration": {
+      "top_1_of_8_weight_share_pct": 23.41,
+      "top_2_of_8_weight_share_pct": 40.76,
+      "top_3_of_8_weight_share_pct": 54.96,
+      "top_4_of_8_weight_share_pct": 66.94,
+      "top_5_of_8_weight_share_pct": 77.12,
+      "top_6_of_8_weight_share_pct": 85.84,
+      "top_7_of_8_weight_share_pct": 93.37,
+      "top_8_of_8_weight_share_pct": 100.0
+    }
+  },
+  "cross_layer_stickiness_and_partitions": {
+    "uniform_random_baseline_prob_pct": 12.5,
+    "same_slot_stickiness_wikitext2": {
+      "lag_1_same_slot_prob_pct": 12.38,
+      "lag_2_same_slot_prob_pct": 12.08,
+      "lag_3_same_slot_prob_pct": 12.92,
+      "lag_4_same_slot_prob_pct": 12.26
+    },
+    "best_permuted_partner_stickiness_ood": {
+      "lag_1_best_ood_partner_prob_pct": 58.78,
+      "lag_2_best_ood_partner_prob_pct": 57.32,
+      "lag_3_best_ood_partner_prob_pct": 55.62,
+      "lag_4_best_ood_partner_prob_pct": 54.66
+    },
+    "top8_partner_expected_hits_vs_1_000_uniform": {
+      "lag_1_expected_hits_in_top8_partners": 3.251,
+      "lag_2_expected_hits_in_top8_partners": 3.177,
+      "lag_3_expected_hits_in_top8_partners": 3.11,
+      "lag_4_expected_hits_in_top8_partners": 3.034
+    },
+    "pairwise_16x16_mean_best_partner_prob_pct": [
+      [
+        100.0,
+        41.40999984741211,
+        39.0099983215332,
+        30.5,
+        46.5099983215332,
+        42.459999084472656,
+        55.18000030517578,
+        31.549999237060547,
+        44.09000015258789,
+        35.380001068115234,
+        43.61000061035156,
+        37.779998779296875,
+        47.540000915527344,
+        19.600000381469727,
+        40.83000183105469,
+        41.099998474121094
+      ],
+      [
+        43.279998779296875,
+        100.0,
+        41.02000045776367,
+        36.68000030517578,
+        47.599998474121094,
+        42.13999938964844,
+        55.34000015258789,
+        35.16999816894531,
+        48.63999938964844,
+        40.7400016784668,
+        45.04999923706055,
+        39.439998626708984,
+        48.02000045776367,
+        19.3799991607666,
+        43.29999923706055,
+        41.95000076293945
+      ],
+      [
+        43.380001068115234,
+        36.33000183105469,
+        100.0,
+        42.400001525878906,
+        53.0099983215332,
+        46.79999923706055,
+        57.810001373291016,
+        46.029998779296875,
+        54.56999969482422,
+        44.66999816894531,
+        50.310001373291016,
+        43.790000915527344,
+        50.09000015258789,
+        29.06999969482422,
+        46.040000915527344,
+        45.2400016784668
+      ],
+      [
+        45.2400016784668,
+        37.939998626708984,
+        49.369998931884766,
+        100.0,
+        60.68000030517578,
+        49.0099983215332,
+        63.81999969482422,
+        52.439998626708984,
+        62.939998626708984,
+        53.93000030517578,
+        58.13999938964844,
+        47.27000045776367,
+        52.77000045776367,
+        32.959999084472656,
+        51.54999923706055,
+        46.84000015258789
+      ],
+      [
+        40.790000915527344,
+        34.5,
+        45.869998931884766,
+        48.709999084472656,
+        100.0,
+        52.58000183105469,
+        63.54999923706055,
+        56.9900016784668,
+        61.279998779296875,
+        56.65999984741211,
+        54.459999084472656,
+        46.33000183105469,
+        52.18000030517578,
+        29.059999465942383,
+        49.880001068115234,
+        47.209999084472656
+      ],
+      [
+        40.77000045776367,
+        35.119998931884766,
+        50.040000915527344,
+        47.099998474121094,
+        58.27000045776367,
+        100.0,
+        65.56999969482422,
+        58.02000045776367,
+        60.86000061035156,
+        51.06999969482422,
+        55.58000183105469,
+        49.13999938964844,
+        52.349998474121094,
+        30.770000457763672,
+        49.810001373291016,
+        48.15999984741211
+      ],
+      [
+        41.150001525878906,
+        36.279998779296875,
+        47.77000045776367,
+        46.97999954223633,
+        59.90999984741211,
+        52.38999938964844,
+        100.0,
+        56.0,
+        60.15999984741211,
+        53.29999923706055,
+        58.119998931884766,
+        50.63999938964844,
+        49.79999923706055,
+        34.560001373291016,
+        49.5099983215332,
+        48.88999938964844
+      ],
+      [
+        42.58000183105469,
+        36.599998474121094,
+        49.77000045776367,
+        50.099998474121094,
+        59.65999984741211,
+        56.060001373291016,
+        66.4800033569336,
+        100.0,
+        65.0199966430664,
+        57.58000183105469,
+        59.689998626708984,
+        54.04999923706055,
+        52.90999984741211,
+        35.720001220703125,
+        53.540000915527344,
+        48.7599983215332
+      ],
+      [
+        43.75,
+        39.810001373291016,
+        52.880001068115234,
+        51.970001220703125,
+        67.80999755859375,
+        59.540000915527344,
+        76.20999908447266,
+        66.76000213623047,
+        100.0,
+        65.94999694824219,
+        65.68000030517578,
+        61.13999938964844,
+        55.900001525878906,
+        42.290000915527344,
+        58.93000030517578,
+        52.27000045776367
+      ],
+      [
+        47.65999984741211,
+        43.220001220703125,
+        52.83000183105469,
+        56.779998779296875,
+        68.16999816894531,
+        59.650001525878906,
+        73.27999877929688,
+        67.06999969482422,
+        72.75,
+        100.0,
+        68.05999755859375,
+        66.08999633789062,
+        58.0,
+        51.59000015258789,
+        64.19999694824219,
+        53.18000030517578
+      ],
+      [
+        44.79999923706055,
+        41.5099983215332,
+        55.38999938964844,
+        52.54999923706055,
+        65.16000366210938,
+        54.790000915527344,
+        70.91000366210938,
+        61.099998474121094,
+        69.19000244140625,
+        66.55000305175781,
+        100.0,
+        70.2699966430664,
+        66.05999755859375,
+        55.7599983215332,
+        67.51000213623047,
+        59.459999084472656
+      ],
+      [
+        42.619998931884766,
+        39.209999084472656,
+        52.209999084472656,
+        49.619998931884766,
+        62.43000030517578,
+        51.38999938964844,
+        67.44999694824219,
+        57.40999984741211,
+        65.45999908447266,
+        65.4800033569336,
+        69.61000061035156,
+        100.0,
+        64.91999816894531,
+        55.79999923706055,
+        67.26000213623047,
+        57.4900016784668
+      ],
+      [
+        43.810001373291016,
+        37.220001220703125,
+        49.27000045776367,
+        46.939998626708984,
+        59.2400016784668,
+        50.86000061035156,
+        66.69999694824219,
+        52.15999984741211,
+        63.95000076293945,
+        60.63999938964844,
+        69.7300033569336,
+        69.2699966430664,
+        100.0,
+        59.34000015258789,
+        70.83999633789062,
+        61.290000915527344
+      ],
+      [
+        40.34000015258789,
+        35.290000915527344,
+        43.650001525878906,
+        38.52000045776367,
+        56.689998626708984,
+        48.099998474121094,
+        63.040000915527344,
+        44.619998931884766,
+        57.15999984741211,
+        54.470001220703125,
+        58.189998626708984,
+        60.130001068115234,
+        59.59000015258789,
+        100.0,
+        66.9000015258789,
+        60.97999954223633
+      ],
+      [
+        41.61000061035156,
+        36.66999816894531,
+        42.970001220703125,
+        40.720001220703125,
+        58.7599983215332,
+        48.68000030517578,
+        65.83000183105469,
+        46.290000915527344,
+        61.72999954223633,
+        56.66999816894531,
+        63.95000076293945,
+        63.83000183105469,
+        61.2400016784668,
+        62.0099983215332,
+        100.0,
+        61.650001525878906
+      ],
+      [
+        40.68000030517578,
+        35.7400016784668,
+        40.77000045776367,
+        36.400001525878906,
+        56.36000061035156,
+        47.470001220703125,
+        62.61000061035156,
+        45.970001220703125,
+        57.18000030517578,
+        53.0099983215332,
+        60.86000061035156,
+        52.81999969482422,
+        57.630001068115234,
+        52.790000915527344,
+        68.37000274658203,
+        100.0
+      ]
+    ],
+    "partition_topology_barrier_comparison": {
+      "A_stage3a_static_vertical_0_15": {
+        "air_experts_total": 256,
+        "air_q4_weights_mb": 830.5,
+        "pro_extra_q4_mb": 0.0,
+        "wikitext2_4096": {
+          "remote_layer_barriers_per_tok": 14.863,
+          "layer_hit_rate_pct": 92.89,
+          "remote_expert_calls_per_tok": 31.859,
+          "fully_local_zero_rtt_tokens_pct": 0.0,
+          "mean_local_router_weight_coverage_pct": 75.15
+        },
+        "decode_64": {
+          "remote_layer_barriers_per_tok": 15.172,
+          "layer_hit_rate_pct": 94.82,
+          "remote_expert_calls_per_tok": 32.891,
+          "fully_local_zero_rtt_tokens_pct": 0.0
+        }
+      },
+      "B_cold16_vertical_slots": {
+        "air_experts_total": 256,
+        "air_q4_weights_mb": 830.5,
+        "pro_extra_q4_mb": 0.0,
+        "wikitext2_4096": {
+          "remote_layer_barriers_per_tok": 13.917,
+          "layer_hit_rate_pct": 86.98,
+          "remote_expert_calls_per_tok": 27.739,
+          "fully_local_zero_rtt_tokens_pct": 0.0,
+          "mean_local_router_weight_coverage_pct": 78.85
+        },
+        "decode_64": {
+          "remote_layer_barriers_per_tok": 14.672,
+          "layer_hit_rate_pct": 91.7,
+          "remote_expert_calls_per_tok": 31.953,
+          "fully_local_zero_rtt_tokens_pct": 0.0
+        }
+      },
+      "C1_per_layer_cold16_experts": {
+        "air_experts_total": 256,
+        "air_q4_weights_mb": 830.5,
+        "pro_extra_q4_mb": 0.0,
+        "wikitext2_4096": {
+          "remote_layer_barriers_per_tok": 9.667,
+          "layer_hit_rate_pct": 60.42,
+          "remote_expert_calls_per_tok": 16.568,
+          "fully_local_zero_rtt_tokens_pct": 0.17,
+          "mean_local_router_weight_coverage_pct": 88.29
+        },
+        "decode_64": {
+          "remote_layer_barriers_per_tok": 15.672,
+          "layer_hit_rate_pct": 97.95,
+          "remote_expert_calls_per_tok": 41.672,
+          "fully_local_zero_rtt_tokens_pct": 0.0
+        }
+      },
+      "C2_per_layer_submodular_mincut16": {
+        "air_experts_total": 256,
+        "air_q4_weights_mb": 830.5,
+        "pro_extra_q4_mb": 0.0,
+        "wikitext2_4096": {
+          "remote_layer_barriers_per_tok": 8.853,
+          "layer_hit_rate_pct": 55.33,
+          "remote_expert_calls_per_tok": 17.745,
+          "fully_local_zero_rtt_tokens_pct": 0.88,
+          "mean_local_router_weight_coverage_pct": 87.3
+        },
+        "decode_64": {
+          "remote_layer_barriers_per_tok": 15.344,
+          "layer_hit_rate_pct": 95.9,
+          "remote_expert_calls_per_tok": 41.25,
+          "fully_local_zero_rtt_tokens_pct": 0.0
+        }
+      },
+      "D_pin_L0_L1_plus_per_layer_mincut8_hot_rep": {
+        "air_experts_total": 112,
+        "air_q4_weights_mb": 363.3,
+        "pro_extra_q4_mb": 467.1,
+        "wikitext2_4096": {
+          "remote_layer_barriers_per_tok": 3.706,
+          "layer_hit_rate_pct": 23.16,
+          "remote_expert_calls_per_tok": 5.016,
+          "fully_local_zero_rtt_tokens_pct": 12.48,
+          "mean_local_router_weight_coverage_pct": 96.7
+        },
+        "decode_64": {
+          "remote_layer_barriers_per_tok": 12.609,
+          "layer_hit_rate_pct": 78.81,
+          "remote_expert_calls_per_tok": 23.922,
+          "fully_local_zero_rtt_tokens_pct": 0.0
+        }
+      },
+      "E_horizontal_4layer_island_L12_L15": {
+        "air_experts_total": 256,
+        "air_q4_weights_mb": 830.5,
+        "air_4layer_trunk_fp16_mb": 238.37,
+        "air_4layer_trunk_int8_mb": 119.18,
+        "deterministic_network_rtts_per_tok": 1.0,
+        "layer0_wire_exposure_pct": 0.0,
+        "note": "Token executes L0..L11 on Pro (0 network trips), crosses Wi-Fi once at L12, runs L12..L15 (all 64 Q4 experts + 4-layer attention trunk + local 4-layer KV cache) on Air, and returns L15 state once."
+      }
+    }
+  },
+  "lookahead_and_residual_geometry": {
+    "residual_stream_cosine_similarity_decode64": {
+      "lag_1": {
+        "mean_cosine": 0.7995,
+        "median_cosine": 0.8126,
+        "p05_cosine": 0.6217,
+        "per_source_layer_mean": [
+          0.6633,
+          0.7389,
+          0.7249,
+          0.7989,
+          0.8073,
+          0.8087,
+          0.8057,
+          0.8313,
+          0.8422,
+          0.7953,
+          0.8321,
+          0.8446,
+          0.8466,
+          0.8512,
+          0.8014
+        ]
+      },
+      "lag_2": {
+        "mean_cosine": 0.656,
+        "median_cosine": 0.6574,
+        "p05_cosine": 0.4372,
+        "per_source_layer_mean": [
+          0.4991,
+          0.5381,
+          0.5679,
+          0.6616,
+          0.6676,
+          0.6756,
+          0.7026,
+          0.7176,
+          0.6889,
+          0.6706,
+          0.7069,
+          0.7142,
+          0.718,
+          0.6559
+        ]
+      },
+      "lag_3": {
+        "mean_cosine": 0.5441,
+        "median_cosine": 0.5379,
+        "p05_cosine": 0.3127,
+        "per_source_layer_mean": [
+          0.3853,
+          0.4207,
+          0.4583,
+          0.5518,
+          0.561,
+          0.5907,
+          0.6111,
+          0.6006,
+          0.5837,
+          0.5722,
+          0.6001,
+          0.6029,
+          0.5353
+        ]
+      },
+      "lag_4": {
+        "mean_cosine": 0.4573,
+        "median_cosine": 0.4401,
+        "p05_cosine": 0.2492,
+        "per_source_layer_mean": [
+          0.3135,
+          0.3451,
+          0.3758,
+          0.4729,
+          0.4957,
+          0.5187,
+          0.5176,
+          0.517,
+          0.5008,
+          0.4865,
+          0.5084,
+          0.4355
+        ]
+      }
+    },
+    "lookahead_recall_of_true_top8_pct": {
+      "uniform_random_m_of_64_pct": {
+        "top_8": 12.5,
+        "top_12": 18.75,
+        "top_16": 25.0,
+        "top_24": 37.5
+      },
+      "static_hot_prior_ood_wikitext2_pct": {
+        "top_8": 22.92,
+        "top_12": 30.46,
+        "top_16": 38.4,
+        "top_24": 51.4
+      },
+      "routing_ids_only_from_l_minus_2_ood_wikitext2_pct": {
+        "top_8": 61.99,
+        "top_12": 74.18,
+        "top_16": 81.26,
+        "top_24": 89.39
+      },
+      "routing_ids_from_l_minus_2_and_1_ood_wikitext2_pct": {
+        "top_8": 68.17,
+        "top_12": 80.32,
+        "top_16": 86.72,
+        "top_24": 92.97
+      },
+      "hidden_state_h_l_minus_2_prompt_cv_decode64_pct": {
+        "top_8": 68.15,
+        "top_12": 76.97,
+        "top_16": 82.16,
+        "top_24": 88.42
+      },
+      "hidden_state_h_l_minus_1_prompt_cv_decode64_pct": {
+        "top_8": 68.28,
+        "top_12": 77.47,
+        "top_16": 82.56,
+        "top_24": 88.57
+      }
+    }
+  },
+  "stage2_wifi_trip_collapse_projections": {
+    "anchor_measurements_used": {
+      "direct_lan_tcp_ping_median_ms": 6.515,
+      "direct_lan_worker_handshake_rtt_median_ms": 7.685,
+      "stage3a_wifi_decode_median_ms_per_tok": 562.644,
+      "step1c_measured_local_zero_net_decode_n50_ms_per_tok": 36.841,
+      "step1c_pro_coord_16l_ms": 14.744,
+      "step1c_pro_fp16_48slots_16l_ms": 11.082,
+      "step1c_air_c_neon_q4_ms_per_expert": 0.068
+    },
+    "arm_A_horizontal_4layer_island_L12_L15": {
+      "network_rtts_per_token": 1.0,
+      "pro_L0_L11_compute_ms": 22.14,
+      "air_L12_L15_q4_experts_ms": 2.18,
+      "air_L12_L15_trunk_attention_est_ms": [
+        5.5,
+        8.5
+      ],
+      "projected_wifi_decode_ms_per_tok_range": [
+        37.5,
+        40.5
+      ],
+      "speedup_vs_stage3a_562ms_decode_x_range": [
+        13.89,
+        15.0
+      ],
+      "wire_bytes_per_token_armA2": 4116,
+      "wire_kib_per_token": 4.02,
+      "wire_reduction_vs_514_5_kib_x": 128.0
+    },
+    "arm_B_hot_replica_self_draft_1wave_batch_verify": {
+      "pro_local_router_weight_coverage_pct": 96.7,
+      "remote_cold_expert_calls_per_tok": 5.016,
+      "pro_single_draft_step_est_ms": 27.67,
+      "scenarios": {
+        "gamma_4_acc_65pct": {
+          "gamma_draft_tokens": 4,
+          "assumed_draft_accept_rate": 0.65,
+          "expected_verified_tokens_per_wave": 3.6,
+          "network_rtts_per_token": 0.278,
+          "air_c_neon_burst_ms_per_wave": 2.51,
+          "projected_wifi_ms_per_token": 44.25,
+          "speedup_vs_stage3a_562ms_decode_x": 12.72
+        },
+        "gamma_4_acc_75pct": {
+          "gamma_draft_tokens": 4,
+          "assumed_draft_accept_rate": 0.75,
+          "expected_verified_tokens_per_wave": 4.0,
+          "network_rtts_per_token": 0.25,
+          "air_c_neon_burst_ms_per_wave": 2.51,
+          "projected_wifi_ms_per_token": 39.83,
+          "speedup_vs_stage3a_562ms_decode_x": 14.13
+        },
+        "gamma_4_acc_85pct": {
+          "gamma_draft_tokens": 4,
+          "assumed_draft_accept_rate": 0.85,
+          "expected_verified_tokens_per_wave": 4.4,
+          "network_rtts_per_token": 0.227,
+          "air_c_neon_burst_ms_per_wave": 2.51,
+          "projected_wifi_ms_per_token": 36.21,
+          "speedup_vs_stage3a_562ms_decode_x": 15.54
+        },
+        "gamma_6_acc_65pct": {
+          "gamma_draft_tokens": 6,
+          "assumed_draft_accept_rate": 0.65,
+          "expected_verified_tokens_per_wave": 4.9,
+          "network_rtts_per_token": 0.204,
+          "air_c_neon_burst_ms_per_wave": 3.19,
+          "projected_wifi_ms_per_token": 45.16,
+          "speedup_vs_stage3a_562ms_decode_x": 12.46
+        },
+        "gamma_6_acc_75pct": {
+          "gamma_draft_tokens": 6,
+          "assumed_draft_accept_rate": 0.75,
+          "expected_verified_tokens_per_wave": 5.5,
+          "network_rtts_per_token": 0.182,
+          "air_c_neon_burst_ms_per_wave": 3.19,
+          "projected_wifi_ms_per_token": 40.24,
+          "speedup_vs_stage3a_562ms_decode_x": 13.98
+        },
+        "gamma_6_acc_85pct": {
+          "gamma_draft_tokens": 6,
+          "assumed_draft_accept_rate": 0.85,
+          "expected_verified_tokens_per_wave": 6.1,
+          "network_rtts_per_token": 0.164,
+          "air_c_neon_burst_ms_per_wave": 3.19,
+          "projected_wifi_ms_per_token": 36.28,
+          "speedup_vs_stage3a_562ms_decode_x": 15.51
+        },
+        "gamma_8_acc_65pct": {
+          "gamma_draft_tokens": 8,
+          "assumed_draft_accept_rate": 0.65,
+          "expected_verified_tokens_per_wave": 6.2,
+          "network_rtts_per_token": 0.161,
+          "air_c_neon_burst_ms_per_wave": 3.87,
+          "projected_wifi_ms_per_token": 45.69,
+          "speedup_vs_stage3a_562ms_decode_x": 12.31
+        },
+        "gamma_8_acc_75pct": {
+          "gamma_draft_tokens": 8,
+          "assumed_draft_accept_rate": 0.75,
+          "expected_verified_tokens_per_wave": 7.0,
+          "network_rtts_per_token": 0.143,
+          "air_c_neon_burst_ms_per_wave": 3.87,
+          "projected_wifi_ms_per_token": 40.47,
+          "speedup_vs_stage3a_562ms_decode_x": 13.9
+        },
+        "gamma_8_acc_85pct": {
+          "gamma_draft_tokens": 8,
+          "assumed_draft_accept_rate": 0.85,
+          "expected_verified_tokens_per_wave": 7.8,
+          "network_rtts_per_token": 0.128,
+          "air_c_neon_burst_ms_per_wave": 3.87,
+          "projected_wifi_ms_per_token": 36.32,
+          "speedup_vs_stage3a_562ms_decode_x": 15.49
+        }
+      }
+    }
+  }
+}

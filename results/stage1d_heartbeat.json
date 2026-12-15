@@ -1,0 +1,28 @@
+{
+  "status": "completed",
+  "pid": 26545,
+  "host": "Ektas-MacBook-Pro.local",
+  "updated_unix": 1797131017.42,
+  "updated_iso": "2026-12-13T14:03:37+1100",
+  "elapsed_sec": 5929.04,
+  "step_x": 20,
+  "step_y": 20,
+  "progress_pct": 100.0,
+  "current_stage": "done",
+  "detail": "KILL \u2014 best <=1,048 B Phase 1 arm is arm1d_1_nonuniform_4bit_markov at 1040.00 B avg framed: 102.2k PPL=14.06168 (+5.525% > +3.5% kill ceiling; diag-C3=+11.682%). Terminate frozen-model sub-2KB packet compression immediately; lock armA2 (2,058 B, 2.0x) as lossless frozen fallback.",
+  "rss_mb": 27949.32,
+  "stage_timings_sec": {
+    "load_model_and_corpora": 11.391,
+    "calibrate_heldout_rms_and_luts": 57.979,
+    "eval_uncompressed_baselines": 128.616,
+    "phase0_direction_diagnostics_16k": 301.058,
+    "phase0_per_layer_dispatch_int4_16k": 114.366,
+    "phase0_anchor_armA2_2058B": 191.274,
+    "phase1_grid_lock_and_16k_screen": 364.53,
+    "phase1_full_eval_102k_and_tasks": 3413.76,
+    "per_layer_sensitivity_best_arm": 341.819,
+    "write_trace_sidecars": 488.893,
+    "inversion_probe": 502.97,
+    "codec_latency_bench": 12.384
+  }
+}

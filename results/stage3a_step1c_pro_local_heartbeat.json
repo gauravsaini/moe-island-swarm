@@ -1,0 +1,22 @@
+{
+  "status": "completed",
+  "stage": "save_pro_step1c_json",
+  "step_x": 7,
+  "of_y": 7,
+  "step_label": "7/7",
+  "detail": "pro_step1c_done | Fix1_Pro_FP16=11.082 ms/tok | Fix4_Coord=14.744 ms/tok | n20_acc=85.0% | n20_amort=6.886 ms/tok",
+  "active_workers": 0,
+  "mapped_slots": 0,
+  "rss_mb": 13335.76,
+  "elapsed_sec": 179.3,
+  "stage_timings_sec": {
+    "load_fix1_fp16_inproc_and_fix4_coordinator": 6.528,
+    "eval_n20_reference_and_step1c_hybrid_accuracy_prefill": 153.856,
+    "capture_64tok_trace_and_pipelined_pro_decode": 10.913,
+    "profile_fix1_pro_slots_16_63_standalone": 3.368,
+    "profile_fix4_coordinator_standalone": 4.634,
+    "verify_pro_component_gates": 0.0,
+    "save_pro_step1c_json": 0.0
+  },
+  "updated_unix": 1797161972.49
+}

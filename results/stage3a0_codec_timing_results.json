@@ -1,0 +1,683 @@
+{
+  "status": "ok",
+  "experiment": "3a-0_isolated_codec_timing_pro_vs_air",
+  "network_involved": false,
+  "codec": "armA2_int8_perchannel_pktgain_2058B",
+  "codecs_safetensors_md5": "cb7ddc05e4e907d24186c79c6ca745c4",
+  "pro_m5": {
+    "status": "ok",
+    "experiment": "3a-0_isolated_codec_timing",
+    "host_tag": "pro-m5",
+    "host_node": "Ektas-MacBook-Pro.local",
+    "arch": "arm64",
+    "python_version": "3.14.4",
+    "network_involved": false,
+    "codec_name": "armA2_int8_perchannel_pktgain",
+    "packet_spec": {
+      "d_model": 2048,
+      "header_fmt": "!HHBBH",
+      "header_bytes": 8,
+      "gain_bytes": 2,
+      "payload_int8_bytes": 2048,
+      "framed_packet_bytes": 2058,
+      "fp16_reference_framed_bytes": 4104,
+      "unicast64_packets_per_token": 256,
+      "unicast64_framed_kib_per_token": 514.5
+    },
+    "codecs_safetensors": {
+      "path": "results/stage1d_codecs.safetensors",
+      "size_bytes": 156328,
+      "md5": "cb7ddc05e4e907d24186c79c6ca745c4"
+    },
+    "policy_verification": {
+      "path": "/Users/admin/comm-first-moe/run_stage3a_step1_profiler.py",
+      "zero_pickle_verified": true,
+      "weights_only_true_enforced": true,
+      "safetensors_only": true,
+      "violations": []
+    },
+    "reproducibility": {
+      "one_command_rerun": "/Users/admin/.swarm_venv/bin/python3 run_stage3a_step1_profiler.py --mode 3a0_codec --host-tag pro-m5 --codec-warmup 50 --codec-trials 500 --heartbeat results/stage3a0_codec_timing_pro_heartbeat.json --out results/stage3a0_codec_timing_pro.json",
+      "warmup_iters_per_batch": 50,
+      "timed_trials_per_batch": 500,
+      "elapsed_sec": 0.703,
+      "stage_timings_sec": {
+        "load_calibrated_scales": 0.007,
+        "benchmark_armA2_batch_numpy": 0.323,
+        "benchmark_full_token_16layer_and_fp16_control": 0.373,
+        "save_3a0_codec_json": 0.0
+      }
+    },
+    "production_vectorized_numpy_by_batch": {
+      "N=1": {
+        "batch_packets": 1,
+        "framed_bytes_total": 2058,
+        "role_in_swarm": "single packet (1 expert or peer_dedup 1-token dispatch to 1 peer)",
+        "encode_ms": {
+          "min": 0.0085,
+          "median": 0.009,
+          "mean": 0.0088,
+          "p95": 0.009,
+          "max": 0.0123
+        },
+        "decode_ms": {
+          "min": 0.0025,
+          "median": 0.003,
+          "mean": 0.0027,
+          "p95": 0.003,
+          "max": 0.0041
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.0111,
+          "median": 0.011,
+          "mean": 0.0115,
+          "p95": 0.012,
+          "max": 0.0155
+        },
+        "encode_us_per_packet_median": 9.0,
+        "decode_us_per_packet_median": 3.0
+      },
+      "N=2": {
+        "batch_packets": 2,
+        "framed_bytes_total": 4116,
+        "role_in_swarm": "expected Air 1-token combine / unicast64 dispatch per layer (16/64 * 8 = 2.0 slots)",
+        "encode_ms": {
+          "min": 0.011,
+          "median": 0.011,
+          "mean": 0.0114,
+          "p95": 0.012,
+          "max": 0.0138
+        },
+        "decode_ms": {
+          "min": 0.004,
+          "median": 0.004,
+          "mean": 0.0042,
+          "p95": 0.004,
+          "max": 0.0062
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.0151,
+          "median": 0.016,
+          "mean": 0.0156,
+          "p95": 0.016,
+          "max": 0.0181
+        },
+        "encode_us_per_packet_median": 5.5,
+        "decode_us_per_packet_median": 2.0
+      },
+      "N=6": {
+        "batch_packets": 6,
+        "framed_bytes_total": 12348,
+        "role_in_swarm": "expected Pro 1-token combine / unicast64 dispatch per layer (48/64 * 8 = 6.0 slots)",
+        "encode_ms": {
+          "min": 0.0187,
+          "median": 0.019,
+          "mean": 0.0192,
+          "p95": 0.019,
+          "max": 0.0247
+        },
+        "decode_ms": {
+          "min": 0.0079,
+          "median": 0.008,
+          "mean": 0.0082,
+          "p95": 0.008,
+          "max": 0.0086
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.0268,
+          "median": 0.027,
+          "mean": 0.0274,
+          "p95": 0.028,
+          "max": 0.0329
+        },
+        "encode_us_per_packet_median": 3.167,
+        "decode_us_per_packet_median": 1.333
+      },
+      "N=8": {
+        "batch_packets": 8,
+        "framed_bytes_total": 16464,
+        "role_in_swarm": "full 1-token single-layer top-8 unicast64 dispatch or combine",
+        "encode_ms": {
+          "min": 0.0222,
+          "median": 0.023,
+          "mean": 0.0234,
+          "p95": 0.025,
+          "max": 0.0537
+        },
+        "decode_ms": {
+          "min": 0.0097,
+          "median": 0.01,
+          "mean": 0.01,
+          "p95": 0.01,
+          "max": 0.0173
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.032,
+          "median": 0.033,
+          "mean": 0.0334,
+          "p95": 0.035,
+          "max": 0.071
+        },
+        "encode_us_per_packet_median": 2.875,
+        "decode_us_per_packet_median": 1.25
+      },
+      "N=16": {
+        "batch_packets": 16,
+        "framed_bytes_total": 32928,
+        "role_in_swarm": "full 1-token single-layer 8 dispatch + 8 combine (or B=2 multi-stream top-8)",
+        "encode_ms": {
+          "min": 0.0358,
+          "median": 0.036,
+          "mean": 0.0365,
+          "p95": 0.037,
+          "max": 0.0574
+        },
+        "decode_ms": {
+          "min": 0.0165,
+          "median": 0.017,
+          "mean": 0.0169,
+          "p95": 0.017,
+          "max": 0.0395
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.0524,
+          "median": 0.053,
+          "mean": 0.0534,
+          "p95": 0.054,
+          "max": 0.0784
+        },
+        "encode_us_per_packet_median": 2.25,
+        "decode_us_per_packet_median": 1.062
+      },
+      "N=32": {
+        "batch_packets": 32,
+        "framed_bytes_total": 65856,
+        "role_in_swarm": "B=4 multi-stream top-8 per layer",
+        "encode_ms": {
+          "min": 0.0633,
+          "median": 0.064,
+          "mean": 0.0644,
+          "p95": 0.065,
+          "max": 0.0823
+        },
+        "decode_ms": {
+          "min": 0.0303,
+          "median": 0.031,
+          "mean": 0.0308,
+          "p95": 0.031,
+          "max": 0.0468
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.0937,
+          "median": 0.095,
+          "mean": 0.0952,
+          "p95": 0.096,
+          "max": 0.1142
+        },
+        "encode_us_per_packet_median": 2.0,
+        "decode_us_per_packet_median": 0.969
+      },
+      "N=128": {
+        "batch_packets": 128,
+        "framed_bytes_total": 263424,
+        "role_in_swarm": "full 1-token 16-layer one-way (16 layers x 8 packets)",
+        "encode_ms": {
+          "min": 0.2271,
+          "median": 0.232,
+          "mean": 0.2319,
+          "p95": 0.235,
+          "max": 0.2859
+        },
+        "decode_ms": {
+          "min": 0.1124,
+          "median": 0.113,
+          "mean": 0.1135,
+          "p95": 0.114,
+          "max": 0.1318
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.3397,
+          "median": 0.345,
+          "mean": 0.3454,
+          "p95": 0.35,
+          "max": 0.3994
+        },
+        "encode_us_per_packet_median": 1.812,
+        "decode_us_per_packet_median": 0.883
+      }
+    },
+    "full_16layer_1token_unicast64_equivalent_ms": {
+      "description": "16 layers x (Coordinator encode [N=2 Air + N=6 Pro] + Worker decode/encode [N=2 Air || N=6 Pro] + Coordinator decode [N=2 Air + N=6 Pro]) = 256 packets (514.500 KiB)",
+      "coordinator_dispatch_encode_16layers_ms": {
+        "min": 0.4857,
+        "median": 0.489,
+        "mean": 0.49,
+        "p95": 0.497,
+        "max": 0.5105
+      },
+      "coordinator_combine_decode_16layers_ms": {
+        "min": 0.1936,
+        "median": 0.195,
+        "mean": 0.1951,
+        "p95": 0.196,
+        "max": 0.2124
+      },
+      "worker_air_shape_N2_decode_plus_encode_16layers_ms": {
+        "min": 0.2452,
+        "median": 0.247,
+        "mean": 0.2479,
+        "p95": 0.251,
+        "max": 0.2743
+      },
+      "worker_pro_shape_N6_decode_plus_encode_16layers_ms": {
+        "min": 0.4327,
+        "median": 0.437,
+        "mean": 0.438,
+        "p95": 0.441,
+        "max": 0.4609
+      },
+      "total_critical_path_codec_16layers_ms": {
+        "min": 1.1122,
+        "median": 1.121,
+        "mean": 1.1231,
+        "p95": 1.14,
+        "max": 1.1542
+      }
+    },
+    "reference_comparisons": {
+      "fp16_4104B_batch_numpy_N8": {
+        "batch_packets": 8,
+        "framed_bytes_total": 32832,
+        "encode_ms": {
+          "min": 0.0036,
+          "median": 0.004,
+          "mean": 0.0037,
+          "p95": 0.004,
+          "max": 0.0068
+        },
+        "decode_ms": {
+          "min": 0.0021,
+          "median": 0.002,
+          "mean": 0.0023,
+          "p95": 0.002,
+          "max": 0.0063
+        }
+      },
+      "pure_python_stdlib_fallback_armA2_N1_not_used_in_stage3a_torch": {
+        "batch_packets": 1,
+        "framed_bytes_total": 2058,
+        "encode_ms": {
+          "min": 0.1895,
+          "median": 0.197,
+          "mean": 0.1979,
+          "p95": 0.207,
+          "max": 0.2181
+        },
+        "decode_ms": {
+          "min": 0.0633,
+          "median": 0.065,
+          "mean": 0.066,
+          "p95": 0.069,
+          "max": 0.0777
+        }
+      }
+    },
+    "heartbeat_final": {
+      "status": "completed",
+      "stage": "save_3a0_codec_json",
+      "step_x": 4,
+      "of_y": 4,
+      "step_label": "4/4",
+      "detail": "3a0_isolated_codec_timing_complete",
+      "active_workers": 0,
+      "mapped_slots": 0,
+      "rss_mb": 61.75,
+      "elapsed_sec": 0.7,
+      "stage_timings_sec": {
+        "load_calibrated_scales": 0.007,
+        "benchmark_armA2_batch_numpy": 0.323,
+        "benchmark_full_token_16layer_and_fp16_control": 0.373,
+        "save_3a0_codec_json": 0.0
+      },
+      "updated_unix": 1797153523.59
+    }
+  },
+  "air_m1": {
+    "status": "ok",
+    "experiment": "3a-0_isolated_codec_timing",
+    "host_tag": "air-m1",
+    "host_node": "EktaAir.local",
+    "arch": "arm64",
+    "python_version": "3.12.12",
+    "network_involved": false,
+    "codec_name": "armA2_int8_perchannel_pktgain",
+    "packet_spec": {
+      "d_model": 2048,
+      "header_fmt": "!HHBBH",
+      "header_bytes": 8,
+      "gain_bytes": 2,
+      "payload_int8_bytes": 2048,
+      "framed_packet_bytes": 2058,
+      "fp16_reference_framed_bytes": 4104,
+      "unicast64_packets_per_token": 256,
+      "unicast64_framed_kib_per_token": 514.5
+    },
+    "codecs_safetensors": {
+      "path": "results/stage1d_codecs.safetensors",
+      "size_bytes": 156328,
+      "md5": "cb7ddc05e4e907d24186c79c6ca745c4"
+    },
+    "policy_verification": {
+      "path": "/Users/ektasaini/Desktop/comm-first-moe/run_stage3a_step1_profiler.py",
+      "zero_pickle_verified": true,
+      "weights_only_true_enforced": true,
+      "safetensors_only": true,
+      "violations": []
+    },
+    "reproducibility": {
+      "one_command_rerun": "/opt/homebrew/opt/python@3.12/bin/python3.12 run_stage3a_step1_profiler.py --mode 3a0_codec --host-tag air-m1 --codec-warmup 50 --codec-trials 500 --heartbeat results/stage3a0_codec_timing_air_heartbeat.json --out results/stage3a0_codec_timing_air.json",
+      "warmup_iters_per_batch": 50,
+      "timed_trials_per_batch": 500,
+      "elapsed_sec": 1.278,
+      "stage_timings_sec": {
+        "load_calibrated_scales": 0.02,
+        "benchmark_armA2_batch_numpy": 0.559,
+        "benchmark_full_token_16layer_and_fp16_control": 0.698,
+        "save_3a0_codec_json": 0.0
+      }
+    },
+    "production_vectorized_numpy_by_batch": {
+      "N=1": {
+        "batch_packets": 1,
+        "framed_bytes_total": 2058,
+        "role_in_swarm": "single packet (1 expert or peer_dedup 1-token dispatch to 1 peer)",
+        "encode_ms": {
+          "min": 0.0167,
+          "median": 0.017,
+          "mean": 0.0171,
+          "p95": 0.017,
+          "max": 0.0222
+        },
+        "decode_ms": {
+          "min": 0.0047,
+          "median": 0.005,
+          "mean": 0.0049,
+          "p95": 0.005,
+          "max": 0.0166
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.0215,
+          "median": 0.022,
+          "mean": 0.022,
+          "p95": 0.022,
+          "max": 0.0338
+        },
+        "encode_us_per_packet_median": 17.0,
+        "decode_us_per_packet_median": 5.0
+      },
+      "N=2": {
+        "batch_packets": 2,
+        "framed_bytes_total": 4116,
+        "role_in_swarm": "expected Air 1-token combine / unicast64 dispatch per layer (16/64 * 8 = 2.0 slots)",
+        "encode_ms": {
+          "min": 0.0207,
+          "median": 0.021,
+          "mean": 0.0212,
+          "p95": 0.021,
+          "max": 0.03
+        },
+        "decode_ms": {
+          "min": 0.0068,
+          "median": 0.007,
+          "mean": 0.007,
+          "p95": 0.007,
+          "max": 0.0182
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.0276,
+          "median": 0.028,
+          "mean": 0.0282,
+          "p95": 0.028,
+          "max": 0.0393
+        },
+        "encode_us_per_packet_median": 10.5,
+        "decode_us_per_packet_median": 3.5
+      },
+      "N=6": {
+        "batch_packets": 6,
+        "framed_bytes_total": 12348,
+        "role_in_swarm": "expected Pro 1-token combine / unicast64 dispatch per layer (48/64 * 8 = 6.0 slots)",
+        "encode_ms": {
+          "min": 0.0348,
+          "median": 0.035,
+          "mean": 0.0355,
+          "p95": 0.036,
+          "max": 0.0494
+        },
+        "decode_ms": {
+          "min": 0.0123,
+          "median": 0.013,
+          "mean": 0.0125,
+          "p95": 0.013,
+          "max": 0.0138
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.0473,
+          "median": 0.048,
+          "mean": 0.048,
+          "p95": 0.049,
+          "max": 0.0623
+        },
+        "encode_us_per_packet_median": 5.833,
+        "decode_us_per_packet_median": 2.167
+      },
+      "N=8": {
+        "batch_packets": 8,
+        "framed_bytes_total": 16464,
+        "role_in_swarm": "full 1-token single-layer top-8 unicast64 dispatch or combine",
+        "encode_ms": {
+          "min": 0.0413,
+          "median": 0.042,
+          "mean": 0.042,
+          "p95": 0.042,
+          "max": 0.0604
+        },
+        "decode_ms": {
+          "min": 0.0147,
+          "median": 0.015,
+          "mean": 0.015,
+          "p95": 0.015,
+          "max": 0.0283
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.0562,
+          "median": 0.057,
+          "mean": 0.057,
+          "p95": 0.057,
+          "max": 0.0758
+        },
+        "encode_us_per_packet_median": 5.25,
+        "decode_us_per_packet_median": 1.875
+      },
+      "N=16": {
+        "batch_packets": 16,
+        "framed_bytes_total": 32928,
+        "role_in_swarm": "full 1-token single-layer 8 dispatch + 8 combine (or B=2 multi-stream top-8)",
+        "encode_ms": {
+          "min": 0.0654,
+          "median": 0.068,
+          "mean": 0.0679,
+          "p95": 0.069,
+          "max": 0.1165
+        },
+        "decode_ms": {
+          "min": 0.0247,
+          "median": 0.025,
+          "mean": 0.0251,
+          "p95": 0.025,
+          "max": 0.038
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.0902,
+          "median": 0.092,
+          "mean": 0.093,
+          "p95": 0.096,
+          "max": 0.1501
+        },
+        "encode_us_per_packet_median": 4.25,
+        "decode_us_per_packet_median": 1.562
+      },
+      "N=32": {
+        "batch_packets": 32,
+        "framed_bytes_total": 65856,
+        "role_in_swarm": "B=4 multi-stream top-8 per layer",
+        "encode_ms": {
+          "min": 0.1145,
+          "median": 0.119,
+          "mean": 0.1192,
+          "p95": 0.122,
+          "max": 0.1677
+        },
+        "decode_ms": {
+          "min": 0.0445,
+          "median": 0.045,
+          "mean": 0.0452,
+          "p95": 0.046,
+          "max": 0.0589
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.1594,
+          "median": 0.164,
+          "mean": 0.1643,
+          "p95": 0.173,
+          "max": 0.2242
+        },
+        "encode_us_per_packet_median": 3.719,
+        "decode_us_per_packet_median": 1.406
+      },
+      "N=128": {
+        "batch_packets": 128,
+        "framed_bytes_total": 263424,
+        "role_in_swarm": "full 1-token 16-layer one-way (16 layers x 8 packets)",
+        "encode_ms": {
+          "min": 0.4236,
+          "median": 0.427,
+          "mean": 0.4299,
+          "p95": 0.442,
+          "max": 0.5487
+        },
+        "decode_ms": {
+          "min": 0.1621,
+          "median": 0.163,
+          "mean": 0.1639,
+          "p95": 0.172,
+          "max": 0.1861
+        },
+        "encode_plus_decode_ms": {
+          "min": 0.5864,
+          "median": 0.591,
+          "mean": 0.5938,
+          "p95": 0.609,
+          "max": 0.713
+        },
+        "encode_us_per_packet_median": 3.336,
+        "decode_us_per_packet_median": 1.273
+      }
+    },
+    "full_16layer_1token_unicast64_equivalent_ms": {
+      "description": "16 layers x (Coordinator encode [N=2 Air + N=6 Pro] + Worker decode/encode [N=2 Air || N=6 Pro] + Coordinator decode [N=2 Air + N=6 Pro]) = 256 packets (514.500 KiB)",
+      "coordinator_dispatch_encode_16layers_ms": {
+        "min": 0.9082,
+        "median": 0.913,
+        "mean": 0.9166,
+        "p95": 0.935,
+        "max": 0.9623
+      },
+      "coordinator_combine_decode_16layers_ms": {
+        "min": 0.309,
+        "median": 0.311,
+        "mean": 0.3122,
+        "p95": 0.318,
+        "max": 0.3396
+      },
+      "worker_air_shape_N2_decode_plus_encode_16layers_ms": {
+        "min": 0.4503,
+        "median": 0.454,
+        "mean": 0.4552,
+        "p95": 0.465,
+        "max": 0.4797
+      },
+      "worker_pro_shape_N6_decode_plus_encode_16layers_ms": {
+        "min": 0.7633,
+        "median": 0.768,
+        "mean": 0.7716,
+        "p95": 0.788,
+        "max": 0.8135
+      },
+      "total_critical_path_codec_16layers_ms": {
+        "min": 1.9828,
+        "median": 1.994,
+        "mean": 2.0003,
+        "p95": 2.033,
+        "max": 2.0753
+      }
+    },
+    "reference_comparisons": {
+      "fp16_4104B_batch_numpy_N8": {
+        "batch_packets": 8,
+        "framed_bytes_total": 32832,
+        "encode_ms": {
+          "min": 0.007,
+          "median": 0.007,
+          "mean": 0.0072,
+          "p95": 0.007,
+          "max": 0.015
+        },
+        "decode_ms": {
+          "min": 0.0035,
+          "median": 0.004,
+          "mean": 0.0037,
+          "p95": 0.004,
+          "max": 0.0086
+        }
+      },
+      "pure_python_stdlib_fallback_armA2_N1_not_used_in_stage3a_torch": {
+        "batch_packets": 1,
+        "framed_bytes_total": 2058,
+        "encode_ms": {
+          "min": 0.6588,
+          "median": 0.673,
+          "mean": 0.674,
+          "p95": 0.69,
+          "max": 0.7075
+        },
+        "decode_ms": {
+          "min": 0.113,
+          "median": 0.115,
+          "mean": 0.1157,
+          "p95": 0.12,
+          "max": 0.1301
+        }
+      }
+    },
+    "heartbeat_final": {
+      "status": "completed",
+      "stage": "save_3a0_codec_json",
+      "step_x": 4,
+      "of_y": 4,
+      "step_label": "4/4",
+      "detail": "3a0_isolated_codec_timing_complete",
+      "active_workers": 0,
+      "mapped_slots": 0,
+      "rss_mb": 59.11,
+      "elapsed_sec": 1.28,
+      "stage_timings_sec": {
+        "load_calibrated_scales": 0.02,
+        "benchmark_armA2_batch_numpy": 0.559,
+        "benchmark_full_token_16layer_and_fp16_control": 0.698,
+        "save_3a0_codec_json": 0.0
+      },
+      "updated_unix": 1797153706.13
+    }
+  }
+}

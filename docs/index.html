@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breaking the 16-Trip Wi-Fi Wall in Consumer MoE · Gaurav Saini</title>
+  <meta name="description" content="A feasibility and failure-boundary study on frozen OLMoE-1B-7B across a 32 GB MacBook Pro and an 8 GB MacBook Air: from a 70-arm compression wall to 45.28 ms/tok Horizontal Islands and 100% batch-invariant verification over home Wi-Fi." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Left Sticky Reading-Progress Rail -->
+    <aside class="toc-rail" aria-label="Table of contents">
+      <nav class="toc-sticky">
+        <div class="toc-header">
+          <span>In this post</span>
+          <span id="toc-progress-pct" class="mono">0%</span>
+        </div>
+        <div class="toc-progress-bar">
+          <div id="toc-progress-fill" class="toc-progress-fill"></div>
+        </div>
+        <ul class="toc-list">
+          <li><a href="#tldr" class="active">TL;DR &amp; Live Scoreboard</a></li>
+          <li><a href="#vertical-trap">1. Why Vertical Slots Hit a 563 ms Wi-Fi Wall</a></li>
+          <li><a href="#frozen-wall">2. The 70-Arm Frozen Packet Wall</a></li>
+          <li><a href="#routing-physics">3. What 6,208 Routed Tokens Actually Do</a></li>
+          <li><a href="#island-pass">4. Horizontal Islands &amp; Awakening Sleeping Silicon</a></li>
+          <li><a href="#batch-invariant">5. Lossless γ=6 Waves &amp; The 52 ms WAN Crossover</a></li>
+          <li><a href="#privacy-audit">6. Inspecting a 2,058 B Packet (Zero Text ≠ Privacy)</a></li>
+          <li><a href="#boundaries">7. Generality, Related Work &amp; Scope Boundaries</a></li>
+          <li><a href="#citation">Citation &amp; Primary JSON Manifest</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Editorial Article -->
+    <main>
+      <article>
+        <header class="post-header">
+          <div class="eyebrow sans">Systems Feasibility &amp; Failure-Boundary Study · Open Consumer MoE</div>
+          <h1 class="post-title">Breaking the 16-Trip Wi-Fi Wall in Distributed Consumer MoE</h1>
+          <p class="post-subtitle">
+            Why squeezing bytes on a frozen Mixture-of-Experts hits an information wall at 2&nbsp;KB, why 16 sequential Wi-Fi round trips put Apple Silicon to sleep, and how flipping the cut to a 4-layer Horizontal Island brings physical two-Mac Wi-Fi decode from 562.6&nbsp;ms/tok down to <strong>45.28&nbsp;ms/tok (22.1&nbsp;tok/s)</strong>.
+          </p>
+
+          <div class="meta-grid">
+            <div>
+              <div class="meta-label">Author</div>
+              <div class="meta-val">Gaurav Saini</div>
+              <div style="font-size:0.76rem;color:var(--ink-muted);">Independent Researcher</div>
+            </div>
+            <div>
+              <div class="meta-label">Published</div>
+              <div class="meta-val">December 16, 2026</div>
+              <div style="font-size:0.76rem;color:var(--ink-muted);">Zero-Pickle SafeTensors + JSON</div>
+            </div>
+            <div>
+              <div class="meta-label">Backbone (Frozen)</div>
+              <div class="meta-val">OLMoE-1B-7B-0125</div>
+              <div style="font-size:0.76rem;color:var(--ink-muted);">16 layers × 64 experts (top-8)</div>
+            </div>
+            <div>
+              <div class="meta-label">Physical Testbed</div>
+              <div class="meta-val">32 GB Pro + 8 GB Air</div>
+              <div style="font-size:0.76rem;color:var(--ink-muted);">Direct Home Wi-Fi (7.38 ms RTT)</div>
+            </div>
+          </div>
+
+          <div class="badge-row">
+            <a class="btn-link primary" href="paper.pdf" target="_blank" rel="noopener">Full Paper PDF (Stage 0–v2 Unified)</a>
+            <a class="btn-link" href="data/verified_metrics.json" target="_blank" rel="noopener">Verified JSON Metrics (MD5s)</a>
+            <a class="btn-link" href="diagrams/fig1_topology_flip.svg" target="_blank" rel="noopener">Vector Diagrams (SVG)</a>
+            <a class="btn-link" href="#citation">BibTeX</a>
+          </div>
+        </header>
+
+        <!-- TL;DR -->
+        <section id="tldr">
+          <div class="tldr-box">
+            <div class="tldr-title">TL;DR — Feasibility Proof, Not a Benchmark Race</div>
+            <p>
+              <strong>The question:</strong> Can an open sparse Mixture-of-Experts model (<code>OLMoE-1B-7B-0125-Instruct</code>, 6.9B total / ~1.3B active parameters) split its experts across unequal consumer laptops—a 32&nbsp;GB M5 MacBook Pro and a memory-tight 8&nbsp;GB M1 MacBook Air—sending only compact binary hidden states (zero raw UTF-8 text) over ordinary home Wi-Fi so the weak laptop contributes real model capacity at usable interactive speed?
+            </p>
+            <p>
+              <strong>What failed first (and why we report all of it):</strong> Partitioning the model into <strong>64 vertical logical slots</strong> (expert <em>e</em> across all 16 layers—<em>64 logical slots mapped onto 2 Macs, never 64 physical devices</em>) fits the 8&nbsp;GB Air in <code>0.7734 GiB</code> of group-128 <code>INT4</code> weights and matches unsharded accuracy (<code>74.0%</code>), but runs at <strong>562.644&nbsp;ms/tok</strong> decode on Wi-Fi. Two walls collide: (1)&nbsp;across <strong>70 frozen compression arms</strong>, zero sub-2&nbsp;KB (<code>≤ 1,048 B</code>) packets pass a <code>+2.0%</code> perplexity gate (best 1&nbsp;KB arm hits <code>+5.525%</code>; <code>INT3</code> combine jumps to <code>+11.682%</code>; subspaces collapse), locking wire packets at standard 2.0× dynamic-gain <code>INT8</code> (<code>armA2</code>, <code>2,058 B</code>, <code>+0.307%</code> PPL); and (2)&nbsp;independent per-layer top-8 routing forces <strong>16 sequential Wi-Fi round trips per token</strong> (~123&nbsp;ms floor) whose stop-and-wait pauses trigger <strong>+332.3&nbsp;ms/tok of Apple Silicon DVFS clock sleep</strong>.
+            </p>
+            <p>
+              <strong>What broke the wall:</strong> In distributed edge inference, <em>round trips—not bytes—are the primary currency</em>. Flipping the partition axis to a <strong>4-layer Horizontal Island</strong> (<code>L0..L11</code> in zero-copy <code>FP16</code> on Pro; <code>L12..L15</code> with all 256 <code>Q4</code> experts via custom ARM C/NEON <code>0.068 ms/expert</code> on the 8&nbsp;GB Air in <code>0.8995 GiB</code> weights / <code>1.1587 GiB</code> peak RSS) collapses network traffic <strong>128×</strong> (<code>514.5 → 4.02 KiB/tok</code>) and barriers <strong>16×</strong> (<code>16 → 1.000 RTT/tok</code>). Pairing the island with P-core QoS isolation and lightweight CPU/MPS clock-keepers yields <strong>45.284&nbsp;ms/tok median decode (22.08&nbsp;tok/s, 12.42× speedup, 76.0% accuracy vs 4.0% without Air)</strong> on live Direct-LAN Wi-Fi—passing all five pre-fixed Stage&nbsp;v2 gates. Adding <code>γ=6</code> self-drafting with <code>FLAG_BATCH_INVARIANT_VERIFY</code> and 6-byte <code>OP_PING</code> Wi-Fi keepalives cuts trips to <strong>0.3077&nbsp;RTT/tok</strong> with <strong>100.0% exact 64-token greedy parity (0.0 IEEE-754 batch drift)</strong>, establishing an exact <strong>~52.1&nbsp;ms RTT crossover</strong> between 1-RTT LAN islands and multi-token WAN waves.
+            </p>
+          </div>
+
+          <!-- Interactive Widget 1: 5-Tab Scoreboard -->
+          <div class="figure-card" id="fig-scoreboard">
+            <div class="pill-tabs" role="tablist" aria-label="Headline experimental comparisons">
+              <button type="button" class="pill-btn active" data-score-tab="wifi_latency">
+                <div class="pill-kicker">Wi-Fi Decode</div>
+                <div class="pill-big">12.42× faster</div>
+                <div class="pill-sub">562.6 → 45.28 ms</div>
+              </button>
+              <button type="button" class="pill-btn" data-score-tab="wire_volume">
+                <div class="pill-kicker">Wire Traffic</div>
+                <div class="pill-big">128.0× cut</div>
+                <div class="pill-sub">514.5 → 4.02 KiB</div>
+              </button>
+              <button type="button" class="pill-btn" data-score-tab="weak_peer_gain">
+                <div class="pill-kicker">8 GB Air Gain</div>
+                <div class="pill-big">+72.0 pts</div>
+                <div class="pill-sub">4.0% → 76.0% acc</div>
+              </button>
+              <button type="button" class="pill-btn" data-score-tab="batch_invariance">
+                <div class="pill-kicker">Batch Verify</div>
+                <div class="pill-big">100.0% exact</div>
+                <div class="pill-sub">0.0 IEEE-754 diff</div>
+              </button>
+              <button type="button" class="pill-btn" data-score-tab="frozen_wall">
+                <div class="pill-kicker">70-Arm Frozen</div>
+                <div class="pill-big">+0.31% @ 2 KB</div>
+                <div class="pill-sub">0/70 pass ≤ 1 KB</div>
+              </button>
+            </div>
+
+            <div class="score-headline">
+              <span id="score-delta" class="score-delta-badge">562.6 → 45.3 ms</span>
+              <span id="score-title" class="score-title">12.42× faster physical Direct-LAN Wi-Fi decode on the same two consumer Macs</span>
+            </div>
+            <div id="score-subtitle" class="score-subtitle"></div>
+            <div id="score-bars" class="hbar-list"></div>
+            <div id="score-note" class="score-note"></div>
+            <div class="fig-caption">
+              <strong>Figure 1.</strong> Summary of measured outcomes across all experimental stages on frozen <code>OLMoE-1B-7B-0125-Instruct</code>. Every bar is plotted directly from committed JSON results on disk; click any tab above to switch metrics.
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 1: Vertical Slot Sharding & The 16-Trip / DVFS Trap -->
+        <section id="vertical-trap">
+          <h2>1. Why Memory-First Vertical Sharding Hits a 563 ms Wi-Fi Wall</h2>
+          <p>
+            When fitting a sparse MoE onto unequal consumer laptops, the most natural memory cut is <em>vertical</em>. In Stage&nbsp;0, we bundle expert <i>e</i> &isin; {0,&hellip;,63} across all 16 layers into <strong>logical expert slot <i>e</i></strong> (<code>51.92 MB/slot</code> in symmetric group-128 <code>INT4</code>, <code>3,323.11 MB</code> across all 64 slots), while the primary host holds the shared non-expert attention trunk (<code>953.47 MB</code> in <code>FP16</code>). Across 4 TCP worker processes in <code>FP32</code>, this disaggregation reproduces unsharded logits to <code>0.00011587</code> max absolute error (<code>246/246</code> identical greedy tokens) and preserves <code>74.0%</code> 50-prompt task accuracy.
+          </p>
+          <p>
+            On physical hardware—assigning 48 logical slots (<code>16..63</code>) to a 32&nbsp;GB M5 MacBook Pro (LAN host <code>.90</code>) and 16 logical slots (<code>0..15</code>, 256 experts) to an 8&nbsp;GB M1 MacBook Air (LAN host <code>.56</code>)—accuracy (<code>74.0%</code>) and 100&nbsp;Mbps-shaped throughput (<code>+8.017%</code> over uncompressed <code>FP16</code>) both pass. Yet single-stream Wi-Fi decode stalls at <strong>562.644&nbsp;ms/tok</strong> (<code>590.240 ms/tok</code> end-to-end vs a pre-fixed <code>79.96 ms/tok</code> ceiling).
+          </p>
+
+          <div class="figure-card">
+            <img src="diagrams/fig1_topology_flip.svg" alt="Comparison between Stage 3a 16-barrier vertical slot split and Stage v2 1-RTT 4-layer horizontal island" />
+            <div class="fig-caption">
+              <strong>Figure 2. Partitioning for memory versus partitioning for communication.</strong> <strong>(A)</strong> Vertical logical-slot disaggregation distributes experts at every layer across hosts, forcing 15.17 active Wi-Fi round trips per token (<code>122.96 ms</code> zero-compute floor) plus <code>+332.3 ms/tok</code> of stop-and-wait DVFS clock downscaling. <strong>(B)</strong> Stage&nbsp;v2 Step&nbsp;2B executes Layers 0..11 in-process on Pro and crosses Wi-Fi once into Air's 4-layer <code>L12..L15</code> island, reaching <code>45.284 ms/tok</code> (<code>22.08 tok/s</code>). <a href="diagrams/fig1_topology_flip.svg" target="_blank" rel="noopener">Open full vector SVG ↗</a>
+            </div>
+          </div>
+
+          <p>
+            Controlled ablations ruled out the two usual suspects immediately: stripping Tailscale for raw LAN IPs changed median latency by only <code>4.57%</code> (<code>618.508 → 590.240 ms/tok</code>), and standalone vectorized NumPy <code>armA2</code> quantization took just <code>1.121 ms</code> on Pro and <code>1.994 ms</code> on Air across all 256 packets per token. Instead, our zero-network replay profiler isolated a double hardware trap:
+          </p>
+
+          <div class="eq-box sans">
+            <span><i>T</i><sub>Stage 3a</sub> &nbsp;&approx;&nbsp; </span>
+            <span class="c-rtt">16 &times; RTT<sub>Wi-Fi</sub> (123.0 ms floor)</span>
+            <span> &nbsp;+&nbsp; </span>
+            <span class="c-pro"><i>T</i><sub>sustained compute</sub> (242.8 ms unfused INT4)</span>
+            <span> &nbsp;+&nbsp; </span>
+            <span class="c-sleep">&Delta;<i>T</i><sub>DVFS sleep</sub> (+332.3 ms clock collapse)</span>
+          </div>
+
+          <p>
+            Even when we fixed the compute path locally in Step&nbsp;1C—moving Pro's 48 local slots to in-process <code>FP16</code> (<code>201.123 → 11.082 ms/tok</code>) and writing a torch-free ARMv8.2+ C/NEON <code>vdotq_s32</code> fused <code>Q4_g128 × Q8_g32</code> kernel on the M1 Air (<code>fused_q4_neon.c</code>: <strong>0.068&nbsp;ms/expert</strong> DRAM-cold, <code>2.149 ms/tok</code> standalone, <code>0.8248 GiB</code> peak RSS, cutting local zero-network hybrid decode 7.2× to <code>33.628 ms/tok</code>)—the <code>122.96 ms/tok</code> physical 16-hop Wi-Fi floor remained untouchable without changing the communication graph itself.
+          </p>
+        </section>
+
+        <!-- Section 2: 70-Arm Frozen Packet Wall -->
+        <section id="frozen-wall">
+          <h2>2. Why Squeezing Frozen Hidden States Below 2 KB Fails (70 Arms)</h2>
+          <p>
+            Before touching the 16-trip graph, we asked an exhaustive rate-distortion question: <em>can a frozen MoE compress its <code>4,104 B</code> <code>FP16</code> residual stream packets (<i>d</i> = 2,048 plus <code>8 B</code> routing header) below <code>1,048 B</code> (~4×) without retraining backbone weights?</em> Across three pre-registered campaigns consolidated into <strong>70 frozen codec evaluations</strong> on <code>102,200</code> WikiText-2 tokens (and strictly out-of-domain HotpotQA calibration with zero 32-gram overlap), <strong>zero sub-2&nbsp;KB arms passed our <code>≤ +2.0%</code> perplexity gate</strong>.
+          </p>
+
+          <div class="figure-card">
+            <img src="diagrams/fig2_frozen_70arm_wall.svg" alt="70-arm frozen rate-distortion curve and sub-4-bit combine quantization cliff" />
+            <div class="fig-caption">
+              <strong>Figure 3. Empirical rate-distortion wall on frozen OLMoE-1B-7B.</strong> <strong>(A)</strong> Static <code>INT8</code> (<code>2,056 B</code>) clips heavy-tailed activation spikes (<code>+1,479.15%</code> PPL), whereas appending a single 2-byte per-packet <code>FP16</code> peak gain (<code>armA2</code>, <code>2,058 B</code>) holds out-of-domain damage to <code>+0.307%</code> (ARC-Challenge <code>60.0%</code>, BoolQ <code>67.0%</code>). Every tested sub-2&nbsp;KB path fails (best <code>1,040 B</code> arm <code>1d-1</code> stops at <code>+5.525%</code>). <strong>(B)</strong> Full-rank dispatch/combine sensitivity asymmetry shrinks to <code>1.294×</code>, and combine precision hits a cliff at <code>INT3</code> (<code>+11.682%</code>) and <code>INT2</code> (<code>+51.994%</code>). <a href="diagrams/fig2_frozen_70arm_wall.svg" target="_blank" rel="noopener">Open full vector SVG ↗</a>
+            </div>
+          </div>
+
+          <ul>
+            <li><strong>Linear subspaces destroy full-rank residual entropy:</strong> Unquantized PCA leaves <code>35.56%</code> unexplained variance at <code>d=512</code> and <code>17.52%</code> at <code>d=1024</code>. Even after 500 straight-through estimator steps plus 200 end-to-end KL+CE distillation steps, <code>1,048 B</code> (<code>d=1024</code>) degrades perplexity by <code>+143.805%</code>, and compressing <em>just one least-sensitive layer</em> (<code>L7</code> at <code>528 B</code> while leaving the other 15 layers in exact <code>FP16</code>) adds <code>+6.100%</code> perplexity.</li>
+            <li><strong>2,058&nbsp;B <code>armA2</code> is clean 2.0× wire quantization, not magic:</strong> Normalizing by frozen per-channel RMS scales plus one <code>2 B</code> dynamic <code>FP16</code> peak gain gives <code>+0.307%</code> out-of-domain PPL delta (<code>13.36639</code> vs <code>13.32548</code>). Below 4 bits, combine quantization falls off a cliff (<code>+11.682%</code> at uniform <code>INT3</code>, <code>+8.216%</code> even with Lloyd–Max 3-bit LUT + Markov error feedback, and <code>+51.994%</code> at <code>INT2</code>).</li>
+          </ul>
+          <p>
+            The lesson is physical: a frozen residual stream carries high-rank information across all 2,048 channels, and even 0-byte packets could not beat a <code>16 × 7.4 ms ≈ 118 ms</code> round-trip floor. To break 55&nbsp;ms/tok on Wi-Fi, we had to attack <strong>trips</strong>, not bits.
+          </p>
+        </section>
+
+        <!-- Section 3: Routing Physics Audit -->
+        <section id="routing-physics">
+          <h2>3. What 6,208 Real Routed Tokens Reveal About MoE Locality</h2>
+          <p>
+            Why did vertical slots force a network trip on <code>94.82%</code> of layers (<code>15.172</code> barriers/token)? Auditing <code>6,208</code> real tokens across HotpotQA, WikiText-2, and 64-token Math/Code/Factual greedy decode exposed three structural properties of <code>OLMoE-1B-7B</code> routing:
+          </p>
+
+          <div class="figure-card">
+            <img src="diagrams/fig3_routing_physics.svg" alt="OLMoE-1B-7B routing physics: stickiness, 2-layer lookahead, and prose-to-code domain shift" />
+            <div class="fig-caption">
+              <strong>Figure 4. Routing physics audit (<code>results/stage_v2_routing_physics_audit.json</code>).</strong> <strong>(1)</strong> Same-ID vertical slot stickiness is <code>12.38%</code>—indistinguishable from <code>12.50%</code> uniform chance—even though permuted cross-layer expert partners co-activate at <code>58.78%</code> (<code>4.70×</code> random, peaking at <code>76.21%</code> between <code>L8</code> and <code>L6</code>). <strong>(2)</strong> Two-layer router lookahead predicts <code>86.72%</code> of layer <i>l</i>'s top-8 within a top-16 prefetch set. <strong>(3)</strong> Prose-calibrated per-layer min-cut partitions suffer severe domain shift on Math/Code decode (<code>8.85 → 15.34</code> barriers/tok), whereas a Horizontal 4-Layer Island guarantees <strong>1.000 deterministic RTT/tok</strong> on every domain. <a href="diagrams/fig3_routing_physics.svg" target="_blank" rel="noopener">Open full vector SVG ↗</a>
+            </div>
+          </div>
+
+          <p>
+            Notice the domain-shift trap in Panel&nbsp;3: within each individual layer, expert popularity is moderately skewed (mean Gini <code>0.3204</code>, peaking at <code>0.3999</code> in <code>L6</code>, whereas vertical summation washes Gini flat to <code>0.0953</code>). Placing the 48 hottest prose experts per layer on Pro cuts remote barriers on WikiText-2 from <code>14.86</code> to <code>8.85</code>—but as soon as the prompt switches to Math or Python code, top-48 hit coverage drops from <code>87.06%</code> to <code>67.44%</code> and barriers snap right back to <strong>15.344 trips/token</strong>! A contiguous <strong>Horizontal Layer Island</strong> has zero router-domain fragility: whether the user asks poetry, calculus, or Rust code, the token crosses the network <em>exactly once</em>.
+          </p>
+        </section>
+
+        <!-- Section 4: Horizontal Islands & Interactive Step-by-Step Simulator -->
+        <section id="island-pass">
+          <h2>4. Horizontal Islands &amp; Awakening Sleeping Apple Silicon (45.28 ms/tok PASS)</h2>
+          <p>
+            In Stage&nbsp;v2, Pro hosts complete Transformer layers <code>L0..L11</code> in-process (<code>9.7619 GiB</code> <code>FP16</code>), while the 8&nbsp;GB M1 Air hosts the complete 4-layer tail island <code>L12..L15</code>: its 4-layer <code>FP16</code> attention trunk (<code>135.332 MB</code>), local 4-layer KV cache, and all <code>4 × 64 = 256</code> group-128 <code>INT4</code> experts (<code>830.472 MB</code>, total weights <strong>0.8995&nbsp;GiB</strong>). At decode time, Pro runs <code>L0..L11</code> with zero network traffic, sends one <code>2,058 B</code> <code>armA2</code> vector <b>h</b><sub>12</sub> to Air, Air executes 32 routed expert evaluations across <code>L12..L15</code>, and Air returns one <code>2,058 B</code> vector <b>h</b><sub>15</sub> (<code>4.020 KiB/tok</code> total—a <strong>128.0× wire reduction</strong>).
+          </p>
+          <p>
+            Flipping the topology alone (Stage&nbsp;v2 Step&nbsp;2 initial live run) immediately cut Wi-Fi decode 4.45× from <code>562.644 ms</code> to <code>126.532 ms/tok</code>—yet still missed our pre-fixed <code>55.0 ms/tok</code> Gate&nbsp;V2-4! Profiling the live RPC timestamps exposed two subtle consumer-hardware bottlenecks, both eliminated in <strong>Step&nbsp;2B</strong>:
+          </p>
+          <ol>
+            <li><strong>Breaking Air M1 P-Core Thread Contention &amp; Idle Sleep (<code>30.433 ms → 7.338 ms/RPC</code>, 4.15× faster):</strong> PyTorch's default 4-thread OpenMP pool collided with <code>fused_q4_neon.c</code>'s 4-pthread pool across every <code>28 ms</code> network wait. Pinning the worker to <code>QOS_CLASS_USER_INTERACTIVE (0x21)</code>, isolating PyTorch trunk ops to <code>torch.set_num_threads(1)</code>, and pulsing a tiny session-scoped <code>640×640</code> P-core warmer held Air's live 4-layer island compute at <strong>7.338&nbsp;ms/RPC</strong> (matching offline <code>7.319 ms</code> verification to <code>19 µs</code>).</li>
+            <li><strong>Zero-Copy Slot-Grouped Pro Dispatch &amp; 250&nbsp;µs MPS Keepwarm (<code>87.632 ms → 30.626 ms/tok</code>, 2.86× faster):</strong> Naive batched expert gathering (<code>index_select + bmm</code>) copied <code>96 MiB/layer</code> (<code>1.125 GiB/tok</code>), while waiting <code>14.7 ms</code> on Air allowed macOS to downclock the M5 Pro GPU. Switching to zero-copy <code>slot_views</code> (<code>0 B</code> weight copy, <code>8 B</code> <code>uint8</code> index D2H, on-GPU <code>FP32</code> sum) plus a <code>250 µs</code> <code>[384,384]</code> <code>FP16</code> MPS idle-wait pulse kept Pro hot across all 50 prompts.</li>
+          </ol>
+
+          <!-- Interactive Widget 2: Step-by-Step Player -->
+          <div class="figure-card" id="fig-stepper">
+            <div class="mode-switch" role="tablist" aria-label="Architecture execution mode">
+              <button type="button" class="mode-btn active" data-sim-mode="arm_a">Stage v2 Arm A · 1-RTT Island (45.28 ms PASS)</button>
+              <button type="button" class="mode-btn" data-sim-mode="arm_ab">Stage v2 Arm AB · γ=6 Wave + OP_PING (100% Exact)</button>
+              <button type="button" class="mode-btn" data-sim-mode="stage3a">Stage 3a Baseline · 16-RTT Vertical Slots (562.6 ms)</button>
+            </div>
+
+            <div class="step-controls">
+              <button type="button" id="sim-play-btn" class="play-btn">▶ Play steps</button>
+              <div id="sim-step-pills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+
+            <div class="sim-stage-box">
+              <svg viewBox="0 0 720 175" width="720" height="175" aria-label="Interactive token flow schematic">
+                <defs>
+                  <marker id="simArrOut" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+                  </marker>
+                  <marker id="simArrBack" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                  </marker>
+                </defs>
+
+                <!-- Pro Node -->
+                <rect id="svg-sim-pro" x="18" y="20" width="230" height="135" rx="10" fill="#eef5fc" stroke="#1d5ca8" stroke-width="3"/>
+                <text x="133" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#18181b">MacBook Pro M5 (32 GB)</text>
+                <text x="133" y="68" text-anchor="middle" font-size="11" fill="#3f3f46">Direct LAN .90 · Coordinator</text>
+                <text x="133" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d5ca8">L0..L11 Zero-Copy FP16</text>
+                <text x="133" y="114" text-anchor="middle" font-size="10.5" fill="#52525b">250 µs MPS Warmer · LM Head</text>
+                <text x="133" y="136" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">9.50 GiB Process Peak RSS</text>
+
+                <!-- Wireless Channel -->
+                <line id="svg-sim-wire-out" x1="256" y1="66" x2="462" y2="66" stroke="#94a3b8" stroke-width="2" marker-end="url(#simArrOut)"/>
+                <line id="svg-sim-wire-back" x1="462" y1="114" x2="256" y2="114" stroke="#94a3b8" stroke-width="2" marker-end="url(#simArrBack)"/>
+                <rect x="282" y="75" width="156" height="26" rx="13" fill="#ffffff" stroke="#d4d4d8"/>
+                <text id="svg-sim-pkt-text" x="360" y="92" text-anchor="middle" font-size="10.5" font-weight="700" fill="#18181b">Local zero-copy FP16</text>
+                <text x="360" y="48" text-anchor="middle" font-size="10.5" fill="#6b6b76">Direct Wi-Fi (7.38 ms TCP RTT)</text>
+
+                <!-- Air Node -->
+                <rect id="svg-sim-air" x="472" y="20" width="230" height="135" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="587" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#18181b">MacBook Air M1 (8 GB)</text>
+                <text x="587" y="68" text-anchor="middle" font-size="11" fill="#3f3f46">Direct LAN .56 (TCP 19610) · Peer</text>
+                <text x="587" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">L12..L15 Island (256 Q4 Experts)</text>
+                <text x="587" y="114" text-anchor="middle" font-size="10.5" fill="#52525b">fused_q4_neon.c · QoS 0x21 · threads=1</text>
+                <text x="587" y="136" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">0.90 GiB Weights · 1.16 GiB Peak RSS</text>
+              </svg>
+
+              <div class="sim-readout">
+                <div class="sim-stat">
+                  <div class="sim-stat-k">Stage / Token Time</div>
+                  <div id="sim-stat-ms" class="sim-stat-v">30.63 ms</div>
+                </div>
+                <div class="sim-stat">
+                  <div class="sim-stat-k">Network Trips</div>
+                  <div id="sim-stat-rtt" class="sim-stat-v">0.000</div>
+                </div>
+                <div class="sim-stat">
+                  <div class="sim-stat-k">Wire Payload</div>
+                  <div id="sim-stat-wire" class="sim-stat-v">0.00 KiB</div>
+                </div>
+                <div class="sim-stat">
+                  <div class="sim-stat-k">Silicon / Radio State</div>
+                  <div id="sim-stat-clock" class="sim-stat-v">MPS 250 µs Warm</div>
+                </div>
+              </div>
+
+              <div id="sim-narration" class="sim-narration"></div>
+            </div>
+            <div class="fig-caption">
+              <strong>Figure 5. Interactive token-step walkthrough.</strong> Click a step (or press <em>Play steps</em>) and switch between <strong>Arm&nbsp;A</strong>, <strong>Arm&nbsp;AB</strong>, and the <strong>Stage&nbsp;3a</strong> vertical baseline to inspect where every millisecond and byte goes on physical Wi-Fi.
+            </div>
+          </div>
+
+          <p>
+            Look at the resulting live budget of <strong>45.284&nbsp;ms/tok</strong> in Arm&nbsp;A: Pro local compute takes <code>30.626 ms</code> (<code>67.6%</code>), Air M1 32-expert island compute takes <code>7.338 ms</code> (<code>16.2%</code>), and exposed physical Wi-Fi RTT plus framing takes only <strong>7.089&nbsp;ms (15.7%)</strong>. Even on ordinary home Wi-Fi, the wireless link is no longer the bottleneck—and <code>2,058 B</code> <code>armA2</code> (<code>45.284 ms/tok</code>, 3 TCP segments each way) edges out uncompressed <code>FP16</code> wire control (<code>55.588 ms/tok</code> on <code>n=20</code>, <code>8.016 KiB/tok</code>) right across the <code>55.0 ms/tok</code> gate boundary.
+          </p>
+        </section>
+
+        <!-- Section 5: Arm AB Batch-Invariance & LAN-vs-WAN Crossover -->
+        <section id="batch-invariant">
+          <h2>5. Lossless γ=6 Verification Waves &amp; Why LAN Favors 1 RTT While WAN Favors 0.31 RTT</h2>
+          <p>
+            What if the two peers sit across cities (<code>50–120 ms</code> WAN RTT) instead of the same living room (<code>7.38 ms</code> Wi-Fi)? In <strong>Arm&nbsp;AB</strong>, Pro drafts &gamma; = 6 tokens locally using its exact <code>L0..L11</code> trunk plus a lightweight CPU-resident <code>lite_q4_top2</code> tail proxy (<code>5.449 ms/step</code> on CPU, reusing cached <b>h</b><sub>12</sub> vectors without double-prefilling), then sends all <i>T</i> = 7 boundary vectors to Air for <strong>one single-wave target verification</strong>.
+          </p>
+          <p>
+            Getting speculative multi-token verification to work honestly on consumer hardware required solving two subtle traps that broke our first attempt:
+          </p>
+          <ul>
+            <li><strong>IEEE-754 Batch-Invariance (<code>84.0% → 100.0%</code> exact 64-token greedy match):</strong> In naive <code>FP16</code> execution, verifying <i>T</i> = 7 tokens in a batch drifted from 7 &times; (<i>T</i> = 1) by <code>0.025562</code> max absolute error because batched matrix kernels accumulate in a different order than single-token GEMVs—dropping 64-token greedy sequence parity to <code>84.0%</code>. Enabling <code>FLAG_BATCH_INVARIANT_VERIFY (0x04)</code> executes RMSNorm, GQA attention, and router gates step-wise at shape <code>[1, 1, d]</code> while sorting routed <code>Q4</code> expert calls in L2-cache slot order and summing top-8 outputs in fixed <code>FP32</code> rank order—driving batch discrepancy to <strong>literal 0.0</strong> and achieving <strong>50/50 (100.0%) exact 64-token greedy sequence parity</strong> against Arm&nbsp;A on live Wi-Fi.</li>
+            <li><strong>Curing 802.11 Wi-Fi Power-Save Sleep with 6-Byte Heartbeats (<code>69.923 → 13.799 ms/wave</code>):</strong> During Pro's quiet ~150&nbsp;ms self-draft window, macOS put the Wi-Fi radio into 802.11 Power Save Mode, inflating wave RTT nearly 10× to <code>69.923 ms</code>! Firing an asynchronous 6-byte <code>OP_PING</code> frame (<code>7.31 µs</code> non-blocking syscall) every 2 draft steps—<code>1,927</code> sent, <code>1,927</code> cleanly drained—cut exposed Wi-Fi wave RTT <strong>5.07× to 13.799&nbsp;ms/wave</strong>.</li>
+          </ul>
+
+          <div class="figure-card">
+            <img src="diagrams/fig4_lan_wan_crossover.svg" alt="Arm AB lossless wave architecture and measured 52.1 ms LAN-to-WAN RTT crossover plot" />
+            <div class="fig-caption">
+              <strong>Figure 6. Batch-invariant <code>γ=6</code> wave mechanics and the LAN-to-WAN RTT crossover law.</strong> <strong>(A)</strong> Arm&nbsp;AB amortizes network hops to <code>0.3077 RTT/tok</code> (<code>3.233</code> median verified tokens/wave, <code>52.0×</code> fewer round trips than Stage&nbsp;3a) with <code>100.0%</code> lossless token equivalence. <strong>(B)</strong> On <code>7.38 ms</code> Home Wi-Fi, 1-RTT Arm&nbsp;A (<code>45.284 ms/tok</code>) beats Arm&nbsp;AB (<code>76.544 ms/tok</code>) because 6 sequential local <code>L0..L11</code> draft passes cost <code>50.171 ms</code> per accepted token; above <strong>~52.1&nbsp;ms WAN RTT</strong>, Arm&nbsp;AB overtakes Arm&nbsp;A. <a href="diagrams/fig4_lan_wan_crossover.svg" target="_blank" rel="noopener">Open full vector SVG ↗</a>
+            </div>
+          </div>
+
+          <div class="eq-box sans">
+            <div>
+              <span class="c-air"><i>T</i><sub>Arm A</sub>(RTT) = 38.195 ms + 1.0000 &middot; RTT</span>
+              &nbsp;&nbsp;&nbsp;vs.&nbsp;&nbsp;&nbsp;
+              <span class="c-pro"><i>T</i><sub>Arm AB</sub>(RTT) = 74.273 ms + 0.3077 &middot; RTT</span>
+            </div>
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-top:6px;">
+              Exact crossover anchored on Step 2B medians: RTT<sup>*</sup> = (74.273 &minus; 38.195) / (1 &minus; 0.3077) &approx; <strong>52.11 ms</strong>
+            </div>
+          </div>
+
+          <!-- Interactive Widget 4: Live RTT Crossover Slider -->
+          <div class="crossover-card" id="fig-crossover-sim">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+              <div style="font-weight:800;font-size:0.98rem;">Explore the LAN-vs-WAN RTT Crossover</div>
+              <div style="font-size:0.82rem;color:var(--ink-muted);">Network RTT: <strong id="rtt-val-label" class="mono" style="color:var(--ink);font-size:0.95rem;">7.4 ms</strong></div>
+            </div>
+
+            <div class="rtt-slider-row">
+              <input type="range" id="rtt-slider" min="0.5" max="150" step="0.1" value="7.38" aria-label="Network round-trip time in milliseconds" />
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+              <button type="button" class="step-pill" data-rtt-preset="1.0">1.0 ms (Wired LAN)</button>
+              <button type="button" class="step-pill" data-rtt-preset="7.38">7.38 ms (Measured Home Wi-Fi)</button>
+              <button type="button" class="step-pill" data-rtt-preset="52.1">52.1 ms (Crossover)</button>
+              <button type="button" class="step-pill" data-rtt-preset="85.0">85 ms (Inter-City WAN)</button>
+              <button type="button" class="step-pill" data-rtt-preset="140.0">140 ms (Cross-Continent)</button>
+            </div>
+
+            <div class="hbar-list">
+              <div class="hbar-row">
+                <div class="hbar-label"><span class="c-air">Arm A</span> (1.000 RTT/tok)</div>
+                <div class="hbar-track"><div id="xover-bar-a" class="hbar-fill" style="width:22%;background:#0f766e;"></div></div>
+                <div id="xover-val-a" class="hbar-val" style="min-width:130px;">45.28 ms/tok</div>
+              </div>
+              <div class="hbar-row">
+                <div class="hbar-label"><span class="c-pro">Arm AB</span> (0.308 RTT/tok)</div>
+                <div class="hbar-track"><div id="xover-bar-ab" class="hbar-fill" style="width:36%;background:#2563eb;"></div></div>
+                <div id="xover-val-ab" class="hbar-val" style="min-width:130px;">76.54 ms/tok</div>
+              </div>
+            </div>
+
+            <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:9px;">
+              For reference, 16-barrier vertical slots pay <span id="xover-val-s3a" class="mono" style="font-weight:700;color:var(--sleep-red);">112.0 ms pure 16-hop RTT floor alone</span> before any compute or DVFS tax.
+            </div>
+            <div id="xover-verdict" class="score-note" style="margin-top:11px;"></div>
+          </div>
+        </section>
+
+        <!-- Section 6: Packet Inspector & Privacy Disclaimer -->
+        <section id="privacy-audit">
+          <h2>6. Open a 2,058-Byte Packet: Why "Zero Raw Text" Is Not Privacy</h2>
+          <p>
+            Because workers receive only binary quantized activation frames—zero prompt strings, zero token IDs, and zero tokenizer metadata—edge inference projects occasionally market activation shipping as "private." We tested that folklore directly by training a 2-layer MLP inversion probe on <code>16,384</code> disjoint packets to recover exact originating BPE token IDs across the full |<i>V</i>| = 50,304 vocabulary on <code>16,384</code> held-out tokens.
+          </p>
+
+          <!-- Interactive Widget 3: Packet Inspector -->
+          <div class="inspector-card" id="fig-packet-inspector">
+            <div class="packet-header-bar">
+              <div>
+                <div style="font-size:0.73rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--air-teal);">Live Binary Wire Frame Inspector · Locked armA2</div>
+                <div style="font-size:1.0rem;font-weight:800;">2,058 Bytes Total = 8 B Header + 2 B FP16 Peak Gain + 2,048 B INT8 Vector (0 B UTF-8 Text)</div>
+              </div>
+            </div>
+
+            <div class="byte-strip">
+              <div class="byte-seg seg-hdr">
+                <div class="seg-bytes">Bytes 0..7 (8 B)</div>
+                <div class="seg-name">!HHBBH Header</div>
+                <div class="seg-desc">req_id, tok_pos, layer_dir, slot_or_island, d=2048</div>
+              </div>
+              <div class="byte-seg seg-gain">
+                <div class="seg-bytes">Bytes 8..9 (2 B)</div>
+                <div class="seg-name">FP16 Peak Gain γ</div>
+                <div class="seg-desc">Cuts PPL delta from +1,479% (static) to +0.307%</div>
+              </div>
+              <div class="byte-seg seg-int8">
+                <div class="seg-bytes">Bytes 10..2057 (2,048 B)</div>
+                <div class="seg-name">int8[2048] Normalized State</div>
+                <div class="seg-desc">round((x / s_rms) / γ) ∈ [−127, +127] · encode+decode 1.12 ms</div>
+              </div>
+            </div>
+
+            <div style="font-size:0.78rem;font-weight:700;color:var(--ink-muted);margin-bottom:6px;">Pick a wire boundary to inspect its frame header and 50,304-way token-inversion leakage:</div>
+            <div class="layer-probe-tabs">
+              <button type="button" class="step-pill active" data-pkt-layer="L12_island">Stage v2 Island Boundary (L12 Only)</button>
+              <button type="button" class="step-pill" data-pkt-layer="L0_entry">Stage 3a Entry (L0 · 73.3% leak)</button>
+              <button type="button" class="step-pill" data-pkt-layer="L8_mid">Middle Layer (L8 · 49.0% leak)</button>
+              <button type="button" class="step-pill" data-pkt-layer="L15_final">Final Layer (L15 · 43.2% leak)</button>
+            </div>
+
+            <div class="hex-console mono">
+              <div><span class="hex-comment">// Framed wire bytes (big-endian !HHBBH + float16 gain + int8[2048]):</span></div>
+              <div>[<span id="pkt-hex-hdr" class="hex-hl-hdr"></span>] [<span id="pkt-hex-gain" class="hex-hl-gain"></span>] [<span id="pkt-hex-payload" class="hex-hl-payload"></span>]</div>
+              <div style="margin-top:4px;"><span class="hex-comment">// Decoded header → </span><span id="pkt-hdr-explain" style="color:#d1d5db;"></span></div>
+            </div>
+
+            <div style="padding:12px 14px;border-radius:7px;background:var(--sleep-red-bg);border:1px solid #fecaca;">
+              <div id="pkt-leak-title" style="font-weight:800;color:var(--sleep-red);font-size:0.88rem;margin-bottom:4px;"></div>
+              <div id="pkt-leak-body" style="font-size:0.83rem;color:#7f1d1d;line-height:1.5;"></div>
+            </div>
+
+            <div class="fig-caption">
+              <strong>Figure 7. Binary wire structure and quantitative privacy disclaimer.</strong> Even aggressive 4-bit non-uniform quantization (<code>1,040 B</code> <code>arm1d_1</code>) remains invertible at <code>71.552%</code> (<code>L0</code>), <code>49.127%</code> (<code>L8</code>), and <code>41.302%</code> (<code>L15</code>) top-1 accuracy vs <code>4.3945%</code> empirical unigram chance (<code>0.001988%</code> uniform). Zero wire text prevents casual plaintext logging on a home LAN, <em>never</em> untrusted-peer confidentiality.
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Generality, Pre-Fixed Gates, Related Work & Q&A Drawers -->
+        <section id="boundaries">
+          <h2>7. Generality Across MoEs, Pre-Fixed Gate Audit &amp; Related Work</h2>
+          <p>
+            Which parts of this trip collapse are universal laws of Transformer MoEs, and which depend on <code>OLMoE-1B-7B</code> (6.9B, 16 layers &times; 64 experts) and a two-laptop home LAN? We separate the two explicitly:
+          </p>
+          <ul>
+            <li><strong>Universal graph law (<i>L</i> barriers &rarr; <i>P</i> &minus; 1 hops, <i>L</i> &middot; <i>k</i> packet cut):</strong> Every modern sparse MoE (<code>OLMoE</code>, <code>Mixtral-8x7B</code>, <code>Qwen2/3-MoE</code>, <code>DeepSeek-V2/V3</code>) routes top-<i>k</i> independently per layer under load-balancing losses, so vertical expert splits across hosts always pay <i>O</i>(<i>L</i>) synchronous barriers. Partitioning into <i>P</i> contiguous horizontal layer islands always reduces network crossings to <i>P</i> &minus; 1 hops per token (<code>1</code> RTT for <i>P</i> = 2) and shrinks packet count by <i>L</i> &times; <i>k</i> (<code>16 × 8 = 128×</code> on <code>OLMoE</code>; <code>32 × 2 = 64×</code> on <code>Mixtral-8x7B</code>). IEEE-754 batch-invariant wave verification and Apple Silicon / 802.11 PSM idle-sleep physics are likewise model-agnostic.</li>
+            <li><strong>Model-scale boundary (1 full layer + KV cache must fit on the weak peer):</strong> A horizontal island requires the weak device to hold all <i>E</i> experts plus the attention trunk and KV cache of at least 1–4 layers. On <code>OLMoE-1B-7B</code>, 4 layers fit comfortably in <code>0.8995 GiB</code> (<code>1.1587 GiB</code> peak RSS on an 8&nbsp;GB Air). On <code>Mixtral-8x7B</code> (~24&nbsp;GiB Q4), an 8&nbsp;GB laptop fits only 1–2 layers (~0.75&nbsp;GiB/layer); on frontier giants like <code>DeepSeek-V3</code> (671B, ~5.7&nbsp;GiB Q4 <em>per single layer</em>) or 32k+ long-context GQA caches, a single 8&nbsp;GB device cannot hold an entire layer alone and must combine horizontal stages with intra-layer expert splitting. Similarly, scaling across <i>P</i> = 6–8 tiny devices re-introduces <i>P</i> &minus; 1 pipeline hops where multi-token wave amortization becomes mandatory.</li>
+          </ul>
+
+          <!-- Pre-fixed Gates Summary Table -->
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Stage v2 Gate</th>
+                  <th>Pre-Registered Requirement (Zero Tuning)</th>
+                  <th>Measured Step 2B Live Wi-Fi Result</th>
+                  <th>Verdict</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Gate V2-1</strong></td>
+                  <td>Direct LAN IPs, <code>--forbid-tailscale</code>, zero <code>pickle</code> (SafeTensors+JSON)</td>
+                  <td>Direct LAN <code>.90 ↔ .56</code> (port <code>19610</code>), TCP <code>OP_PING</code> <code>7.382 ms</code> med (<code>0%</code> loss)</td>
+                  <td><span class="status-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Gate V2-2</strong></td>
+                  <td>Air weights ≤ <code>1.10 GiB</code>, peak RSS ≤ <code>1.50 GiB</code>, <code>32.0</code> expert evals/tok</td>
+                  <td><code>0.8995 GiB</code> weights, <code>1.1587 GiB</code> peak RSS, <code>32.0</code> evals/tok (<code>341,120</code> served)</td>
+                  <td><span class="status-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Gate V2-3</strong></td>
+                  <td>Task accuracy ≥ <code>73.0%</code> AND Arm AB <code>100.0%</code> exact 64-tok match vs Arm A</td>
+                  <td>Arm A <code>76.0%</code>, Arm AB <code>76.0%</code>, exact 64-tok match <code>100.0%</code> (<code>50/50</code> prompts)</td>
+                  <td><span class="status-pass">PASS</span></td>
+                </tr>
+                <tr class="highlight-row">
+                  <td><strong>Gate V2-4</strong></td>
+                  <td>Physical Direct-LAN Wi-Fi median decode latency ≤ <code>55.0 ms/tok</code></td>
+                  <td>Arm A <strong><code>45.284 ms/tok</code></strong> (<code>22.083 tok/s</code>, p95 <code>50.838 ms</code>, <code>12.42×</code> vs Stage 3a)</td>
+                  <td><span class="status-pass">PASS</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Gate V2-5</strong></td>
+                  <td>2-Mac swarm accuracy gain ≥ <code>+10.0 pts</code> over Solo Pro capped <code>L0..L11</code> + V2-4</td>
+                  <td>Solo Pro capped <code>4.0%</code> (<code>21.605 ms/tok</code>) → 2-Mac Swarm <code>76.0%</code> (<strong><code>+72.0 pts</code></strong>)</td>
+                  <td><span class="status-pass">PASS</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Collapsible Drawer 1: Setup & Hardware Hygiene -->
+          <details class="qa-drawer">
+            <summary>
+              <span><span class="qa-tag">Setup</span>Experimental Setup, Hardware Specs &amp; Zero-Pickle Reproducibility</span>
+              <span class="mono" style="color:var(--ink-muted);">Open ▸</span>
+            </summary>
+            <div class="qa-body">
+              <h4>Physical Consumer Hosts &amp; Wireless Fabric</h4>
+              <p>
+                <strong>Coordinator (<code>pro-m5</code>):</strong> Apple MacBook Pro M5, 32&nbsp;GB unified memory (Direct LAN <code>192.168.68.90</code>). Hosts <code>OLMoE-1B-7B-0125-Instruct</code> Layers <code>0..11</code> in native <code>FP16</code> (<code>0.7619 GiB</code> trunk + <code>9.0000 GiB</code> zero-copy slot-grouped experts = <code>9.7619 GiB</code>; plus <code>0.8995 GiB</code> CPU-resident <code>lite_q4_top2</code> draft proxy in Arm&nbsp;AB; peak process RSS <code>9.5041 GiB</code>).<br />
+                <strong>Weak Peer (<code>air-m1</code>):</strong> Apple MacBook Air M1, 8&nbsp;GB unified memory (4 Firestorm P-cores + 4 Icestorm E-cores, Direct LAN <code>192.168.68.56</code> TCP port <code>19610</code>). Hosts Layers <code>12..15</code> (<code>135.332 MB</code> <code>FP16</code> trunk on CPU with <code>torch_num_threads=1</code> + <code>830.472 MB</code> group-128 <code>INT4</code> experts via custom ARMv8.2+ C/NEON <code>fused_q4_neon.c</code> = <code>0.8995 GiB</code> total weights; live peak RSS <code>1.1587 GiB</code>).<br />
+                <strong>Pre-benchmark RTT Audit (<code>stage_v2_step2b_direct_rtt_precheck.json</code>):</strong> Direct home Wi-Fi mesh with <code>--forbid-tailscale</code> enforced; 50-sample TCP <code>OP_PING</code> Pro→Air: <code>0.0%</code> loss, <code>min 5.647 ms</code>, <code>median 7.382 ms</code>, <code>mean 7.519 ms</code>, <code>p95 10.476 ms</code>, <code>max 12.188 ms</code>.
+              </p>
+              <h4>One-Command Rerun &amp; Serialization Safety</h4>
+              <p>
+                Every script is AST-audited before execution to forbid Python <code>pickle</code>, enforce <code>weights_only=True</code>, load tensors exclusively from verified <code>.safetensors</code> shards, emit live JSON heartbeats, and shut down remote workers cleanly (<code>0</code> leftover processes). Note: no physical wired Gigabit Ethernet or Thunderbolt benchmark was run; Step&nbsp;1C's <code>34.328 ms/tok</code> <code>1.0 ms</code>-gap figure is strictly a local diagnostic paired-clock replay.
+              </p>
+            </div>
+          </details>
+
+          <!-- Collapsible Drawer 2: Sharp Reviewer Q&A -->
+          <details class="qa-drawer">
+            <summary>
+              <span><span class="qa-tag">Q &amp; A</span>Why γ=6 Lost on LAN, Why Solo Pro Scored 4%, and How This Differs From Petals / exo / MiniMesh</span>
+              <span class="mono" style="color:var(--ink-muted);">Open ▸</span>
+            </summary>
+            <div class="qa-body">
+              <h4>Q: Why did Arm AB (76.544 ms/tok) run slower than Arm A (45.284 ms/tok) on home Wi-Fi even after every bug was fixed?</h4>
+              <p>
+                Because in self-drafting, Pro still executes its own heavy 12-layer trunk (<code>L0..L11</code>) sequentially &gamma; = 6 times per wave, while median draft acceptance is <code>48.405%</code> (<code>3.233</code> verified tokens/wave). Roughly <code>2.77</code> rejected draft steps of 12-layer Pro compute plus extra <i>T</i> = 7 Air CPU verification (<code>43.889 ms/wave</code> vs <code>7.338 ms</code>) cost more time (~<code>36.1 ms/tok</code> overhead) than a single <code>7.09 ms</code> local Wi-Fi round trip! Above <code>~52.1 ms</code> WAN RTT—or with a lighter draft depth (&gamma; = 2–3 or early-layer skipping)—multi-token waves win.
+              </p>
+              <h4>Q: Is the 4.0% Solo Pro L0..L11 baseline just layer truncation, or a real capacity test?</h4>
+              <p>
+                It tests what happens when a host has memory budget for only 12 of the 16 MoE layers (<code>9.76 GiB</code> FP16) and projects directly from <code>L11</code> to the LM head without Air's <code>L12..L15</code> island (<code>4.0%</code>, <code>2/50</code>). An alternative solo option on a 32&nbsp;GB Pro is quantizing all 16 layers locally to <code>INT4</code>—which Stage&nbsp;0 measured at <code>74.0%</code> accuracy (<code>318.31 ms/tok</code> unfused PyTorch INT4)—so our claim is specifically <em>heterogeneous feasibility</em>: an 8&nbsp;GB peer in <code>1.16 GiB</code> RSS offloads 25% of model depth over Wi-Fi at <code>45.28 ms/tok</code> without degrading Pro's <code>FP16</code> trunk layers.
+              </p>
+              <h4>Q: If Stage v2 uses a contiguous 4-layer island, isn't that pipeline parallelism like Petals or exo?</h4>
+              <p>
+                Yes—and that convergence is one of our central empirical findings! Starting from pure logical expert-slot disaggregation (Stage&nbsp;0 &amp; Stage&nbsp;3a), our 70-arm compression study and 6,208-token routing physics audit <em>prove from first principles</em> why fine-grained per-layer expert scatter fails over consumer Wi-Fi (zero vertical same-ID locality <code>12.38%</code>, prose-to-code min-cut collapse <code>8.85 → 15.34</code> trips, and sub-2&nbsp;KB frozen packet collapse), and quantify what pipeline systems rarely measure together: <code>2,058 B</code> <code>armA2</code> boundary quantization beating <code>FP16</code> across the 55&nbsp;ms Wi-Fi gate, fused ARM C/NEON <code>0.068 ms/expert</code> weak-peer execution, Apple Silicon DVFS + 802.11 PSM keepalives, IEEE-754 batch-invariant speculative wave verification, and 50,304-way token-inversion leakage.
+              </p>
+            </div>
+          </details>
+
+          <!-- Prior Art Table -->
+          <h3>Differentiation From Prior Distributed MoE &amp; Edge Serving Systems</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>System / Reference</th>
+                  <th>Granularity &amp; Fabric</th>
+                  <th>Key Distinction From This Study</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>GShard</strong> (<code>arXiv 2006.16668</code>) &amp; <strong>Switch</strong> (<code>arXiv 2101.03961</code>)</td>
+                  <td>All-to-all EP on datacenter TPU pods</td>
+                  <td>High-radix RDMA fabrics; no consumer 8&nbsp;GB RAM, Wi-Fi RTT, or DVFS constraints.</td>
+                </tr>
+                <tr>
+                  <td><strong>Petals</strong> (<code>arXiv 2209.01188</code>, <code>2312.08361</code>) &amp; <strong>exo</strong></td>
+                  <td>Contiguous layer blocks over WAN / LAN</td>
+                  <td>No 70-arm frozen MoE rate-distortion map, 802.11 PSM keepalive, or IEEE-754 0.0 batch-invariant MoE wave proof.</td>
+                </tr>
+                <tr>
+                  <td><strong>FloE</strong> (<code>arXiv 2505.05950</code>) &amp; <strong>SlimCaching</strong> (<code>arXiv 2507.06567</code>)</td>
+                  <td>Single-host PCIe offload / wireless cache sim</td>
+                  <td>Single-box DRAM offload or simulated base-station caching; no physical two-Mac Wi-Fi or C/NEON kernel audit.</td>
+                </tr>
+                <tr>
+                  <td><strong>DanceMoE</strong> (<code>arXiv 2508.12851</code>) &amp; <strong>Director</strong> (<code>arXiv 2607.08782</code>)</td>
+                  <td>Activation-aware placement on edge GPUs</td>
+                  <td>Placement/migration heuristics; our 6,208-token audit shows static hot-expert cuts break under prose→code shift.</td>
+                </tr>
+                <tr>
+                  <td><strong>EchoMoE</strong> (<code>arXiv 2611.22215</code>)</td>
+                  <td>Cross-layer delta EP on multi-GPU Ethernet</td>
+                  <td>58% traffic cut within 3.8&nbsp;pt shift; we enforce ≤+2.0% PPL across 70 frozen arms and collapse Wi-Fi trips 16×–52×.</td>
+                </tr>
+                <tr>
+                  <td><strong>MiniMesh</strong> (<code>arXiv 2612.03838</code>)</td>
+                  <td>7× 16&nbsp;GiB M4 Mac minis over Thunderbolt 4</td>
+                  <td>Homogeneous TB4 ring; we prove asymmetric 32&nbsp;GB + 8&nbsp;GB consumer Wi-Fi feasibility (45.28&nbsp;ms/tok) + token inversion audit.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 8: Citation & Primary JSON Checksums -->
+        <section id="citation">
+          <h2>Citation &amp; Primary Artifact Checksums</h2>
+
+          <details class="qa-drawer">
+            <summary>
+              <span><span class="qa-tag">Provenance</span>All 13 Primary JSON Result Files, Byte Sizes &amp; MD5 Digests</span>
+              <span class="mono" style="color:var(--ink-muted);">Open ▸</span>
+            </summary>
+            <div class="qa-body">
+              <div class="table-wrap" style="margin:0;">
+                <table class="data-table mono">
+                  <thead>
+                    <tr>
+                      <th>Primary Result Artifact</th>
+                      <th>Bytes</th>
+                      <th>MD5 Checksum</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>results/olmoe_stage0_equivalence.json</td><td>2,579</td><td>b1542937f007ab8a374b6eb0009e4e22</td></tr>
+                    <tr><td>results/frozen_codec_negative_curve.json</td><td>90,284</td><td>8f4f6cb5f976e6abd9ebf9f6211ba902</td></tr>
+                    <tr><td>results/stage1c_smallest_fix_results.json</td><td>1,310,929</td><td>e6c8ed0b71c4184da8e16a3425f5ebb4</td></tr>
+                    <tr><td>results/stage1d_dir_asym_results.json</td><td>533,837</td><td>06188778eaf0061c1d5a5a16c9846fc2</td></tr>
+                    <tr><td>results/stage3a0_codec_timing_results.json</td><td>19,648</td><td>c392d289ff1c5e7cf8e1eab39b6679fa</td></tr>
+                    <tr><td>results/stage3a_armA2_direct_lan_results.json</td><td>11,608</td><td>be06bb45cbbf5d33fdd455d625c23618</td></tr>
+                    <tr><td>results/stage3a_step1_profiler_results.json</td><td>88,747</td><td>347d458614c63974e77826a0760e7f90</td></tr>
+                    <tr><td>results/stage3a_step1c_remediation_results.json</td><td>71,652</td><td>128858ded5bdd6f8a15365cbde3c0a6b</td></tr>
+                    <tr><td>results/stage_v2_routing_physics_audit.json</td><td>24,498</td><td>454fd3231ed2fe6c4dd027468795cadb</td></tr>
+                    <tr><td>results/stage_v2_step2_initial_direct_lan_results.json</td><td>11,705</td><td>f30a0352efd6573d87d735ee4faf021a</td></tr>
+                    <tr><td>results/stage_v2_island_selftest.json</td><td>2,652</td><td>9424c0869188d14e7da6b3f9691325a7</td></tr>
+                    <tr><td>results/stage_v2_step2b_local_verify.json</td><td>3,783</td><td>d6aa2f9c8f7501c90f2aba25035b5a98</td></tr>
+                    <tr class="highlight-row"><td>results/stage_v2_step2b_direct_lan_results.json</td><td>12,018</td><td>6e3f15dd3276d6ceeca616da01f6bfa8</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <div class="cite-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div style="font-size:0.86rem;font-weight:700;">Please cite this research post &amp; technical paper as:</div>
+              <button type="button" id="copy-bibtex-btn" class="copy-btn">Copy BibTeX</button>
+            </div>
+            <p style="font-size:0.85rem;color:var(--ink-secondary);margin:8px 0 10px;">
+              Gaurav Saini. “From Logical Expert Slots to Horizontal Layer Islands for Open Mixture-of-Experts Across Heterogeneous Consumer Devices: A Feasibility and Failure-Boundary Study.” December 2026. <a href="paper.pdf" target="_blank" rel="noopener">PDF</a>.
+            </p>
+            <pre id="bibtex-block" class="cite-pre mono">@misc{saini2026commfirstmoe,
+  title  = {{From Logical Expert Slots to Horizontal Layer Islands for Open Mixture-of-Experts Across Heterogeneous Consumer Devices: A Feasibility and Failure-Boundary Study}},
+  author = {Saini, Gaurav},
+  year   = {2026},
+  month  = {December},
+  note   = {Technical feasibility study and interactive research post on OLMoE-1B-7B (comm-first-moe).}
+}</pre>
+            <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:10px;">
+              Licensed under CC BY 4.0 · 100% self-contained zero-CDN static site served via GitHub Pages (<code>/docs</code>).
+            </div>
+          </div>
+        </section>
+      </article>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

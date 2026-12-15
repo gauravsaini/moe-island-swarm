@@ -1,0 +1,22 @@
+{
+  "status": "completed",
+  "stage": "evaluate_gates_and_save",
+  "step_x": 7,
+  "of_y": 7,
+  "step_label": "7/7",
+  "detail": "verdict=FAIL | ArmA=126.53 ms/tok | ArmAB=136.29 ms/tok (exact_match=84.0%, RTT/tok=0.3068)",
+  "active_workers": 0,
+  "mapped_slots": 0,
+  "rss_mb": 10215.06,
+  "elapsed_sec": 762.24,
+  "stage_timings_sec": {
+    "connect_or_spawn_island_worker": 0.624,
+    "load_pro_L0_L11_and_draft_proxy": 12.909,
+    "eval_arm_a_island_1tok_armA2": 302.221,
+    "eval_arm_ab_island_gamma6_self_draft": 314.013,
+    "eval_arm_a_fp16_wire_control": 64.607,
+    "eval_solo_pro_capped_L0_L11_baseline": 67.863,
+    "evaluate_gates_and_save": 0.001
+  },
+  "updated_unix": 1797331798.64
+}

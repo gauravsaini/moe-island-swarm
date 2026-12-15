@@ -1,0 +1,78 @@
+{
+  "status": "ok",
+  "stage": "stage0_exact_sharding_equivalence",
+  "host": "Ektas-MacBook-Pro.local",
+  "arch": "arm64",
+  "device": "mps",
+  "model": "/Users/admin/.cache/huggingface/hub/models--allenai--OLMoE-1B-7B-0125-Instruct/snapshots/b89a7c4bc24fb9e55ce2543c9458ce0ca5c4650e",
+  "manifest": {
+    "model_name": "/Users/admin/.cache/huggingface/hub/models--allenai--OLMoE-1B-7B-0125-Instruct/snapshots/b89a7c4bc24fb9e55ce2543c9458ce0ca5c4650e",
+    "num_layers": 16,
+    "num_experts": 64,
+    "num_experts_per_tok": 8,
+    "hidden_size": 2048,
+    "intermediate_size": 1024,
+    "group_size": 128,
+    "trunk_mb": 953.47,
+    "slots_int4_mb": 3323.11,
+    "per_slot_int4_mb": 51.92,
+    "export_sec": 13.68
+  },
+  "n_prompts": 50,
+  "max_new_tokens": 64,
+  "gate_0a_fp32_exact": {
+    "n_prompts": 16,
+    "max_new_tokens": 32,
+    "n_tcp_workers": 4,
+    "n_logical_slots": 64,
+    "max_abs_logit_diff": 0.00011587,
+    "max_rel_logit_diff": 5.123e-06,
+    "exact_seq_matches": "16/16",
+    "greedy_token_matches": "246/246",
+    "greedy_token_mismatches": 0,
+    "kill_criterion_max_rel_logit_diff": 0.0001,
+    "kill_criterion_max_abs_logit_diff": 0.0005,
+    "kill_criterion_passed": true
+  },
+  "unsharded_fp16_reference": {
+    "task_acc_pct": 74.0,
+    "median_ms_per_tok": 26.1
+  },
+  "whole_int4_inproc_reference": {
+    "task_acc_pct": 74.0,
+    "median_ms_per_tok": 318.31,
+    "exact_seq_match_vs_split64_tcp_int4_pct": 96.0,
+    "positional_tok_match_vs_split64_tcp_int4_pct": 99.18
+  },
+  "distributed_tcp_arms": {
+    "Split64_TCP_FP16": {
+      "n_workers": 4,
+      "expert_precision": "fp16",
+      "total_slot_weight_mb": 12884.92,
+      "per_slot_weight_mb": 201.33,
+      "max_prefill_logit_diff_vs_fp16": 3.697266,
+      "first_token_agree_vs_fp16_pct": 100.0,
+      "exact_64tok_seq_match_vs_fp16_pct": 86.0,
+      "positional_token_match_vs_fp16_pct": 95.53,
+      "task_acc_pct": 74.0,
+      "median_ms_per_tok": 69.53,
+      "tcp_kb_per_routed_tok": 473.63,
+      "unicast64_kb_per_routed_tok": 1024.0
+    },
+    "Split64_TCP_INT4": {
+      "n_workers": 8,
+      "expert_precision": "int4",
+      "total_slot_weight_mb": 3321.92,
+      "per_slot_weight_mb": 51.91,
+      "max_prefill_logit_diff_vs_fp16": 9.714844,
+      "first_token_agree_vs_fp16_pct": 84.0,
+      "exact_64tok_seq_match_vs_fp16_pct": 20.0,
+      "positional_token_match_vs_fp16_pct": 34.87,
+      "task_acc_pct": 74.0,
+      "median_ms_per_tok": 268.45,
+      "tcp_kb_per_routed_tok": 702.27,
+      "unicast64_kb_per_routed_tok": 1024.0
+    }
+  },
+  "elapsed_sec": 1886.28
+}

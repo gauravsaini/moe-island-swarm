@@ -1,0 +1,73 @@
+{
+  "status": "STAGE_V2_ISLAND_SWARM_SELFTEST_OK",
+  "network_benchmark_run": false,
+  "elapsed_sec": 7.175,
+  "policy_verification": {
+    "path": "/Users/ektasaini/Desktop/comm-first-moe/run_stage_v2_island_swarm.py",
+    "zero_pickle_verified": true,
+    "weights_only_true_enforced": true,
+    "safetensors_and_json_only": true,
+    "zero_quarantine_reference_verified": true,
+    "violations": []
+  },
+  "direct_lan_forbid_tailscale_unit_test": {
+    "rejected_tailscale_100_x": true,
+    "rejected_wildcard_0_0_0_0": true,
+    "rejected_loopback_127_0_0_1": true,
+    "accepted_direct_lan_192_168_68_x": true
+  },
+  "codecs_safetensors_md5": "cb7ddc05e4e907d24186c79c6ca745c4",
+  "fused_q4_neon_4layer_island_check": {
+    "d_model": 2048,
+    "d_ff": 1024,
+    "num_island_layers_tested": 4,
+    "slots_tested": [
+      0,
+      17,
+      42,
+      63
+    ],
+    "cosine_vs_pytorch_int4_ref": 0.999943,
+    "batch7_vs_single_tok_max_abs_diff": 0.0
+  },
+  "step2b_fp16_batch_invariance_and_keepalive_checks": {
+    "pro_batched_bmm_fp16_t7_vs_t1_max_abs_diff": 0.0,
+    "air_island_fp16_t7_vs_t1_max_abs_diff": 0.0,
+    "async_wifi_psm_keepalive_pings_sent": 37,
+    "async_wifi_psm_keepalive_pongs_recv": 37,
+    "zero_leaked_keepalive_frames_verified": true
+  },
+  "op_island_step_wire_audit_2048d": {
+    "opcode_hex": "0x21",
+    "arm_a_entry_framed_bytes": 2058,
+    "arm_a_exit_framed_bytes": 2058,
+    "arm_a_roundtrip_framed_bytes_per_tok": 4116,
+    "arm_a_framed_kib_per_tok": 4.0195,
+    "stage3a_baseline_framed_kib_per_tok": 514.5,
+    "wire_reduction_factor_x": 128.0,
+    "layer0_to_11_wire_exposure_pct": 0.0,
+    "batch7_packet_byte_identity_verified": true
+  },
+  "split_16layer_olmoe_socketpair_equivalence": {
+    "coordinator_layers": "0..11",
+    "air_island_layers": "12..15",
+    "fp32_max_logit_diff_vs_unsharded": 1.5e-07,
+    "fp32_exact_greedy_seq_match_pct": 100.0,
+    "arm_a_rtts_per_decode_tok": 1.0,
+    "arm_ab_gamma": 6,
+    "arm_ab_fp16_lite_q4_top2_exact_seq_match_vs_arm_a_pct": 100.0,
+    "arm_ab_fp16_lite_q4_top2_mean_draft_accept_pct": 85.8,
+    "arm_ab_fp16_lite_q4_top2_mean_rtts_per_decode_tok": 0.1842,
+    "arm_ab_fp16_early_exit_L11_exact_seq_match_vs_arm_a_pct": 100.0,
+    "arm_ab_fp16_early_exit_L11_mean_rtts_per_decode_tok": 0.8816,
+    "inline_kv_crop_zero_extra_rtt_verified": true,
+    "solo_capped_L0_L11_harness_verified": true
+  },
+  "projected_air_m1_2048d_memory_budget": {
+    "air_L12_L15_fp16_trunk_mb": 135.33,
+    "air_L12_L15_all64_int4_experts_mb": 830.472,
+    "air_total_weights_mb": 965.802,
+    "air_total_weights_gib": 0.8995,
+    "gate_v2_2_weights_ceiling_gib": 1.1
+  }
+}

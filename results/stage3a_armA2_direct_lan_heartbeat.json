@@ -1,0 +1,24 @@
+{
+  "status": "completed",
+  "stage": "evaluate_gates_and_save",
+  "step_x": 9,
+  "of_y": 9,
+  "step_label": "9/9",
+  "detail": "stage3a_lan verdict=FAIL | failed=['gate3_single_stream_latency (590.24 ms/tok >= 79.96 ms/tok)']",
+  "active_workers": 2,
+  "mapped_slots": 64,
+  "rss_mb": 676.51,
+  "elapsed_sec": 4585.41,
+  "stage_timings_sec": {
+    "prepare_safetensors_shards": 0.003,
+    "connect_lan_workers": 0.197,
+    "load_coordinator_trunk": 5.942,
+    "eval_armA2_unicast64_50prompts": 1369.801,
+    "eval_armA2_peer_dedup_50prompts": 1360.595,
+    "eval_fp16_controls_50prompts": 1703.334,
+    "eval_multistream_and_100mbps_throughput": 145.533,
+    "failure_injection_slot_kills": 0.001,
+    "evaluate_gates_and_save": 0.001
+  },
+  "updated_unix": 1797148256.02
+}

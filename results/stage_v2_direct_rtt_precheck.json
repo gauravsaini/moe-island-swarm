@@ -1,0 +1,29 @@
+{
+  "direct_ips": {
+    "pro": "192.168.68.90",
+    "air": "192.168.68.56",
+    "island_port": 19610
+  },
+  "icmp_pro_to_air": {
+    "packet_loss_pct": 0.0,
+    "min_ms": 5.358,
+    "avg_ms": 9.948,
+    "max_ms": 99.203
+  },
+  "icmp_air_to_pro": {
+    "packet_loss_pct": 0.0,
+    "min_ms": 6.159,
+    "avg_ms": 24.097,
+    "max_ms": 112.741
+  },
+  "tcp_op_ping_pro_to_air_n50": {
+    "sample_count": 50,
+    "received_count": 50,
+    "packet_loss_pct": 0.0,
+    "min_ms": 5.412,
+    "median_ms": 6.557,
+    "mean_ms": 8.559,
+    "p95_ms": 8.914,
+    "max_ms": 97.437
+  }
+}

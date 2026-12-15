@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760.00 290.00" width="760.00" height="290.00">
+  <rect x="0.00" y="0.00" width="760.00" height="290.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/>
+  <text x="198.00" y="20.00" font-family="Helvetica, Arial, sans-serif" font-size="9.80" font-weight="bold" fill="#1F2328" text-anchor="middle">(a) Stage 3a 50-Prompt Median Latency (ms/token)</text>
+  <rect x="56.00" y="36.00" width="298.00" height="200.00" fill="#FAFAFA" stroke="#9CA3AF" stroke-width="1.00"/>
+  <line x1="56.00" y1="236.00" x2="354.00" y2="236.00" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="51.00" y="239.00" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">0</text>
+  <line x1="56.00" y1="189.49" x2="354.00" y2="189.49" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="51.00" y="192.49" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">200</text>
+  <line x1="56.00" y1="142.98" x2="354.00" y2="142.98" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="51.00" y="145.98" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">400</text>
+  <line x1="56.00" y1="96.47" x2="354.00" y2="96.47" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="51.00" y="99.47" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">600</text>
+  <line x1="56.00" y1="49.95" x2="354.00" y2="49.95" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="51.00" y="52.95" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">800</text>
+  <text x="14.00" y="136.00" font-family="Helvetica, Arial, sans-serif" font-size="8.20" font-weight="bold" fill="#1F2328" text-anchor="middle" transform="rotate(-90.0 14.00 136.00)">Median Latency (ms/token)</text>
+  <rect x="66.43" y="224.01" width="28.81" height="11.99" fill="#009E73" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="80.83" y="220.01" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="bold" fill="#111827" text-anchor="middle">51.6</text>
+  <text x="80.83" y="248.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Local4</text>
+  <text x="80.83" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#4B5563" text-anchor="middle">FP16</text>
+  <rect x="116.10" y="207.40" width="28.81" height="28.60" fill="#E69F00" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="130.50" y="203.40" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="bold" fill="#111827" text-anchor="middle">123.0</text>
+  <text x="130.50" y="248.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Wi-Fi 16x</text>
+  <text x="130.50" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#4B5563" text-anchor="middle">RTT Floor</text>
+  <rect x="165.76" y="99.25" width="28.81" height="136.75" fill="#0072B2" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="180.17" y="95.25" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="bold" fill="#111827" text-anchor="middle">588.0</text>
+  <text x="180.17" y="248.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Direct</text>
+  <text x="180.17" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#4B5563" text-anchor="middle">Dedup</text>
+  <rect x="215.43" y="98.73" width="28.81" height="137.27" fill="#0072B2" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="229.83" y="94.73" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="bold" fill="#111827" text-anchor="middle">590.2</text>
+  <text x="229.83" y="248.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Direct</text>
+  <text x="229.83" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#4B5563" text-anchor="middle">armA2</text>
+  <rect x="265.10" y="92.37" width="28.81" height="143.63" fill="#6B7280" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="279.50" y="88.37" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="bold" fill="#111827" text-anchor="middle">617.6</text>
+  <text x="279.50" y="248.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Direct</text>
+  <text x="279.50" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#4B5563" text-anchor="middle">FP16 Wire</text>
+  <rect x="314.76" y="92.16" width="28.81" height="143.84" fill="#9CA3AF" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="329.17" y="88.16" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="bold" fill="#111827" text-anchor="middle">618.5</text>
+  <text x="329.17" y="248.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Tailscale</text>
+  <text x="329.17" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#4B5563" text-anchor="middle">armA2</text>
+  <line x1="56.00" y1="217.40" x2="354.00" y2="217.40" stroke="#DC2626" stroke-width="1.20" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <rect x="62.00" y="41.00" width="195.00" height="48.00" rx="4.00" ry="4.00" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="0.80"/>
+  <text x="69.00" y="52.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#065F46" text-anchor="start">All arms: 74.0% task accuracy (PASS)</text>
+  <text x="69.00" y="63.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#1F2937" text-anchor="start">100 Mbps cap: +8.02% tok/s vs FP16</text>
+  <text x="69.00" y="73.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="start">Direct LAN vs Tailscale: 4.57% delta</text>
+  <line x1="69.00" y1="82.00" x2="81.00" y2="82.00" stroke="#DC2626" stroke-width="1.20" stroke-linecap="round" stroke-dasharray="3,2"/>
+  <text x="86.00" y="85.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="bold" fill="#B91C1C" text-anchor="start">Gate 3 ceiling (79.96 ms/tok)</text>
+  <text x="572.00" y="20.00" font-family="Helvetica, Arial, sans-serif" font-size="9.80" font-weight="bold" fill="#1F2328" text-anchor="middle">(b) Step 1 Non-RTT Decode Breakdown: Turbo vs Wi-Fi DVFS</text>
+  <rect x="420.00" y="36.00" width="318.00" height="200.00" fill="#FAFAFA" stroke="#9CA3AF" stroke-width="1.00"/>
+  <line x1="420.00" y1="236.00" x2="738.00" y2="236.00" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="415.00" y="239.00" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">0</text>
+  <line x1="420.00" y1="189.12" x2="738.00" y2="189.12" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="415.00" y="192.12" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">150</text>
+  <line x1="420.00" y1="142.25" x2="738.00" y2="142.25" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="415.00" y="145.25" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">300</text>
+  <line x1="420.00" y1="95.38" x2="738.00" y2="95.38" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="415.00" y="98.38" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">450</text>
+  <line x1="420.00" y1="48.50" x2="738.00" y2="48.50" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="415.00" y="51.50" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">600</text>
+  <rect x="429.18" y="160.14" width="21.62" height="75.86" fill="#009E73" stroke="#1F2937" stroke-width="0.50"/>
+  <rect x="452.80" y="56.29" width="21.62" height="179.71" fill="#D55E00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="439.99" y="157.14" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="bold" fill="#065F46" text-anchor="middle">242.8</text>
+  <text x="463.61" y="53.29" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="bold" fill="#9A3412" text-anchor="middle">575.1</text>
+  <text x="451.80" y="248.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Total</text>
+  <text x="451.80" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#4B5563" text-anchor="middle">Non-RTT</text>
+  <rect x="492.78" y="190.12" width="21.62" height="45.88" fill="#009E73" stroke="#1F2937" stroke-width="0.50"/>
+  <rect x="516.40" y="99.17" width="21.62" height="136.83" fill="#D55E00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="503.59" y="187.12" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="bold" fill="#065F46" text-anchor="middle">146.8</text>
+  <text x="527.21" y="96.17" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="bold" fill="#9A3412" text-anchor="middle">437.8</text>
+  <text x="515.40" y="248.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Pro INT4</text>
+  <text x="515.40" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#4B5563" text-anchor="middle">(Crit Path)</text>
+  <rect x="556.38" y="228.07" width="21.62" height="7.93" fill="#009E73" stroke="#1F2937" stroke-width="0.50"/>
+  <rect x="580.00" y="209.37" width="21.62" height="26.63" fill="#D55E00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="567.19" y="225.07" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="bold" fill="#065F46" text-anchor="middle">25.4</text>
+  <text x="590.81" y="206.37" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="bold" fill="#9A3412" text-anchor="middle">85.2</text>
+  <text x="579.00" y="248.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Pro Coord</text>
+  <text x="579.00" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#4B5563" text-anchor="middle">Trunk</text>
+  <rect x="619.98" y="213.34" width="21.62" height="22.66" fill="#009E73" stroke="#1F2937" stroke-width="0.50"/>
+  <rect x="643.60" y="224.19" width="21.62" height="11.81" fill="#D55E00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="630.79" y="210.34" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="bold" fill="#065F46" text-anchor="middle">72.5</text>
+  <text x="654.41" y="221.19" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="bold" fill="#9A3412" text-anchor="middle">37.8</text>
+  <text x="642.60" y="248.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">Air INT4</text>
+  <text x="642.60" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#4B5563" text-anchor="middle">(Crit Path)</text>
+  <rect x="683.58" y="234.50" width="21.62" height="1.50" fill="#009E73" stroke="#1F2937" stroke-width="0.50"/>
+  <rect x="707.20" y="230.10" width="21.62" height="5.90" fill="#D55E00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="694.39" y="231.50" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="bold" fill="#065F46" text-anchor="middle">4.8</text>
+  <text x="718.01" y="227.10" font-family="Helvetica, Arial, sans-serif" font-size="6.70" font-weight="bold" fill="#9A3412" text-anchor="middle">18.9</text>
+  <text x="706.20" y="248.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#374151" text-anchor="middle">In-Loop</text>
+  <text x="706.20" y="258.00" font-family="Helvetica, Arial, sans-serif" font-size="6.90" font-weight="normal" fill="#4B5563" text-anchor="middle">Codec+RPC</text>
+  <rect x="552.00" y="43.00" width="180.00" height="52.00" rx="4.00" ry="4.00" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="0.80"/>
+  <rect x="559.00" y="51.00" width="8.00" height="8.00" fill="#009E73" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="571.00" y="58.00" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="normal" fill="#1F2937" text-anchor="start">0 ms gap (242.75 ms/tok)</text>
+  <rect x="559.00" y="64.00" width="8.00" height="8.00" fill="#D55E00" stroke="#1F2937" stroke-width="0.50"/>
+  <text x="571.00" y="71.00" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="bold" fill="#9A3412" text-anchor="start">18 ms gap (+332.3 ms DVFS)</text>
+  <text x="559.00" y="85.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="start">Codec: 1.12 ms Pro / 1.99 ms Air</text>
+</svg>

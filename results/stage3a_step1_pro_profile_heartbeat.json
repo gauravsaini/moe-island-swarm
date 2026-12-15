@@ -1,0 +1,22 @@
+{
+  "status": "completed",
+  "stage": "save_pro_step1_json",
+  "step_x": 7,
+  "of_y": 7,
+  "step_label": "7/7",
+  "detail": "pro_step1_trace_and_profile_complete",
+  "active_workers": 0,
+  "mapped_slots": 0,
+  "rss_mb": 654.16,
+  "elapsed_sec": 177.29,
+  "stage_timings_sec": {
+    "load_pro_coordinator_and_local_64slots": 1.804,
+    "capture_pro_coordinator_compute_and_routing_trace": 35.52,
+    "capture_pro_coordinator_barrier_paced": 67.996,
+    "save_safetensors_routing_trace": 1.181,
+    "profile_pro_worker_slots_16_63_0ms_gap": 15.466,
+    "profile_pro_worker_slots_16_63_barrier_paced": 55.321,
+    "save_pro_step1_json": 0.0
+  },
+  "updated_unix": 1797153701.42
+}

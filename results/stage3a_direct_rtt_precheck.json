@@ -1,0 +1,61 @@
+{
+  "direct_endpoints": {
+    "pro_lan_ip": "192.168.68.90",
+    "air_lan_ip": "192.168.68.56",
+    "tailscale_used_anywhere": false
+  },
+  "prior_step_c_tailscale_tcp_op_ping_ref": {
+    "endpoint": "100.98.193.36:19600",
+    "sample_count": 12,
+    "packet_loss_pct": 0.0,
+    "median_ms": 8.748,
+    "mean_ms": 16.07,
+    "p95_ms": 51.358
+  },
+  "direct_lan_tcp_op_ping": {
+    "pro_192_168_68_90_to_air_192_168_68_56_19600": {
+      "sample_count": 50,
+      "received_count": 50,
+      "packet_loss_pct": 0.0,
+      "min_ms": 5.292,
+      "median_ms": 7.535,
+      "mean_ms": 9.392,
+      "p95_ms": 9.547,
+      "max_ms": 102.524
+    },
+    "air_192_168_68_56_to_pro_192_168_68_90_19601": {
+      "sample_count": 50,
+      "received_count": 50,
+      "packet_loss_pct": 0.0,
+      "min_ms": 5.735,
+      "median_ms": 7.348,
+      "mean_ms": 7.581,
+      "p95_ms": 9.407,
+      "max_ms": 11.916
+    }
+  },
+  "direct_lan_icmp_ping": {
+    "pro_192_168_68_90_to_air_192_168_68_56": {
+      "sample_count": 30,
+      "received_count": 30,
+      "packet_loss_pct": 0.0,
+      "min_ms": 6.321,
+      "median_ms": 8.14,
+      "mean_ms": 20.339,
+      "p95_ms": 98.858,
+      "max_ms": 101.514
+    },
+    "air_192_168_68_56_to_pro_192_168_68_90": {
+      "sample_count": 30,
+      "received_count": 30,
+      "packet_loss_pct": 0.0,
+      "min_ms": 7.421,
+      "median_ms": 9.204,
+      "mean_ms": 21.711,
+      "p95_ms": 76.293,
+      "max_ms": 82.551
+    }
+  },
+  "direct_median_clearly_below_tailscale_8_748ms": false,
+  "pre_benchmark_plain_statement": "NO: Direct-LAN TCP OP_PING median RTT (7.535 ms Pro->Air, 7.348 ms Air->Pro; ICMP 8.140 ms Pro->Air, 9.204 ms Air->Pro) is NOT clearly below the Tailscale 8.748 ms median because both paths traverse the same physical 2-hop 192.168.68.0/22 Wi-Fi mesh link (though direct LAN reduces TCP p95 from Tailscale 51.358 ms to 9.547 ms Pro->Air / 9.407 ms Air->Pro)."
+}

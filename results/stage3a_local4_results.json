@@ -1,0 +1,352 @@
+{
+  "status": "ok",
+  "phase_mode": "stage3a_local4",
+  "slot_precision": "fp16",
+  "slot_precision_flag": "FP16_SLOTS_LOCAL4_STAGE0_PARITY__DO_NOT_BLEND_WITH_LAN_INT4",
+  "serialization_policy": "safetensors_only_zero_pickle",
+  "reproducibility": {
+    "one_command_rerun": "/Users/admin/.swarm_venv/bin/python3 run_stage3a_armA2_lan.py --mode stage3a_local4 --expert-prec fp16 --wire-framing unicast64 --multi-streams 4 --bw-limit-mbps 100 --heartbeat results/stage3a_local4_heartbeat.json --out results/stage3a_local4_results.json",
+    "host": "Ektas-MacBook-Pro.local",
+    "arch": "arm64",
+    "coordinator_device": "mps",
+    "stage_timings_sec": {
+      "prepare_safetensors_shards": 0.003,
+      "spawn_local4_workers": 4.603,
+      "load_coordinator_trunk": 2.294,
+      "eval_armA2_unicast64_50prompts": 119.504,
+      "eval_armA2_peer_dedup_50prompts": 117.866,
+      "eval_fp16_controls_50prompts": 139.475,
+      "eval_multistream_and_100mbps_throughput": 35.993,
+      "failure_injection_slot_kills": 49.378,
+      "evaluate_gates_and_save": 0.0
+    },
+    "elapsed_sec": 469.12
+  },
+  "codecs_safetensors": {
+    "path": "results/stage1d_codecs.safetensors",
+    "size_bytes": 156328,
+    "md5": "cb7ddc05e4e907d24186c79c6ca745c4"
+  },
+  "step3a_gates": {
+    "verdict": "PASS",
+    "all_gates_passed": true,
+    "failed_gates": [],
+    "gate1_split_accuracy": {
+      "pass": true,
+      "armA2_task_acc_pct": 74.0,
+      "stage0_fp16_ref_acc_pct": 74.0,
+      "min_allowed_acc_pct": 73.0,
+      "delta_pts": 0.0
+    },
+    "gate2_framed_wire_bytes": {
+      "pass": true,
+      "measured_unicast64_framed_kib_per_tok": 514.5,
+      "expected_spec_kib_per_tok": 514.5,
+      "ceiling_kib_per_tok": 515.0
+    },
+    "gate3_single_stream_latency": {
+      "pass": true,
+      "armA2_median_ms_per_tok": 51.564,
+      "stage0_fp16_ref_ms_per_tok": 69.53,
+      "max_allowed_ms_per_tok": 79.9595,
+      "overhead_vs_stage0_pct": -25.839,
+      "same_session_fp16_ms_per_tok": 49.473,
+      "overhead_vs_same_session_fp16_pct": 4.227
+    },
+    "gate4_lan_throughput_gain": {
+      "pass": true,
+      "multistream_armA2_tok_per_sec": 58.878,
+      "multistream_fp16_tok_per_sec": 63.463,
+      "multistream_gain_pct": -7.225,
+      "bw_limited_armA2_tok_per_sec": 5.199,
+      "bw_limited_fp16_tok_per_sec": 4.322,
+      "bw_limited_gain_pct": 20.292
+    }
+  },
+  "workers": [
+    {
+      "node_id": "s3a-w0",
+      "endpoint": "127.0.0.1:52968",
+      "prec": "fp16",
+      "device": "cpu",
+      "n_slots": 16,
+      "slot_weight_mb": 3221.23,
+      "rss_mb": 4380.36,
+      "rtt": {
+        "mean_ms": 0.069,
+        "median_ms": 0.071,
+        "p95_ms": 0.079
+      }
+    },
+    {
+      "node_id": "s3a-w1",
+      "endpoint": "127.0.0.1:52967",
+      "prec": "fp16",
+      "device": "cpu",
+      "n_slots": 16,
+      "slot_weight_mb": 3221.23,
+      "rss_mb": 5125.18,
+      "rtt": {
+        "mean_ms": 0.065,
+        "median_ms": 0.064,
+        "p95_ms": 0.071
+      }
+    },
+    {
+      "node_id": "s3a-w2",
+      "endpoint": "127.0.0.1:52965",
+      "prec": "fp16",
+      "device": "cpu",
+      "n_slots": 16,
+      "slot_weight_mb": 3221.23,
+      "rss_mb": 5545.08,
+      "rtt": {
+        "mean_ms": 0.065,
+        "median_ms": 0.064,
+        "p95_ms": 0.068
+      }
+    },
+    {
+      "node_id": "s3a-w3",
+      "endpoint": "127.0.0.1:52966",
+      "prec": "fp16",
+      "device": "cpu",
+      "n_slots": 16,
+      "slot_weight_mb": 3221.23,
+      "rss_mb": 5157.68,
+      "rtt": {
+        "mean_ms": 0.064,
+        "median_ms": 0.064,
+        "p95_ms": 0.067
+      }
+    }
+  ],
+  "arms": {
+    "armA2_2058B_unicast64": {
+      "mode": "armA2_int8_pktgain",
+      "wire_framing": "unicast64",
+      "slot_precision": "fp16",
+      "n_prompts": 50,
+      "killed_slots": 0,
+      "task_acc_pct": 74.0,
+      "median_ms_per_tok": 51.564,
+      "p95_ms_per_tok": 179.577,
+      "median_decode_ms_per_tok": 47.73,
+      "p95_decode_ms_per_tok": 56.309,
+      "single_stream_tok_per_sec": 19.393,
+      "decode_tok_per_sec": 20.951,
+      "unicast64_framed_kib_per_tok": 514.5,
+      "unicast64_payload_kib_per_tok": 512.5,
+      "live_tcp_kib_per_tok": 516.1,
+      "dead_slot_events": 0,
+      "wall_sec": 119.5,
+      "exact_seq_match_vs_fp16_pct": 62.0,
+      "single_stream_gain_vs_fp16_pct": -4.057,
+      "multistream_tok_per_sec": 58.878,
+      "multistream_gain_vs_fp16_pct": -7.225,
+      "bw100mbps_tok_per_sec": 5.199,
+      "bw100mbps_gain_vs_fp16_pct": 20.292
+    },
+    "armA2_2058B_peer_dedup": {
+      "mode": "armA2_int8_pktgain",
+      "wire_framing": "peer_dedup",
+      "slot_precision": "fp16",
+      "n_prompts": 50,
+      "killed_slots": 0,
+      "task_acc_pct": 74.0,
+      "median_ms_per_tok": 51.0,
+      "p95_ms_per_tok": 171.56,
+      "median_decode_ms_per_tok": 47.095,
+      "p95_decode_ms_per_tok": 57.472,
+      "single_stream_tok_per_sec": 19.608,
+      "decode_tok_per_sec": 21.234,
+      "unicast64_framed_kib_per_tok": 514.5,
+      "unicast64_payload_kib_per_tok": 512.5,
+      "live_tcp_kib_per_tok": 377.523,
+      "dead_slot_events": 0,
+      "wall_sec": 117.86,
+      "bit_exact_seq_match_vs_unicast64_pct": 100.0,
+      "single_stream_gain_vs_fp16_dedup_pct": 34.513,
+      "multistream_tok_per_sec": 61.24,
+      "multistream_gain_vs_fp16_dedup_pct": -6.805,
+      "bw100mbps_tok_per_sec": 5.496,
+      "bw100mbps_gain_vs_fp16_dedup_pct": 18.474
+    },
+    "fp16_4104B_unicast64": {
+      "mode": "fp16_full",
+      "wire_framing": "unicast64",
+      "slot_precision": "fp16",
+      "n_prompts": 50,
+      "killed_slots": 0,
+      "task_acc_pct": 74.0,
+      "median_ms_per_tok": 49.473,
+      "p95_ms_per_tok": 170.17,
+      "median_decode_ms_per_tok": 45.589,
+      "p95_decode_ms_per_tok": 55.605,
+      "single_stream_tok_per_sec": 20.213,
+      "decode_tok_per_sec": 21.935,
+      "unicast64_framed_kib_per_tok": 1026.0,
+      "unicast64_payload_kib_per_tok": 1024.0,
+      "live_tcp_kib_per_tok": 1027.606,
+      "dead_slot_events": 0,
+      "wall_sec": 116.6,
+      "multistream_tok_per_sec": 63.463,
+      "bw100mbps_tok_per_sec": 4.322
+    },
+    "fp16_4104B_peer_dedup": {
+      "mode": "fp16_full",
+      "wire_framing": "peer_dedup",
+      "slot_precision": "fp16",
+      "n_prompts": 16,
+      "killed_slots": 0,
+      "task_acc_pct": 37.5,
+      "median_ms_per_tok": 68.602,
+      "p95_ms_per_tok": 182.202,
+      "median_decode_ms_per_tok": 46.109,
+      "p95_decode_ms_per_tok": 56.596,
+      "single_stream_tok_per_sec": 14.577,
+      "decode_tok_per_sec": 21.688,
+      "unicast64_framed_kib_per_tok": 1026.0,
+      "unicast64_payload_kib_per_tok": 1024.0,
+      "live_tcp_kib_per_tok": 751.421,
+      "dead_slot_events": 0,
+      "wall_sec": 22.87,
+      "multistream_tok_per_sec": 65.712,
+      "bw100mbps_tok_per_sec": 4.639
+    }
+  },
+  "throughput_benchmarks": {
+    "multi_streams": 4,
+    "bw_limit_mbps": 100.0,
+    "unicast64": {
+      "multistream_armA2": {
+        "tok_per_sec": 58.878,
+        "live_tcp_kib_per_tok": 515.666,
+        "unicast64_framed_kib_per_tok": 514.5
+      },
+      "multistream_fp16": {
+        "tok_per_sec": 63.463,
+        "live_tcp_kib_per_tok": 1027.166,
+        "unicast64_framed_kib_per_tok": 1026.0
+      },
+      "bw_limited_armA2": {
+        "tok_per_sec": 5.199,
+        "live_tcp_kib_per_tok": 516.54,
+        "unicast64_framed_kib_per_tok": 514.5
+      },
+      "bw_limited_fp16": {
+        "tok_per_sec": 4.322,
+        "live_tcp_kib_per_tok": 1028.038,
+        "unicast64_framed_kib_per_tok": 1026.0
+      }
+    },
+    "peer_dedup": {
+      "multistream_armA2": {
+        "tok_per_sec": 61.24,
+        "live_tcp_kib_per_tok": 378.081,
+        "unicast64_framed_kib_per_tok": 514.5
+      },
+      "multistream_fp16": {
+        "tok_per_sec": 65.712,
+        "live_tcp_kib_per_tok": 752.965,
+        "unicast64_framed_kib_per_tok": 1026.0
+      },
+      "bw_limited_armA2": {
+        "tok_per_sec": 5.496,
+        "live_tcp_kib_per_tok": 379.122,
+        "unicast64_framed_kib_per_tok": 514.5
+      },
+      "bw_limited_fp16": {
+        "tok_per_sec": 4.639,
+        "live_tcp_kib_per_tok": 753.67,
+        "unicast64_framed_kib_per_tok": 1026.0
+      }
+    }
+  },
+  "failure_injection": {
+    "kill_1_of_64": {
+      "mode": "armA2_int8_pktgain",
+      "wire_framing": "unicast64",
+      "slot_precision": "fp16",
+      "n_prompts": 15,
+      "killed_slots": 1,
+      "task_acc_pct": 33.33,
+      "median_ms_per_tok": 152.308,
+      "p95_ms_per_tok": 190.81,
+      "median_decode_ms_per_tok": 51.923,
+      "p95_decode_ms_per_tok": 57.192,
+      "single_stream_tok_per_sec": 6.566,
+      "decode_tok_per_sec": 19.259,
+      "unicast64_framed_kib_per_tok": 514.5,
+      "unicast64_payload_kib_per_tok": 512.5,
+      "live_tcp_kib_per_tok": 506.148,
+      "dead_slot_events": 1,
+      "wall_sec": 17.3,
+      "survived_without_crash": true
+    },
+    "kill_8_of_64": {
+      "mode": "armA2_int8_pktgain",
+      "wire_framing": "unicast64",
+      "slot_precision": "fp16",
+      "n_prompts": 15,
+      "killed_slots": 8,
+      "task_acc_pct": 53.33,
+      "median_ms_per_tok": 74.622,
+      "p95_ms_per_tok": 168.991,
+      "median_decode_ms_per_tok": 45.997,
+      "p95_decode_ms_per_tok": 55.726,
+      "single_stream_tok_per_sec": 13.401,
+      "decode_tok_per_sec": 21.741,
+      "unicast64_framed_kib_per_tok": 514.5,
+      "unicast64_payload_kib_per_tok": 512.5,
+      "live_tcp_kib_per_tok": 448.944,
+      "dead_slot_events": 8,
+      "wall_sec": 8.92,
+      "survived_without_crash": true
+    },
+    "kill_16_of_64": {
+      "mode": "armA2_int8_pktgain",
+      "wire_framing": "unicast64",
+      "slot_precision": "fp16",
+      "n_prompts": 15,
+      "killed_slots": 16,
+      "task_acc_pct": 46.67,
+      "median_ms_per_tok": 52.99,
+      "p95_ms_per_tok": 70.537,
+      "median_decode_ms_per_tok": 43.14,
+      "p95_decode_ms_per_tok": 44.09,
+      "single_stream_tok_per_sec": 18.871,
+      "decode_tok_per_sec": 23.18,
+      "unicast64_framed_kib_per_tok": 514.5,
+      "unicast64_payload_kib_per_tok": 512.5,
+      "live_tcp_kib_per_tok": 391.011,
+      "dead_slot_events": 16,
+      "wall_sec": 23.16,
+      "survived_without_crash": true
+    }
+  },
+  "heartbeat_final": {
+    "status": "completed",
+    "stage": "evaluate_gates_and_save",
+    "step_x": 9,
+    "of_y": 9,
+    "step_label": "9/9",
+    "detail": "stage3a_local4 verdict=PASS | failed=[]",
+    "active_workers": 4,
+    "mapped_slots": 64,
+    "rss_mb": 585.81,
+    "elapsed_sec": 469.12,
+    "stage_timings_sec": {
+      "prepare_safetensors_shards": 0.003,
+      "spawn_local4_workers": 4.603,
+      "load_coordinator_trunk": 2.294,
+      "eval_armA2_unicast64_50prompts": 119.504,
+      "eval_armA2_peer_dedup_50prompts": 117.866,
+      "eval_fp16_controls_50prompts": 139.475,
+      "eval_multistream_and_100mbps_throughput": 35.993,
+      "failure_injection_slot_kills": 49.378,
+      "evaluate_gates_and_save": 0.0
+    },
+    "updated_unix": 1797134445.46
+  }
+}

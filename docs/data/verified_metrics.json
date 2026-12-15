@@ -1,0 +1,208 @@
+{
+  "project": "comm-first-moe",
+  "model": "allenai/OLMoE-1B-7B-0125-Instruct",
+  "stage0": {
+    "max_abs_logit_diff_fp32": 0.00011587,
+    "greedy_token_matches": "246/246",
+    "task_acc_pct": 74.0,
+    "trunk_mb": 953.47,
+    "per_slot_int4_mb": 51.92,
+    "unsharded_fp16_ms_per_tok": 26.1
+  },
+  "negative_curve_70": {
+    "total_entries": 70,
+    "fp16_baseline_ppl": 13.32548,
+    "armA1_static_int8_2056B_ppl_delta_pct": 1479.148,
+    "armA2_ood_2058B_ppl": 13.36639,
+    "armA2_ood_2058B_ppl_delta_pct": 0.307,
+    "armA2_id_2058B_ppl_delta_pct": 0.188,
+    "best_sub2kb_1d1_1040B_ppl_delta_pct": 5.525,
+    "ctrl_armE2_ood_1040B_ppl_delta_pct": 5.703,
+    "armE2_id_1040B_ppl_delta_pct": 5.153,
+    "subspace_d1024_1048B_ppl_delta_pct": 143.805,
+    "subspace_d512_528B_ppl_delta_pct": 506.672,
+    "single_layer_L7_528B_ppl_delta_pct": 6.1,
+    "diag_D4_ppl_delta_pct": 3.409,
+    "diag_C4_ppl_delta_pct": 2.634,
+    "full_rank_asym_ratio": 1.294,
+    "diag_C3_int3_ppl_delta_pct": 11.682,
+    "diag_C3_lut_ef_ppl_delta_pct": 8.216,
+    "diag_C2_int2_ppl_delta_pct": 51.994
+  },
+  "stage3a_lan_and_step1c": {
+    "direct_lan_e2e_ms_per_tok": 590.24,
+    "direct_lan_decode_ms_per_tok": 562.644,
+    "direct_lan_fp16_decode_ms_per_tok": 589.019,
+    "direct_lan_acc_pct": 74.0,
+    "direct_lan_wire_kib_per_tok": 514.5,
+    "direct_lan_peer_dedup_kib_per_tok": 320.75,
+    "bw100_gain_pct": 8.017,
+    "wifi_ping_med_ms": 6.515,
+    "wifi_handshake_med_ms": 7.685,
+    "wifi_16hop_floor_ms": 122.96,
+    "sustained_0ms_non_rtt_ms": 242.753,
+    "paced_18ms_non_rtt_ms": 575.068,
+    "dvfs_inflation_ms": 332.315,
+    "codec_pro_ms": 1.121,
+    "codec_air_ms": 1.994,
+    "step1c_pro_fp16_ms": 11.082,
+    "step1c_air_expert_ms": 0.068,
+    "step1c_air_standalone_ms": 2.149,
+    "step1c_air_weights_gib": 0.7734,
+    "step1c_air_rss_gib": 0.8248,
+    "step1c_cosine_mean": 0.999927,
+    "step1c_cosine_min": 0.99877,
+    "step1c_local_hybrid_decode_n20_ms": 33.628,
+    "step1c_local_hybrid_decode_n50_ms": 36.841,
+    "step1c_diag_0ms_replay_ms": 25.73,
+    "step1c_diag_1ms_replay_ms": 34.328
+  },
+  "privacy_inversion": {
+    "vocab_size": 50304,
+    "unigram_chance_pct": 4.3945,
+    "lut4_1040B_top1_L0_L8_L15": [
+      71.552,
+      49.127,
+      41.302
+    ],
+    "armA2_2058B_top1_L0_L8_L15": [
+      73.334,
+      49.03,
+      43.207
+    ]
+  },
+  "routing_physics": {
+    "vertical_gini_wt2": 0.0953,
+    "per_layer_mean_gini_wt2": 0.3204,
+    "per_layer_max_gini_L6": 0.3999,
+    "same_slot_lag1_pct": 12.38,
+    "partner_lag1_ood_pct": 58.78,
+    "partner_peak_L8_L6_pct": 76.21,
+    "lookahead_top16_S_l2_l1_pct": 86.72,
+    "mincut16_wt2_barriers": 8.853,
+    "mincut16_decode_barriers": 15.344
+  },
+  "stage_v2_step2_baseline": {
+    "arm_a_decode_ms": 126.532,
+    "arm_a_air_compute_ms": 30.433,
+    "arm_a_rpc_wall_ms": 38.9,
+    "arm_ab_decode_ms": 136.287,
+    "arm_ab_seq_match_pct": 84.0,
+    "arm_ab_wifi_psm_ms_per_wave": 69.923,
+    "arm_ab_local_draft_ms": 75.037
+  },
+  "stage_v2_step2b_live_pass": {
+    "verdict": "PASS",
+    "all_gates_passed": true,
+    "tcp_op_ping_median_ms": 7.382,
+    "tcp_op_ping_p95_ms": 10.476,
+    "air_weights_gib": 0.8995,
+    "air_peak_rss_gib": 1.1587,
+    "air_expert_evals_per_tok": 32.0,
+    "air_total_expert_evals_served": 341120,
+    "arm_a_acc_pct": 76.0,
+    "arm_a_decode_median_ms": 45.284,
+    "arm_a_decode_p95_ms": 50.838,
+    "arm_a_e2e_median_ms": 50.145,
+    "arm_a_tok_per_sec": 22.083,
+    "arm_a_air_compute_ms": 7.338,
+    "arm_a_rpc_wall_ms": 14.658,
+    "arm_a_exposed_wifi_rtt_ms": 7.089,
+    "arm_a_implied_pro_ms": 30.626,
+    "arm_a_wire_kib_per_tok": 4.02,
+    "arm_a_wire_cut_x": 128.0,
+    "arm_a_speedup_vs_stage3a_x": 12.42,
+    "arm_ab_acc_pct": 76.0,
+    "arm_ab_exact_seq_match_pct": 100.0,
+    "arm_ab_pos_tok_match_pct": 100.0,
+    "arm_ab_rtts_per_tok": 0.3077,
+    "arm_ab_accept_median_pct": 48.405,
+    "arm_ab_tokens_per_wave_median": 3.233,
+    "arm_ab_decode_median_ms": 76.544,
+    "arm_ab_local_draft_ms": 50.171,
+    "arm_ab_air_wave_ms": 43.889,
+    "arm_ab_wifi_rtt_per_wave_ms": 13.799,
+    "arm_ab_keepalives_sent": 1927,
+    "arm_ab_keepalives_recv": 1927,
+    "fp16_ctrl_n20_acc_pct": 40.0,
+    "fp16_ctrl_n20_decode_ms": 55.588,
+    "fp16_ctrl_wire_kib": 8.016,
+    "solo_pro_capped_acc_pct": 4.0,
+    "solo_pro_capped_decode_ms": 21.605,
+    "swarm_capacity_gain_pts": 72.0,
+    "crossover_model": {
+      "arm_a_non_rtt_ms": 38.195,
+      "arm_a_rtt_slope": 1.0,
+      "arm_ab_non_rtt_ms": 74.273,
+      "arm_ab_rtt_slope": 0.3077,
+      "crossover_rtt_ms": 52.11
+    }
+  },
+  "checksums": [
+    {
+      "file": "results/olmoe_stage0_equivalence.json",
+      "size_bytes": 2579,
+      "md5": "b1542937f007ab8a374b6eb0009e4e22"
+    },
+    {
+      "file": "results/frozen_codec_negative_curve.json",
+      "size_bytes": 90284,
+      "md5": "8f4f6cb5f976e6abd9ebf9f6211ba902"
+    },
+    {
+      "file": "results/stage1c_smallest_fix_results.json",
+      "size_bytes": 1310929,
+      "md5": "e6c8ed0b71c4184da8e16a3425f5ebb4"
+    },
+    {
+      "file": "results/stage1d_dir_asym_results.json",
+      "size_bytes": 533837,
+      "md5": "06188778eaf0061c1d5a5a16c9846fc2"
+    },
+    {
+      "file": "results/stage3a0_codec_timing_results.json",
+      "size_bytes": 19648,
+      "md5": "c392d289ff1c5e7cf8e1eab39b6679fa"
+    },
+    {
+      "file": "results/stage3a_armA2_direct_lan_results.json",
+      "size_bytes": 11608,
+      "md5": "be06bb45cbbf5d33fdd455d625c23618"
+    },
+    {
+      "file": "results/stage3a_step1_profiler_results.json",
+      "size_bytes": 88747,
+      "md5": "347d458614c63974e77826a0760e7f90"
+    },
+    {
+      "file": "results/stage3a_step1c_remediation_results.json",
+      "size_bytes": 71652,
+      "md5": "128858ded5bdd6f8a15365cbde3c0a6b"
+    },
+    {
+      "file": "results/stage_v2_routing_physics_audit.json",
+      "size_bytes": 24498,
+      "md5": "454fd3231ed2fe6c4dd027468795cadb"
+    },
+    {
+      "file": "results/stage_v2_step2_initial_direct_lan_results.json",
+      "size_bytes": 11705,
+      "md5": "f30a0352efd6573d87d735ee4faf021a"
+    },
+    {
+      "file": "results/stage_v2_island_selftest.json",
+      "size_bytes": 2652,
+      "md5": "9424c0869188d14e7da6b3f9691325a7"
+    },
+    {
+      "file": "results/stage_v2_step2b_local_verify.json",
+      "size_bytes": 3783,
+      "md5": "d6aa2f9c8f7501c90f2aba25035b5a98"
+    },
+    {
+      "file": "results/stage_v2_step2b_direct_lan_results.json",
+      "size_bytes": 12018,
+      "md5": "6e3f15dd3276d6ceeca616da01f6bfa8"
+    }
+  ]
+}

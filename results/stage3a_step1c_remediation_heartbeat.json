@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "stage": "save_unified_step1c_results",
+  "step_x": 5,
+  "of_y": 5,
+  "step_label": "5/5",
+  "detail": "verdict=PASS | zero_rtt=25.730 ms/tok | 1ms_gap=34.328 ms/tok (DVFS=+1.54%)",
+  "active_workers": 0,
+  "mapped_slots": 0,
+  "rss_mb": 1752.97,
+  "elapsed_sec": 25.99,
+  "stage_timings_sec": {
+    "run_isolated_torch_free_air_worker_bench": 2.748,
+    "verify_fix2_expert_cosine_vs_pytorch_int4_ref": 23.232,
+    "merge_paired_64tok_max_accounting": 0.01,
+    "evaluate_adjudication25_gates": 0.001,
+    "save_unified_step1c_results": 0.0
+  },
+  "updated_unix": 1797162001.55
+}

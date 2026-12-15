@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" width="980" height="400" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif">
+  <rect width="980" height="400" rx="12" fill="#fcfbf9" stroke="#e5e0d8" stroke-width="1.5"/>
+
+  <!-- Left Panel: Arm AB Batch-Invariant Wave & OP_PING Keepalive -->
+  <text x="32" y="38" font-size="15" font-weight="700" fill="#1e293b">A. Arm AB (γ=6) Lossless Wave + 802.11 PSM Keepalive</text>
+  <text x="32" y="57" font-size="12" fill="#64748b">100.0% exact 64-tok match (0.0 IEEE-754 batch diff) · 0.3077 RTT/tok</text>
+
+  <rect x="32" y="76" width="436" height="284" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <text x="48" y="103" font-size="12" font-weight="700" fill="#1e3a8a">Phase 1 — Local Self-Draft on Pro (γ=6 steps, h12 reused)</text>
+  <g font-size="10.5" font-weight="600">
+    <rect x="48" y="114" width="58" height="28" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+    <text x="77" y="132" text-anchor="middle" fill="#1e40af">Draft 1</text>
+    <rect x="112" y="114" width="58" height="28" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+    <text x="141" y="132" text-anchor="middle" fill="#1e40af">Draft 2</text>
+    <rect x="176" y="114" width="58" height="28" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+    <text x="205" y="132" text-anchor="middle" fill="#1e40af">Draft 3</text>
+    <rect x="240" y="114" width="58" height="28" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+    <text x="269" y="132" text-anchor="middle" fill="#1e40af">Draft 4</text>
+    <rect x="304" y="114" width="58" height="28" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+    <text x="333" y="132" text-anchor="middle" fill="#1e40af">Draft 5</text>
+    <rect x="368" y="114" width="58" height="28" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+    <text x="397" y="132" text-anchor="middle" fill="#1e40af">Draft 6</text>
+  </g>
+  <text x="48" y="160" font-size="11" fill="#475569">CPU top-2 Q4 draft tail (5.45 ms) + Pro L0..L11 trunk → 50.17 ms/accepted tok</text>
+
+  <!-- Keepalive pulses -->
+  <rect x="48" y="174" width="404" height="46" rx="6" fill="#fefce8" stroke="#fde047"/>
+  <text x="60" y="193" font-size="11.5" font-weight="700" fill="#854d0e">Async 6-Byte OP_PING Keepalives (Every 2 Draft Steps: 1,927 / 1,927)</text>
+  <text x="60" y="210" font-size="10.8" fill="#713f12">7.3 µs non-blocking send prevents Wi-Fi 802.11 sleep: 69.92 ms → 13.80 ms/wave (5.07× cut)</text>
+
+  <!-- Phase 2 Batch-Invariant Verify -->
+  <rect x="48" y="232" width="404" height="68" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="60" y="252" font-size="11.5" font-weight="700" fill="#065f46">Phase 2 — Single T=7 Batch-Invariant Island Wave on Air M1</text>
+  <text x="60" y="270" font-size="10.8" fill="#047857">FLAG_BATCH_INVARIANT_VERIFY (0x04): step-wise [1,1,d] norms/SDPA +</text>
+  <text x="60" y="286" font-size="10.8" fill="#047857">L2-sorted Q4 slots + fixed FP32 top-k sum → max_abs_diff = 0.0 (43.89 ms/wave)</text>
+
+  <text x="250" y="326" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Median 3.233 verified tokens/wave (48.41% accept) · 50/50 exact match</text>
+  <text x="250" y="345" text-anchor="middle" font-size="11" fill="#475569">52.0× fewer network round trips than Stage 3a (0.3077 vs 16.0 RTT/tok)</text>
+
+  <!-- Right Panel: LAN-vs-WAN Crossover Plot -->
+  <text x="506" y="38" font-size="15" font-weight="700" fill="#1e293b">B. Measured LAN vs WAN RTT Crossover Law</text>
+  <text x="506" y="57" font-size="12" fill="#64748b">Arm A wins on 7.4 ms Home Wi-Fi; Arm AB overtakes above ~52 ms WAN RTT</text>
+
+  <rect x="530" y="76" width="394" height="250" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- Gridlines -->
+  <g stroke="#f1f5f9" stroke-width="1">
+    <line x1="530" y1="252.7" x2="924" y2="252.7"/>
+    <line x1="530" y1="206.0" x2="924" y2="206.0"/>
+    <line x1="530" y1="146.0" x2="924" y2="146.0"/>
+    <line x1="699.4" y1="76" x2="699.4" y2="326" stroke="#94a3b8" stroke-dasharray="4,4"/>
+  </g>
+
+  <!-- Gate V2-4 line at 55 ms -->
+  <line x1="530" y1="252.7" x2="924" y2="252.7" stroke="#10b981" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="918" y="247.7" text-anchor="end" font-size="10" font-weight="600" fill="#047857">55 ms LAN Gate</text>
+
+  <!-- Y ticks -->
+  <g font-size="10.5" fill="#64748b" text-anchor="end">
+    <text x="524" y="329">0</text>
+    <text x="524" y="256.7">55</text>
+    <text x="524" y="210.0">90</text>
+    <text x="524" y="150.0">135</text>
+    <text x="524" y="90.0">180</text>
+  </g>
+
+  <!-- X ticks -->
+  <g font-size="10.5" fill="#475569" text-anchor="middle">
+    <text x="530.0" y="344">0 ms</text>
+    <text x="554.0" y="344">7.4</text>
+    <text x="699.4" y="344">52 ms</text>
+    <text x="790.0" y="344">80 ms</text>
+    <text x="920.0" y="344">120 ms</text>
+  </g>
+  <text x="727" y="368" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Network Round-Trip Time RTT (ms)</text>
+
+  <!-- Arm A Line: 38.195 + 1.0 * RTT -->
+  <line x1="530.0" y1="275.1" x2="920.0" y2="115.1" stroke="#0f766e" stroke-width="2.6"/>
+  <text x="842.0" y="128.7" font-size="11" font-weight="700" fill="#0f766e">Arm A (1.0 RTT/tok)</text>
+
+  <!-- Arm AB Line: 74.272 + 0.3077 * RTT -->
+  <line x1="530.0" y1="227.0" x2="920.0" y2="177.7" stroke="#2563eb" stroke-width="2.6"/>
+  <text x="783.5" y="171.3" font-size="11" font-weight="700" fill="#1d4ed8">Arm AB (0.308 RTT/tok)</text>
+
+  <!-- Measured Wi-Fi Points at 7.382 ms -->
+  <circle cx="554.0" cy="265.6" r="6" fill="#0f766e" stroke="#ffffff" stroke-width="1.8"/>
+  <text x="564.0" y="279.6" font-size="10.5" font-weight="700" fill="#065f46">Wi-Fi Measured: 45.28 ms</text>
+
+  <circle cx="554.0" cy="223.9" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="1.8"/>
+  <text x="564.0" y="215.9" font-size="10.5" font-weight="700" fill="#1e40af">Wi-Fi Measured: 76.54 ms</text>
+
+  <!-- Crossover point -->
+  <circle cx="699.4" cy="205.6" r="6" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/>
+  <text x="707.4" y="96" font-size="10.5" font-weight="700" fill="#b45309">WAN Crossover ≈ 52.1 ms RTT</text>
+</svg>

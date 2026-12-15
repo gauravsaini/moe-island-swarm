@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760.00 295.00" width="760.00" height="295.00">
+  <rect x="0.00" y="0.00" width="760.00" height="295.00" fill="#FFFFFF" stroke="none" stroke-width="1.00"/>
+  <text x="200.00" y="20.00" font-family="Helvetica, Arial, sans-serif" font-size="9.80" font-weight="bold" fill="#1F2328" text-anchor="middle">(a) Frozen-Model Rate-Distortion (102,200 WikiText-2 Tokens)</text>
+  <rect x="58.00" y="36.00" width="300.00" height="205.00" fill="#FAFAFA" stroke="#9CA3AF" stroke-width="1.00"/>
+  <line x1="58.00" y1="241.00" x2="358.00" y2="241.00" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="53.00" y="244.00" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">0.1%</text>
+  <line x1="58.00" y1="211.71" x2="358.00" y2="211.71" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="53.00" y="214.71" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">1%</text>
+  <line x1="58.00" y1="182.43" x2="358.00" y2="182.43" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="53.00" y="185.43" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">10%</text>
+  <line x1="58.00" y1="153.14" x2="358.00" y2="153.14" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="53.00" y="156.14" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">100%</text>
+  <line x1="58.00" y1="123.86" x2="358.00" y2="123.86" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="53.00" y="126.86" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">10^3%</text>
+  <line x1="58.00" y1="94.57" x2="358.00" y2="94.57" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="53.00" y="97.57" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">10^4%</text>
+  <line x1="58.00" y1="65.29" x2="358.00" y2="65.29" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="53.00" y="68.29" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">10^5%</text>
+  <line x1="58.00" y1="36.00" x2="58.00" y2="241.00" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="58.00" y="254.00" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="middle">0</text>
+  <line x1="126.87" y1="36.00" x2="126.87" y2="241.00" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="126.87" y="254.00" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="middle">528</text>
+  <line x1="193.65" y1="36.00" x2="193.65" y2="241.00" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="193.65" y="254.00" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="middle">1040</text>
+  <line x1="253.65" y1="36.00" x2="253.65" y2="241.00" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="253.65" y="254.00" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="middle">1500</text>
+  <line x1="326.43" y1="36.00" x2="326.43" y2="241.00" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="326.43" y="254.00" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="middle">2058</text>
+  <text x="208.00" y="269.00" font-family="Helvetica, Arial, sans-serif" font-size="8.20" font-weight="bold" fill="#1F2328" text-anchor="middle">Average Framed Packet Size Over 32 Layer-Directions (Bytes)</text>
+  <text x="14.00" y="138.50" font-family="Helvetica, Arial, sans-serif" font-size="8.20" font-weight="bold" fill="#1F2328" text-anchor="middle" transform="rotate(-90.0 14.00 138.50)">Relative PPL Increase (+%, log scale)</text>
+  <rect x="59.00" y="202.90" width="135.70" height="37.10" fill="#ECFDF5" stroke="none" stroke-width="1.00"/>
+  <line x1="58.00" y1="202.90" x2="358.00" y2="202.90" stroke="#059669" stroke-width="1.20" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <text x="64.00" y="214.90" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="bold" fill="#065F46" text-anchor="start">+2.0% Gate (0 sub-2KB pass)</text>
+  <line x1="194.70" y1="36.00" x2="194.70" y2="241.00" stroke="#DC2626" stroke-width="1.10" stroke-linecap="round" stroke-dasharray="3,3"/>
+  <text x="198.70" y="48.00" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="bold" fill="#B91C1C" text-anchor="start">1,048 B Gate</text>
+  <polyline points="67.65,52.15 76.00,81.15 92.96,90.88 126.87,113.14 194.70,137.45" fill="none" stroke="#9CA3AF" stroke-width="1.40" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3,2"/>
+  <circle cx="67.65" cy="52.15" r="3.00" fill="#6B7280" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="76.00" cy="81.15" r="3.00" fill="#6B7280" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="92.96" cy="90.88" r="3.00" fill="#6B7280" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="126.87" cy="113.14" r="3.00" fill="#6B7280" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="194.70" cy="137.45" r="3.00" fill="#6B7280" stroke="#FFFFFF" stroke-width="1.00"/>
+  <text x="98.96" y="86.88" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="normal" fill="#4B5563" text-anchor="start">Subspace STE (d64..1024)</text>
+  <polyline points="126.87,132.50 160.26,147.92 194.70,148.52" fill="none" stroke="#CC79A7" stroke-width="1.50" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="126.87" cy="132.50" r="3.30" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="160.26" cy="147.92" r="3.30" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="194.70" cy="148.52" r="3.30" fill="#CC79A7" stroke="#FFFFFF" stroke-width="1.00"/>
+  <text x="73.65" y="145.50" font-family="Helvetica, Arial, sans-serif" font-size="6.80" font-weight="bold" fill="#9D174D" text-anchor="start">E2E Distill (+506.7%..+143.8%)</text>
+  <circle cx="193.65" cy="189.97" r="4.20" fill="#D55E00" stroke="#FFFFFF" stroke-width="1.00"/>
+  <circle cx="193.65" cy="190.86" r="3.30" fill="#E69F00" stroke="#FFFFFF" stroke-width="1.00"/>
+  <text x="196.91" y="187.97" font-family="Helvetica, Arial, sans-serif" font-size="6.60" font-weight="bold" fill="#B45309" text-anchor="start">Best 4b (1,040 B): +5.53% OOD / +5.15% ID</text>
+  <line x1="326.17" y1="124.88" x2="326.42" y2="215.88" stroke="#0072B2" stroke-width="1.20" stroke-linecap="round"/>
+  <polygon points="326.43,219.73 323.22,214.24 329.62,214.23" fill="#0072B2" stroke="none" stroke-width="1.00"/>
+  <circle cx="326.17" cy="118.88" r="3.80" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.00"/>
+  <text x="319.17" y="121.88" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="normal" fill="#991B1B" text-anchor="end">Static INT8 2,056 B (+1479%)</text>
+  <circle cx="326.43" cy="226.73" r="4.60" fill="#009E73" stroke="#FFFFFF" stroke-width="1.00"/>
+  <text x="319.43" y="229.73" font-family="Helvetica, Arial, sans-serif" font-size="7.30" font-weight="bold" fill="#065F46" text-anchor="end">Locked armA2 2,058 B (+0.307%)</text>
+  <text x="572.00" y="20.00" font-family="Helvetica, Arial, sans-serif" font-size="9.80" font-weight="bold" fill="#1F2328" text-anchor="middle">(b) Phase 0 Asymmetry &amp; Combine Cliff (16.4k Tokens)</text>
+  <rect x="422.00" y="36.00" width="316.00" height="205.00" fill="#FAFAFA" stroke="#9CA3AF" stroke-width="1.00"/>
+  <line x1="422.00" y1="241.00" x2="738.00" y2="241.00" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="417.00" y="244.00" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">+0%</text>
+  <line x1="422.00" y1="205.66" x2="738.00" y2="205.66" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="417.00" y="208.66" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">+10%</text>
+  <line x1="422.00" y1="170.31" x2="738.00" y2="170.31" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="417.00" y="173.31" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">+20%</text>
+  <line x1="422.00" y1="134.97" x2="738.00" y2="134.97" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="417.00" y="137.97" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">+30%</text>
+  <line x1="422.00" y1="99.62" x2="738.00" y2="99.62" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="417.00" y="102.62" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">+40%</text>
+  <line x1="422.00" y1="64.28" x2="738.00" y2="64.28" stroke="#E5E7EB" stroke-width="0.70" stroke-linecap="round"/>
+  <text x="417.00" y="67.28" font-family="Helvetica, Arial, sans-serif" font-size="7.50" font-weight="normal" fill="#4B5563" text-anchor="end">+50%</text>
+  <rect x="433.06" y="231.69" width="30.55" height="9.31" fill="#0072B2" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="448.33" y="227.69" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#111827" text-anchor="middle">+2.63%</text>
+  <text x="448.33" y="253.00" font-family="Helvetica, Arial, sans-serif" font-size="7.30" font-weight="bold" fill="#374151" text-anchor="middle">diag-C4</text>
+  <text x="448.33" y="263.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="middle">(4b Comb)</text>
+  <rect x="485.73" y="228.95" width="30.55" height="12.05" fill="#56B4E9" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="501.00" y="224.95" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#111827" text-anchor="middle">+3.41%</text>
+  <text x="501.00" y="253.00" font-family="Helvetica, Arial, sans-serif" font-size="7.30" font-weight="bold" fill="#374151" text-anchor="middle">diag-D4</text>
+  <text x="501.00" y="263.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="middle">(4b Disp)</text>
+  <rect x="538.39" y="226.16" width="30.55" height="14.84" fill="#E69F00" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="553.67" y="222.16" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#111827" text-anchor="middle">+4.20%</text>
+  <text x="553.67" y="253.00" font-family="Helvetica, Arial, sans-serif" font-size="7.30" font-weight="bold" fill="#374151" text-anchor="middle">1d-1 4b</text>
+  <text x="553.67" y="263.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="middle">(1,040 B)</text>
+  <rect x="591.06" y="211.96" width="30.55" height="29.04" fill="#D55E00" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="606.33" y="207.96" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#111827" text-anchor="middle">+8.22%</text>
+  <text x="606.33" y="253.00" font-family="Helvetica, Arial, sans-serif" font-size="7.30" font-weight="bold" fill="#374151" text-anchor="middle">C3 LUT3</text>
+  <text x="606.33" y="263.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="middle">+Markov</text>
+  <rect x="643.73" y="199.71" width="30.55" height="41.29" fill="#DC2626" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="659.00" y="195.71" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#111827" text-anchor="middle">+11.68%</text>
+  <text x="659.00" y="253.00" font-family="Helvetica, Arial, sans-serif" font-size="7.30" font-weight="bold" fill="#374151" text-anchor="middle">diag-C3</text>
+  <text x="659.00" y="263.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="middle">(3b Comb)</text>
+  <rect x="696.39" y="57.23" width="30.55" height="183.77" fill="#7F1D1D" stroke="#1F2937" stroke-width="0.60"/>
+  <text x="711.67" y="53.23" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#111827" text-anchor="middle">+51.99%</text>
+  <text x="711.67" y="253.00" font-family="Helvetica, Arial, sans-serif" font-size="7.30" font-weight="bold" fill="#374151" text-anchor="middle">diag-C2</text>
+  <text x="711.67" y="263.00" font-family="Helvetica, Arial, sans-serif" font-size="7.00" font-weight="normal" fill="#4B5563" text-anchor="middle">(2b Comb)</text>
+  <line x1="422.00" y1="233.93" x2="738.00" y2="233.93" stroke="#059669" stroke-width="1.20" stroke-linecap="round" stroke-dasharray="4,3"/>
+  <rect x="430.00" y="44.00" width="214.00" height="58.00" rx="4.00" ry="4.00" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="0.80"/>
+  <text x="437.00" y="57.00" font-family="Helvetica, Arial, sans-serif" font-size="7.60" font-weight="bold" fill="#1F2937" text-anchor="start">Full-rank D4/C4 ratio = 1.294x</text>
+  <text x="437.00" y="69.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="normal" fill="#4B5563" text-anchor="start">(collapsed from 4.186x at d=512 subspace)</text>
+  <text x="437.00" y="81.00" font-family="Helvetica, Arial, sans-serif" font-size="7.20" font-weight="bold" fill="#991B1B" text-anchor="start">INT3 cliff (+11.68%) &amp; INT2 (+51.99%) banned</text>
+  <line x1="437.00" y1="92.00" x2="449.00" y2="92.00" stroke="#059669" stroke-width="1.20" stroke-linecap="round" stroke-dasharray="3,2"/>
+  <text x="454.00" y="95.00" font-family="Helvetica, Arial, sans-serif" font-size="7.10" font-weight="bold" fill="#065F46" text-anchor="start">+2.0% Phase 0 hard pre-kill threshold</text>
+</svg>

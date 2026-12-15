@@ -1,0 +1,21 @@
+{
+  "status": "completed",
+  "stage": "save_unified_step1_profiler_json",
+  "step_x": 6,
+  "of_y": 6,
+  "step_label": "6/6",
+  "detail": "step1_profiler_done | 0ms_non_rtt_med=242.75 ms/tok | 18ms_paced_non_rtt_med=575.07 ms/tok",
+  "active_workers": 0,
+  "mapped_slots": 0,
+  "rss_mb": 357.14,
+  "elapsed_sec": 48.04,
+  "stage_timings_sec": {
+    "load_trace_and_pro_profile": 1.329,
+    "profile_air_worker_slots_0_15_0ms_gap": 10.423,
+    "profile_air_worker_slots_0_15_barrier_paced": 35.773,
+    "air_cpu_kernel_micro_ablation": 0.499,
+    "merge_per_token_and_per_layer_breakdown": 0.013,
+    "save_unified_step1_profiler_json": 0.0
+  },
+  "updated_unix": 1797153754.28
+}

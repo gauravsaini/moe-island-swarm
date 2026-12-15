@@ -1,0 +1,19 @@
+{
+  "status": "completed",
+  "stage": "complete",
+  "step_x": 8,
+  "of_y": 8,
+  "step_label": "8/8",
+  "detail": "generated all paper figures & provenance tables: fig1_architecture.pdf=9131B(md5:2454d1d7), fig2_frozen_negative_curve.pdf=11851B(md5:89735650), fig3_lan_and_dvfs_diagnosis.pdf=9424B(md5:7e5ef27e), fig4_step1c_remediation_and_inversion.pdf=9695B(md5:8fc3dbe8), fig5_stage_v2_island_and_crossover.pdf=9210B(md5:24a679e8), appendix_provenance_table.tex=11256B(md5:c034b947)",
+  "elapsed_sec": 0.0656,
+  "stage_timings_sec": {
+    "verify_zero_pickle_policy": 0.0285,
+    "load_verified_jsons": 0.0263,
+    "generate_fig1_architecture": 0.0027,
+    "generate_fig2_negative_curve": 0.0018,
+    "generate_fig3_lan_and_dvfs": 0.0013,
+    "generate_fig4_remediation_and_inversion": 0.0018,
+    "generate_fig5_stage_v2_island": 0.0031
+  },
+  "updated_unix": 1797367022.58
+}

@@ -1,0 +1,559 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.88in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+\setlist[itemize]{label=$\bullet$}
+\renewcommand{\labelitemi}{$\bullet$}
+\usepackage{caption}
+\DeclareCaptionJustification{sloppypar}{\emergencystretch=4em}
+\captionsetup{justification=sloppypar,singlelinecheck=true}
+\usepackage{array}
+\emergencystretch=1.5em
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=teal!70!black,
+  urlcolor=blue!70!black
+}
+
+\title{\textbf{Logical Expert-Slot and Horizontal-Island Disaggregation\\
+for Open Mixture-of-Experts Across Heterogeneous Consumer Devices:\\
+A Feasibility and Failure-Boundary Study}}
+
+\author{
+  Gaurav Saini\\
+  Independent Researcher
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+% ===========================================================================
+% ABSTRACT — Strictly measured claims only; <= 250 words; zero hype.
+% ===========================================================================
+\begin{abstract}
+Can frozen \textsc{OLMoE-1B-7B-0125-Instruct} ($16{\times}64$ experts, top-$8$, $d{=}2048$) span consumer laptops exchanging only quantized hidden states (zero wire text) so an $8\text{ GB}$ peer adds capacity? % source: results/olmoe_stage0_equivalence.json
+A $953.47\text{ MB}$ trunk plus $64$ logical slots (expert $e$ across $16$ layers; $51.92\text{ MB/slot}$ group-$128$ \texttt{INT4}) matches unsharded \texttt{FP32} across $4$ TCP workers to $1.16{\times}10^{-4}$ logit error ($246/246$ tokens; $74.0\%$ accuracy). % source: results/olmoe_stage0_equivalence.json
+Across $70$ frozen codecs ($102{,}200$ WikiText-2 tokens), zero sub-$2\text{ KB}$ ($\le 1{,}048\text{ B}$) arms pass $+2.0\%$ perplexity ($+5.525\%$ best at $1{,}040\text{ B}$; $+11.682\%$ \texttt{INT3}, $+51.994\%$ \texttt{INT2} cliffs), while $2.0{\times}$ dynamic-gain \texttt{INT8} ($2{,}058\text{ B}$ \texttt{armA2}) holds $+0.307\%$. % source: results/stage1d_dir_asym_results.json, results/frozen_codec_negative_curve.json
+Over Direct-LAN Wi-Fi ($32\text{ GB}$ M5 Pro, $48$ slots + $8\text{ GB}$ M1 Air, $16$ slots), vertical slots keep $74.0\%$ accuracy ($514.5\text{ KiB/tok}$; $+8.017\%$ at $100\text{ Mbps}$), and in-process \texttt{FP16} plus C/NEON \texttt{INT4} ($0.068\text{ ms/expert}$) cut local zero-network decode to $33.628/36.841\text{ ms/tok}$ ($n{=}20/50$), yet $16$ Wi-Fi barriers impose a $122.96\text{ ms/tok}$ RTT floor ($590.24\text{ ms/tok}$ pre-remediation). % source: results/stage3a_armA2_direct_lan_results.json, results/stage3a_step1c_remediation_results.json
+Auditing $6{,}208$ tokens shows $12.38\%$ vertical stickiness ($12.50\%$ random) and prose min-cuts rebounding from $8.853$ to $15.344$ barriers/tok on math/code. % source: results/stage_v2_routing_physics_audit.json
+Flipping Air into a horizontal $4$-layer island ($L_{12}..L_{15}$, $0.8995\text{ GiB}$ weights, $1.1587\text{ GiB}$ RSS) with P-core/MPS warmers cuts traffic $128.0{\times}$ ($4.020\text{ KiB/tok}$, $1.000$ RTT/tok) and reaches $45.284\text{ ms/tok}$ live Wi-Fi decode ($12.42{\times}$ vs.\ $562.644\text{ ms/tok}$; $76.0\%$ vs.\ $4.0\%$ solo-capped Pro). % source: results/stage_v2_step2b_direct_lan_results.json
+Batch-invariant $\gamma{=}6$ self-drafting with $6\text{ B}$ Wi-Fi keepalives hits $100.0\%$ $64$-token parity at $0.3077$ RTT/tok ($76.544\text{ ms/tok}$, overtaking $1$-RTT above ${\sim}52.1\text{ ms}$ RTT), while $50{,}304$-way token inversion ($71.552\%$--$73.334\%$ vs.\ $4.3945\%$ chance) shows zero wire text is not privacy. % source: results/stage_v2_step2b_direct_lan_results.json, results/stage1d_dir_asym_results.json
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Open sparse Mixture-of-Experts (MoE) language models such as \textsc{OLMoE-1B-7B} \citep{muennighoff2024olmoe} decouple total parameter capacity ($6.9\text{B}$ parameters) from per-token active computation ($\sim 1.3\text{B}$ active parameters, routing each token to top-$k{=}8$ of $E{=}64$ experts across $L{=}16$ layers). % source: results/olmoe_stage0_equivalence.json
+In principle, this sparsity suits heterogeneous consumer hardware: a primary workstation or laptop can hold the shared non-expert attention trunk ($953.47\text{ MB}$ in \texttt{FP16}) plus a majority of experts, while a smaller secondary laptop hosts the remaining experts in $4$-bit precision ($51.92\text{ MB}$ per logical expert slot across all $16$ layers). % source: results/olmoe_stage0_equivalence.json
+
+In practice, turning sparse expert disaggregation into a working consumer-device system exposes several empirical traps that simulations and datacenter benchmarks rarely report together.
+First, datacenter expert parallelism \citep{lepikhin2021gshard,fedus2022switch} relies on high-radix RDMA fabrics, whereas consumer devices often sit on multi-millisecond wireless local networks where $16$ synchronous dispatch--combine barriers per generated token establish a hard speed-of-light latency floor.
+Second, while transmitting hidden-state activations rather than raw UTF-8 text avoids shipping prompt strings to remote peers, folklore sometimes conflates binary hidden-state packets with either effortless sub-kilobyte compression or user privacy.
+Third, naive mobile quantization paths (such as per-call \texttt{INT4}$\to$\texttt{FP16} tensor unpacking) interact poorly with Apple Silicon dynamic voltage and frequency scaling (DVFS) across stop-and-wait network pauses \citep{zhao2026minimesh}.
+
+\paragraph{Scope and Aim.}
+This paper is a \emph{feasibility and failure-boundary study}, not a throughput competition and not a quest for an aggressive compression ratio.
+We make no claim of $64$-device physical scaling, global wide-area MoE serving, cryptographic privacy, or sub-kilobyte frozen compression breakthroughs.
+Instead, we evaluate one concrete systems configuration end-to-end on frozen \textsc{OLMoE-1B-7B-0125-Instruct} \citep{muennighoff2024olmoe}---hosting logical expert slots across heterogeneous consumer Macs that exchange zero raw text and compact quantized activation packets---and report every positive verification alongside every negative boundary measured along the way:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+    \item \textbf{Exact Logical-Slot Sharding Equivalence (Section~\ref{sec:arch}):} Grouping expert $e$ across all $16$ layers into \emph{logical slot} $e \in \{0,\dots,63\}$ (explicitly distinct from physical host count) reproduces unsharded \texttt{FP32} logits across $4$ TCP worker processes to $0.00011587$ maximum absolute difference ($246/246$ identical greedy tokens) and preserves $74.0\%$ 50-prompt task accuracy across \texttt{FP16} and group-$128$ \texttt{INT4} slots. % source: results/olmoe_stage0_equivalence.json
+    \item \textbf{Closure of Frozen Sub-$2\text{ KB}$ Packet Compression Across $70$ Arms (Section~\ref{sec:negcurve}):} Under pre-registered quality gates ($\le +2.0\%$ WikiText-2 perplexity delta on $102{,}200$ tokens and non-inferior ARC-Challenge/BoolQ accuracy), all $70$ frozen sub-$2\text{ KB}$ ($\le 1{,}048\text{ B}$ framed) configurations fail. Linear subspaces ($d \le 1024$) collapse even after $500$-step straight-through estimation and end-to-end KL+CE distillation ($+143.805\%$ at $1{,}048\text{ B}$; $+6.100\%$ when compressing even a single least-sensitive layer at $528\text{ B}$); full-rank directional asymmetry shrinks from $4.186\times$ to $1.294\times$; and sub-$4$-bit combine quantization hits a sharp cliff ($+11.682\%$ at \texttt{INT3}, $+51.994\%$ at \texttt{INT2}). We lock standard $2.0\times$ dynamic-gain \texttt{INT8} wire quantization (\texttt{armA2}, $2{,}058\text{ B}$ framed, $+0.307\%$ out-of-domain-calibrated perplexity delta). % source: results/frozen_codec_negative_curve.json, results/stage1d_dir_asym_results.json
+    \item \textbf{Live Two-Mac LAN Proof and Non-RTT / DVFS Root-Cause Profiling (Section~\ref{sec:lan}):} Over direct LAN IPs between a $32\text{ GB}$ M5 Pro ($48$ slots) and an $8\text{ GB}$ M1 Air ($16$ slots), \texttt{armA2} preserves $74.0\%$ task accuracy at $514.5\text{ KiB/token}$ ($320.75\text{ KiB/token}$ with bit-exact peer deduplication) and yields $+8.017\%$ higher throughput under a $100\text{ Mbps}$ cap, while missing our $79.96\text{ ms/token}$ latency ceiling ($590.240\text{ ms/token}$). Controlled direct-IP and profiler audits prove that neither Tailscale ($4.57\%$ difference) nor the \texttt{armA2} codec (standalone isolated microbenchmark $1.121\text{ ms}$ Pro / $1.994\text{ ms}$ Air across all $16$ layers; Step~1C in-loop $0.999 / 1.096\text{ ms}$) causes this gap; rather, Wi-Fi mesh RTT ($6.515$--$7.685\text{ ms}$ median, $122.96\text{ ms/token}$ $16$-barrier floor) triggers $+332.315\text{ ms/token}$ of stop-and-wait DVFS slowdown atop unfused \texttt{INT4} dequantization ($242.753 \to 575.068\text{ ms/token}$). % source: results/stage3a_armA2_direct_lan_results.json, results/stage3a_step1_profiler_results.json, results/stage3a0_codec_timing_results.json
+    \item \textbf{Vertical-Slot Local Compute Remediation and Activation-Inversion Audit (Sections~\ref{sec:remediation} and \ref{sec:privacy}):} Eliminating unfused \texttt{INT4} unpacking via in-process \texttt{FP16} local slots on Pro ($11.082\text{ ms/token}$) and a custom C/NEON \texttt{vdotq\_s32} fused \texttt{Q4\_g128}$\times$\texttt{Q8\_g32} engine on the $8\text{ GB}$ M1 Air ($0.068\text{ ms/expert}$, $2.149\text{ ms/token}$, $0.7734\text{ GiB}$ weights, $0.8248\text{ GiB}$ peak RSS) reduces measured local zero-network vertical-slot decode from $242.753\text{ ms/token}$ to $33.628\text{ ms/token}$ ($n{=}20$, $7.22\times$) and $36.841\text{ ms/token}$ ($n{=}50$, $6.59\times$), with end-to-end latency $40.514$ and $41.068\text{ ms/token}$, without claiming a physical wired benchmark. Meanwhile, a $50{,}304$-way neural inversion probe recovers exact input tokens at $71.552\% / 49.127\% / 41.302\%$ top-1 accuracy at Layers $0 / 8 / 15$ ($73.334\% / 49.030\% / 43.207\%$ on $2{,}058\text{ B}$ \texttt{armA2}) versus $4.3945\%$ unigram chance, proving zero wire text is not privacy. % source: results/stage3a_step1c_remediation_results.json, results/stage1d_dir_asym_results.json, results/stage1c_smallest_fix_results.json
+    \item \textbf{Routing-Physics Audit, Horizontal Four-Layer Island Live Wi-Fi Pass, and Batch-Invariant WAN Crossover (Section~\ref{sec:stage_v2}):} Auditing $6{,}208$ tokens explains why vertical slots hit nearly every wireless layer ($12.38\%$ same-slot stickiness vs.\ $12.50\%$ random; prose-calibrated per-layer min-cut partitions rebound from $8.853$ to $15.344$ barriers/token on math/code). Re-partitioning the $8\text{ GB}$ Air into a contiguous horizontal $4$-layer island ($L_{12}..L_{15}$, $0.8995\text{ GiB}$ weights, $1.1587\text{ GiB}$ peak RSS) with P-core QoS thread isolation and $250\,\mu\text{s}$ MPS keep-warm pulses collapses network hops from $16$ to $1.000$ RTT/token ($4.020\text{ KiB/token}$, $128.0\times$ wire cut) and achieves \textbf{$45.284\text{ ms/token}$} median live Direct-LAN Wi-Fi decode ($22.083\text{ tok/s}$, $12.42\times$ faster than Stage~3a's $562.644\text{ ms/token}$, passing all five pre-fixed Stage~v2 gates with $76.0\%$ vs.\ $4.0\%$ solo memory-capped Pro accuracy). Adding IEEE-754 batch-invariant $\gamma{=}6$ self-drafting ($0.0$ batch drift) and non-blocking $6\text{ B}$ \texttt{OP\_PING} 802.11 PSM keepalives ($69.923 \to 13.799\text{ ms/wave}$) reaches $100.0\%$ exact $64$-token greedy parity at $0.3077$ RTT/token ($76.544\text{ ms/token}$ on Wi-Fi), establishing an empirical $\text{RTT}^* \approx 52.11\text{ ms}$ crossover between $1$-RTT LAN islands and sub-$1$-RTT WAN speculative waves. % source: results/stage_v2_routing_physics_audit.json, results/stage_v2_step2b_direct_lan_results.json
+\end{enumerate}
+
+% ===========================================================================
+\section{Logical Expert-Slot Architecture and Wire Protocol}
+\label{sec:arch}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+  \caption{\textbf{Logical expert-slot swarm architecture on frozen OLMoE-1B-7B-0125-Instruct.} Logical slot $e \in \{0,\dots,63\}$ bundles expert $e$ across all $16$ MoE layers ($64$ logical slots mapped onto $2$ physical consumer hosts in our live LAN split, never $64$ physical devices). The coordinator ($32\text{ GB}$ MacBook Pro M5) retains the $953.47\text{ MB}$ non-expert trunk and hosts local slots $16..63$ ($48$ slots $= 768$ experts), while the memory-constrained peer ($8\text{ GB}$ MacBook Air M1) hosts remote slots $0..15$ ($16$ slots $= 256$ experts, $0.7734\text{ GiB}$ group-$128$ \texttt{INT4} weights, $0.8248\text{ GiB}$ clean peak RSS). Peers exchange only $2{,}058\text{ B}$ framed \texttt{armA2} quantized hidden-state packets ($0\text{ B}$ UTF-8 text).} % source: results/olmoe_stage0_equivalence.json, results/stage3a_armA2_direct_lan_results.json, results/stage3a_step1c_remediation_results.json
+  \label{fig:arch}
+\end{figure*}
+
+\subsection{Logical Expert Slots Versus Physical Workers}
+\label{sec:slots}
+
+\textsc{OLMoE-1B-7B-0125-Instruct} \citep{muennighoff2024olmoe} comprises $L{=}16$ Transformer blocks with hidden dimension $d{=}2048$. % source: results/olmoe_stage0_equivalence.json
+At each block $l \in \{0,\dots,15\}$, pre-MoE normalization, grouped-query self-attention, and a learned linear router select top-$k{=}8$ experts $\mathcal{S}_l(x) \subset \{0,\dots,63\}$ with normalized softmax weights $g_{l,e}(x)$ over SwiGLU feed-forward networks of intermediate width $d_{\text{ff}}{=}1024$ ($3 \times 2048 \times 1024 = 6{,}291{,}456$ parameters per expert): % source: results/olmoe_stage0_equivalence.json, results/stage3a_step1_profiler_results.json
+\begin{equation}
+    \mathbf{y}_l = \sum_{e \in \mathcal{S}_l(\mathbf{h}_l)} g_{l,e}(\mathbf{h}_l)\, E_{l,e}(\mathbf{h}_l), \qquad E_{l,e}(\mathbf{h}) = W_{\text{down}}^{(l,e)}\!\left(\operatorname{SiLU}\!\left(W_{\text{gate}}^{(l,e)}\mathbf{h}\right) \odot W_{\text{up}}^{(l,e)}\mathbf{h}\right).
+    \label{eq:moe}
+\end{equation}
+
+We define \textbf{logical expert slot} $e \in \{0,\dots,63\}$ as the vertical slice $\{E_{0,e}, E_{1,e}, \dots, E_{15,e}\}$ across all $16$ layers (Figure~\ref{fig:arch}).
+Crucially, \emph{$64$ logical slots do not mean $64$ physical devices}: a physical worker host $p \in \{1,\dots,P\}$ is assigned any disjoint subset of slots $\mathcal{M}_p \subseteq \{0,\dots,63\}$ ($\bigsqcup_{p=1}^P \mathcal{M}_p = \{0,\dots,63\}$) matching its available memory.
+In \texttt{FP16}, each logical slot occupies $201.33\text{ MB}$ ($12{,}884.92\text{ MB}$ across all $64$ slots), whereas symmetric group-$128$ \texttt{INT4} weight quantization with \texttt{FP16} scales reduces each logical slot to $51.92\text{ MB}$ ($3{,}323.11\text{ MB}$ manifest total) while the coordinator's non-expert trunk (token embeddings, $16$ attention layers, norms, routers, and LM head) occupies $953.47\text{ MB}$ in \texttt{FP16}. % source: results/olmoe_stage0_equivalence.json
+All weight shards and calibrated codec tables are stored strictly as SafeTensors (\texttt{safetensors\_only}, zero Python \texttt{pickle}, \texttt{weights\_only=True}). % source: results/stage3a_armA2_direct_lan_results.json, results/stage3a_step1c_remediation_results.json
+
+\subsection{Exact Stage 0 Sharding Verification}
+\label{sec:stage0}
+
+Before introducing activation quantization or wireless links, Stage~0 verifies mathematical equivalence between unsharded single-process execution and distributed $64$-slot TCP execution on deterministic greedy prompts ($50$ prompts: $20$ math, $15$ code, $15$ factual; up to $64$ generated tokens; Table~\ref{tab:stage0}). % source: results/olmoe_stage0_equivalence.json
+On Gate~0a ($16$ prompts, $32$ tokens, \texttt{FP32} precision across $4$ TCP worker processes hosting $16$ logical slots each), distributed execution matches unsharded \texttt{FP32} logits to a maximum absolute difference of $0.00011587$ (maximum relative difference $5.123\times 10^{-6}$, below the $5\times 10^{-4}$ pre-fixed kill threshold), achieving $16/16$ exact sequence matches and $246/246$ identical greedy tokens ($0$ mismatches). % source: results/olmoe_stage0_equivalence.json
+Across the full $50$-prompt suite, unsharded \texttt{FP16}, $4$-worker \texttt{Split64\_TCP\_FP16}, whole-model \texttt{INT4}, and $8$-worker \texttt{Split64\_TCP\_INT4} ($99.18\%$ positional token match vs.\ whole \texttt{INT4}) all achieve $74.0\%$ task accuracy. % source: results/olmoe_stage0_equivalence.json
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Stage~0 logical-slot sharding equivalence on OLMoE-1B-7B-0125-Instruct} ($64$ logical slots mapped onto $1$, $4$, or $8$ local processes; coordinator trunk $953.47\text{ MB}$; verified from \texttt{results/\allowbreak{}olmoe\_\allowbreak{}stage0\_\allowbreak{}equivalence.json}).}
+\label{tab:stage0}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Stage~0 Configuration} & \textbf{Workers / Slots} & \textbf{Slot Weight Size} & \textbf{Max Logit Diff} & \textbf{Token Agreement} & \textbf{50-Prompt Acc} & \textbf{Median Latency} \\
+\midrule
+Gate~0a \texttt{Split64\_TCP\_FP32} & $4$ TCP / $64$ logical & \texttt{FP32} exact check & $0.00011587$ (rel $5.12\text{e-}6$) & $246/246$ ($100.0\%$, $16/16$ seq) & --- (Gate~0a $n{=}16$) & --- \\ % source: results/olmoe_stage0_equivalence.json
+Unsharded \texttt{FP16} Reference & $1$ in-proc / $64$ & $12{,}884.92\text{ MB}$ & $0.0$ (reference) & $100.0\%$ (reference) & $74.0\%$ & $26.10\text{ ms/tok}$ \\ % source: results/olmoe_stage0_equivalence.json
+\texttt{Split64\_TCP\_FP16} & $4$ TCP / $64$ logical & $201.33\text{ MB/slot}$ & $3.697$ (\texttt{FP16} accum) & $100.0\%$ 1st / $95.53\%$ pos & $74.0\%$ & $69.53\text{ ms/tok}$ \\ % source: results/olmoe_stage0_equivalence.json
+Whole \texttt{INT4} In-Process & $1$ in-proc / $64$ & $3{,}323.11\text{ MB}$ ($51.92$/slot) & --- & Reference for \texttt{INT4} & $74.0\%$ & $318.31\text{ ms/tok}$ \\ % source: results/olmoe_stage0_equivalence.json
+\texttt{Split64\_TCP\_INT4} & $8$ TCP / $64$ logical & $51.91\text{ MB/slot}$ & $9.715$ (vs.\ \texttt{FP16}) & $99.18\%$ pos vs.\ Whole \texttt{INT4} & $74.0\%$ & $268.45\text{ ms/tok}$ \\ % source: results/olmoe_stage0_equivalence.json
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Zero-Text Binary Framing and Locked \texttt{armA2} Wire Quantization}
+\label{sec:wire}
+
+Every activation packet carries an $8\text{-byte}$ big-endian routing header (\texttt{!HHBBH}: \texttt{uint16 req\_id}, \texttt{uint16 tok\_pos}, \texttt{uint8 layer\_dir}, \texttt{uint8 expert\_id}, \texttt{uint16 dim\_or\_code}), followed strictly by numerical activation bytes and zero UTF-8 text or token IDs. % source: results/stage1d_dir_asym_results.json, results/stage3a0_codec_timing_results.json
+An uncompressed \texttt{FP16} vector $\mathbf{x} \in \mathbb{R}^{2048}$ requires $8 + 4{,}096 = 4{,}104\text{ B}$ per packet; across $16$ layers $\times$ top-$8$ experts $\times$ $2$ directions ($256$ logical unicast packets/token), \texttt{unicast64} framing totals $1{,}026.000\text{ KiB/token}$. % source: results/frozen_codec_negative_curve.json
+
+Our locked production wire codec, \textbf{\texttt{armA2}} (\texttt{int8\_\allowbreak{}perchannel\_\allowbreak{}pktgain}), normalizes $\mathbf{x}$ by frozen per-channel RMS scales $\mathbf{s}_{l,\text{dir}} \in \mathbb{R}_+^{2048}$ calibrated once on disjoint text, extracts a single dynamic per-packet \texttt{FP16} peak gain $\gamma = \max_i |x_i / s_i| / 127.0$ ($2\text{ B}$), and quantizes all $2{,}048$ coordinates to \texttt{int8} ($2{,}048\text{ B}$), yielding an exact \textbf{$2{,}058\text{-byte}$} framed packet ($1.994\times$ framed reduction; $514.500\text{ KiB/token}$ under \texttt{unicast64}, or $512.500\text{ KiB/token}$ payload). % source: results/stage1d_dir_asym_results.json, results/stage3a0_codec_timing_results.json
+When a physical worker hosts multiple routed slots at layer $l$, \textbf{\texttt{peer\_dedup}} transmits the single shared dispatch state $\mathbf{h}_l$ once per destination peer alongside a slot bitmask while receiving per-slot combine packets, cutting live two-Mac TCP traffic from $515.757\text{ KiB/token}$ to $320.750\text{ KiB/token}$ with $100.0\%$ bit-exact token-sequence parity against \texttt{unicast64}. % source: results/stage3a_armA2_direct_lan_results.json
+We emphasize that $2{,}058\text{ B}$ is straightforward $2.0\times$ dynamic-gain \texttt{INT8} wire quantization, not a compression breakthrough.
+
+% ===========================================================================
+\section{Frozen Activation-Compression Boundary: A 70-Arm Negative Result}
+\label{sec:negcurve}
+
+To test whether a frozen MoE backbone can sustain sub-kilobyte or $1\text{ KB}$ activation packets without weight co-training, we executed three sequential pre-gated campaigns---Stage~1 (\texttt{results/\allowbreak{}stage1\_\allowbreak{}flagship\_\allowbreak{}results.json}), Stage~1c (\texttt{results/\allowbreak{}stage1c\_\allowbreak{}smallest\_\allowbreak{}fix\_\allowbreak{}results.json}), and terminal Modified Stage~1d (\texttt{results/\allowbreak{}stage1d\_\allowbreak{}dir\_\allowbreak{}asym\_\allowbreak{}results.json})---consolidated into a $70$-entry rate-distortion archive (\texttt{results/\allowbreak{}frozen\_\allowbreak{}codec\_\allowbreak{}negative\_\allowbreak{}curve.json}; $39$ full $102{,}200$-token evaluations, $27$ disjoint $16{,}352$-token diagnostic screens, and $4$ mixed-bit arms skipped when a pre-registered hard pre-kill fired). % source: results/frozen_codec_negative_curve.json
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_frozen_negative_curve.pdf}
+  \caption{\textbf{Empirical rate-distortion boundary across $70$ frozen packet-compression entries on OLMoE-1B-7B.} \textbf{(a)} Full $102{,}200$-token WikiText-2 relative perplexity increase (log scale) versus exact average framed packet bytes over $32$ layer-directions ($16$ dispatch + $16$ combine). Zero arms at or below $1{,}048\text{ B}$ meet the pre-registered $+2.0\%$ quality gate; adding a $2\text{ B}$ dynamic \texttt{FP16} packet gain to $2{,}056\text{ B}$ static \texttt{INT8} (\texttt{armA1}, $+1{,}479.15\%$) produces the locked $2{,}058\text{ B}$ \texttt{armA2} wire codec ($+0.307\%$ out-of-domain, $+0.188\%$ in-domain). \textbf{(b)} Disjoint $16{,}352$-token Phase~0 diagnostics showing full-rank dispatch/combine asymmetry collapse ($1.294\times$) and the severe sub-$4$-bit combine cliff (\texttt{INT3} $+11.682\%$, \texttt{INT2} $+51.994\%$).} % source: results/frozen_codec_negative_curve.json, results/stage1d_dir_asym_results.json
+  \label{fig:negcurve}
+\end{figure*}
+
+\paragraph{Evaluation Protocol and Pre-Fixed Gates.}
+Every full-evaluation arm is scored on the identical WikiText-2 \citep{merity2017wikitext} test split ($102{,}200$ target tokens, uncompressed \texttt{FP16} baseline perplexity $13.32548$), ARC-Challenge \citep{clark2018arc} ($n{=}500$, baseline $60.0\%$), and BoolQ \citep{clark2019boolq} ($n{=}500$, baseline $66.0\%$) with $95\%$ paired bootstrap confidence intervals. % source: results/stage1d_dir_asym_results.json
+Passing at sub-$2\text{ KB}$ required average framed packet size $\le 1{,}048.00\text{ B}$ over all $32$ layer-directions ($16$ dispatch + $16$ combine), relative perplexity increase $\le +2.0\%$, and non-inferior downstream accuracy ($\text{ARC} > 59.0\%$, $\text{BoolQ} > 65.0\%$ within paired CI), with $+2.0\%$ to $+3.5\%$ pre-registered as \textsc{Close-Fail} and $> +3.5\%$ as terminal \textsc{Kill}. % source: results/frozen_codec_negative_curve.json
+To audit calibration-domain leakage, Stages~1 and 1c calibrate scales/projections on in-domain WikiText-2 \texttt{train}, whereas Modified Stage~1d calibrates strictly on $32{,}768$ out-of-domain HotpotQA \citep{yang2018hotpotqa} tokens ($0$ $32$-gram/$64$-gram overlap with evaluation splits). % source: results/stage1d_dir_asym_results.json
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Representative frozen activation-compression arms from the $70$-entry rate-distortion study} (\texttt{results/\allowbreak{}stage1\_\allowbreak{}flagship\_\allowbreak{}results.json}, \texttt{results/\allowbreak{}stage1c\_\allowbreak{}smallest\_\allowbreak{}fix\_\allowbreak{}results.json}, \texttt{results/\allowbreak{}stage1d\_\allowbreak{}dir\_\allowbreak{}asym\_\allowbreak{}results.json}, consolidated in \texttt{results/\allowbreak{}frozen\_\allowbreak{}codec\_\allowbreak{}negative\_\allowbreak{}curve.json}). Framed bytes average exact packet sizes over all $32$ layer-directions including the $8\text{ B}$ header.}
+\label{tab:negcurve}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{Stage / Arm ID} & \textbf{Calib.\ / Scope} & \textbf{Framed B (Disp/Comb)} & \textbf{KiB/tok} & \textbf{WikiText-2 PPL ($\Delta\%$)} & \textbf{ARC-C ($\Delta$ [95\% CI])} & \textbf{BoolQ ($\Delta$ [95\% CI])} & \textbf{Outcome} \\
+\midrule
+\texttt{uncompressed\_fp16} & None / $102.2\text{k}$ & $4{,}104.0$ ($4104/4104$) & $1{,}026.0$ & $13.32548$ ($+0.000\%$) & $60.0\%$ ($+0.0$ [$0.0,0.0$]) & $66.0\%$ ($+0.0$ [$0.0,0.0$]) & Reference \\ % source: results/stage1d_dir_asym_results.json
+\texttt{armA1\_int8\_static} & WT2-ID / $102.2\text{k}$ & $2{,}056.0$ ($2056/2056$) & $514.0$ & $210.42899$ ($+1{,}479.148\%$) & $33.2\%$ ($-26.8$ [$-32.0,-21.6$]) & $56.8\%$ ($-9.2$ [$-13.2,-5.2$]) & Clipping collapse \\ % source: results/stage1c_smallest_fix_results.json
+\textbf{\texttt{armA2\_int8\_pktgain}} & WT2-ID / $102.2\text{k}$ & \textbf{$2{,}058.0$} ($2058/2058$) & \textbf{$514.5$} & \textbf{$13.35050$ ($+0.188\%$)} & \textbf{$60.4\%$} ($+0.4$ [$-0.4,+1.2$]) & \textbf{$66.8\%$} ($+0.8$ [$+0.0,+1.8$]) & $2.0\times$ quality pass \\ % source: results/stage1c_smallest_fix_results.json
+\textbf{\texttt{anchor\_armA2\_2058B}} & \textbf{Hotpot-OOD / $102.2\text{k}$} & \textbf{$2{,}058.0$} ($2058/2058$) & \textbf{$514.5$} & \textbf{$13.36639$ ($+0.307\%$)} & \textbf{$60.0\%$} ($+0.0$ [$-1.0,+1.2$]) & \textbf{$67.0\%$} ($+1.0$ [$+0.0,+2.0$]) & \textbf{Locked $2.0\times$ wire} \\ % source: results/stage1d_dir_asym_results.json
+\midrule
+\texttt{armE2\_int4\_markov} & WT2-ID / $102.2\text{k}$ & $1{,}040.0$ ($1040/1040$) & $260.0$ & $14.01210$ ($+5.153\%$) & $59.4\%$ ($-0.6$ [$-3.8,+2.6$]) & $64.8\%$ ($-1.2$ [$-3.6,+1.0$]) & Fails $+2.0\%$ gate \\ % source: results/stage1c_smallest_fix_results.json
+\texttt{ctrl\_armE2\_int4\_ood} & Hotpot-OOD / $102.2\text{k}$ & $1{,}040.0$ ($1040/1040$) & $260.0$ & $14.08539$ ($+5.703\%$) & $57.8\%$ ($-2.2$ [$-5.0,+0.6$]) & $63.8\%$ ($-2.2$ [$-4.8,+0.4$]) & $+0.550$ pt OOD cost \\ % source: results/stage1d_dir_asym_results.json
+\texttt{arm1d\_1\_lut4\_markov} & Hotpot-OOD / $102.2\text{k}$ & $1{,}040.0$ ($1040/1040$) & $260.0$ & $14.06168$ ($+5.525\%$) & $59.6\%$ ($-0.4$ [$-3.2,+2.4$]) & $67.8\%$ ($+1.8$ [$-0.2,+4.0$]) & Best $\le 1\text{KB}$ (\textbf{KILL}) \\ % source: results/stage1d_dir_asym_results.json
+\texttt{armA4\_int4\_g512} & WT2-ID / $102.2\text{k}$ & $1{,}040.0$ ($1040/1040$) & $260.0$ & $14.03583$ ($+5.331\%$) & $59.0\%$ ($-1.0$ [$-4.4,+2.4$]) & $64.8\%$ ($-1.2$ [$-3.6,+1.0$]) & Uniform 4-bit base \\ % source: results/stage1c_smallest_fix_results.json
+\texttt{armA6\_int4\_had256} & None / $102.2\text{k}$ & $1{,}048.0$ ($1048/1048$) & $262.0$ & $14.17088$ ($+6.344\%$) & $60.0\%$ ($+0.0$ [$-2.8,+2.8$]) & $64.6\%$ ($-1.4$ [$-3.6,+0.8$]) & Hadamard fails \\ % source: results/stage1c_smallest_fix_results.json
+\midrule
+\texttt{compounding\_K1\_L7\_d512} & WT2-ID / $102.2\text{k}$ & $3{,}880.5$ ($1$ layer $528\text{ B}$) & $970.1$ & $14.13828$ ($+6.100\%$) & --- & --- & $1$ layer breaks gate \\ % source: results/stage1c_smallest_fix_results.json
+\texttt{armD4\_e2e\_distill\_d1024} & WT2-ID / $102.2\text{k}$ & $1{,}048.0$ ($1048/1048$) & $262.0$ & $32.48817$ ($+143.805\%$) & $22.4\%$ ($-37.6$ [$-43.2,-32.2$]) & $63.0\%$ ($-3.0$ [$-10.0,+4.0$]) & Subspace dead \\ % source: results/stage1c_smallest_fix_results.json
+\texttt{armD2\_e2e\_distill\_d512} & WT2-ID / $102.2\text{k}$ & $528.0$ ($528/528$) & $132.0$ & $80.84199$ ($+506.672\%$) & $23.4\%$ ($-36.6$ [$-42.0,-31.4$]) & $37.8\%$ ($-28.2$ [$-32.6,-23.8$]) & Subspace dead \\ % source: results/stage1c_smallest_fix_results.json
+\texttt{learned\_ste45\_d64} & WT2-ID / $102.2\text{k}$ & $74.0$ ($74/74$) & $18.5$ & $37{,}431.45$ ($+280{,}801.3\%$) & $23.4\%$ ($-36.6$ [$-42.0,-31.4$]) & $37.2\%$ ($-28.8$ [$-33.2,-24.2$]) & Complete collapse \\ % source: results/stage1_flagship_results.json
+\midrule
+\texttt{diag\_D4} (4b Disp + \texttt{FP16} Comb) & Hotpot-OOD / $16.4\text{k}$ & $2{,}572.0$ ($1040/4104$) & $643.0$ & $11.85634$ ($+3.409\%$ vs $11.465$) & --- & --- & $\text{D4}/\text{C4} = 1.294\times$ \\ % source: results/stage1d_dir_asym_results.json
+\texttt{diag\_C4} (\texttt{FP16} Disp + 4b Comb) & Hotpot-OOD / $16.4\text{k}$ & $2{,}572.0$ ($4104/1040$) & $643.0$ & $11.76747$ ($+2.634\%$ vs $11.465$) & --- & --- & Combine 4b floor \\ % source: results/stage1d_dir_asym_results.json
+\texttt{diag\_C3} (\texttt{FP16} Disp + 3b Comb) & Hotpot-OOD / $16.4\text{k}$ & $2{,}444.0$ ($4104/784$) & $611.0$ & $12.80481$ ($+11.682\%$ vs $11.465$) & --- & --- & \textbf{Hard pre-kill} \\ % source: results/stage1d_dir_asym_results.json
+\texttt{diag\_C3\_lut\_markov} (3b Comb) & Hotpot-OOD / $16.4\text{k}$ & $2{,}444.0$ ($4104/784$) & $611.0$ & $12.40745$ ($+8.216\%$ vs $11.465$) & --- & --- & \texttt{INT3} cliff holds \\ % source: results/stage1d_dir_asym_results.json
+\texttt{diag\_C2} (\texttt{FP16} Disp + 2b Comb) & Hotpot-OOD / $16.4\text{k}$ & $2{,}316.0$ ($4104/528$) & $579.0$ & $17.42679$ ($+51.994\%$ vs $11.465$) & --- & --- & \textbf{\texttt{INT2} banned} \\ % source: results/stage1d_dir_asym_results.json
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Table~\ref{tab:negcurve} and Figure~\ref{fig:negcurve} isolate four structural mechanisms that govern frozen MoE activation packets:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+    \item \textbf{Linear Subspace Bottlenecks Are Structure-Limited:} Unquantized activation PCA leaves $35.56\%$ (dispatch) and $35.53\%$ (combine) unexplained variance at $d{=}512$, and $17.52\% / 18.62\%$ at $d{=}1024$. % source: results/stage1c_smallest_fix_results.json
+    Extending projection training from $45$ straight-through estimator (STE) steps ($+3{,}313.051\%$ at $528\text{ B}$) to $500$ STE steps plus $200$ end-to-end KL+CE distillation steps still degrades perplexity by $+506.672\%$ at $528\text{ B}$ (\texttt{armD2}) and $+143.805\%$ at $1{,}048\text{ B}$ (\texttt{armD4}). % source: results/stage1_flagship_results.json, results/stage1c_smallest_fix_results.json
+    Compressing even \emph{one} least-sensitive layer (\texttt{L7}) to $528\text{ B}$ while keeping all other $15$ layers in uncompressed \texttt{FP16} increases $102{,}200$-token perplexity by $+6.100\%$ ($14.13828$), proving that linear subspaces fail without expert weight adaptation. % source: results/stage1c_smallest_fix_results.json
+    \item \textbf{Dynamic Per-Packet Gain Prevents Heavy-Tailed \texttt{INT8} Clipping:} Static per-channel \texttt{INT8} (\texttt{armA1}, $2{,}056\text{ B}$) clips rare token-level activation spikes and collapses to $210.42899$ perplexity ($+1{,}479.148\%$). Appending a single $2\text{-byte}$ \texttt{FP16} per-packet dynamic gain (\texttt{armA2}, $2{,}058\text{ B}$) lowers perplexity degradation to $+0.188\%$ under in-domain calibration ($13.35050$) and $+0.307\%$ under out-of-domain HotpotQA calibration ($13.36639$), while holding ARC-Challenge at $60.0\%$ ($+0.00\text{ pts}$ $[-1.00, +1.20]$) and BoolQ at $67.0\%$ ($+1.00\text{ pts}$ $[+0.00, +2.00]$). % source: results/stage1c_smallest_fix_results.json, results/stage1d_dir_asym_results.json
+    \item \textbf{Full-Rank Directional Asymmetry Shrinks From $4.186\times$ to $1.294\times$:} At $d{=}512$ subspace projection, dispatch-only compression ($+2{,}085.070\%$) is $4.186\times$ more damaging than combine-only compression ($+498.122\%$) because rank truncation corrupts all $8$ SwiGLU gate projections simultaneously. % source: results/stage1_flagship_results.json, results/frozen_codec_negative_curve.json
+    Under full-rank $4$-bit quantization on the disjoint $16{,}352$-token validation screen (baseline perplexity $11.46543$), dispatch-only \texttt{diag\_D4} ($+3.409\%$) versus combine-only \texttt{diag\_C4} ($+2.634\%$) exhibits a ratio of only \textbf{$1.294\times$}, leaving insufficient asymmetry slack to trade combine bits for dispatch bits. % source: results/stage1d_dir_asym_results.json
+    \item \textbf{Sharp Sub-$4$-Bit Combine Cliff and $4$-Bit Ceiling:} Reducing combine precision from $4$ bits (\texttt{diag\_C4}, $+2.634\%$) to $3$ bits (\texttt{diag\_C3}, $784\text{ B}$ combine) causes perplexity damage to jump to \textbf{$+11.682\%$} ($+8.216\%$ even with zero-preserving $3$-bit Lloyd--Max lookup tables and zero-byte Markov combine error feedback, $\alpha{=}0.25$), triggering our pre-registered $>+2.0\%$ hard pre-kill on mixed-bit arms \texttt{1d-2..1d-4}. % source: results/stage1d_dir_asym_results.json
+    Dropping combine to $2$ bits (\texttt{diag\_C2}) degrades perplexity by \textbf{$+51.994\%$}, permanently ruling out \texttt{INT2} combine. % source: results/stage1d_dir_asym_results.json
+    Our best sub-$2\text{ KB}$ out-of-domain arm---\texttt{arm1d\_\allowbreak{}1\_\allowbreak{}nonuniform\_\allowbreak{}4bit\_\allowbreak{}markov} ($1{,}040.00\text{ B}$ framed, $16$-level symmetric Lloyd--Max \texttt{INT4} + Markov combine feedback)---preserves downstream QA ($59.6\%$ ARC-Challenge, $67.8\%$ BoolQ) and beats uniform out-of-domain \texttt{INT4} ($+5.703\%$, $+0.550\text{ pts}$ out-of-domain calibration penalty over $+5.153\%$ in-domain \texttt{armE2}), but terminates at \textbf{$+5.525\%$} perplexity ($14.06168$, \textsc{Kill} $> +3.5\%$). % source: results/stage1d_dir_asym_results.json, results/frozen_codec_negative_curve.json
+\end{enumerate}
+
+% ===========================================================================
+\section{Physical Two-Mac LAN Swarm and Non-RTT / DVFS Diagnosis}
+\label{sec:lan}
+
+With frozen sub-$2\text{ KB}$ compression closed and $2{,}058\text{ B}$ \texttt{armA2} locked, Stage~3a tests physical multi-device feasibility across two consumer Macs without model training or adaptive routing:
+\begin{itemize}[leftmargin=1.5em,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{Coordinator + Major Peer (\texttt{pro-m5}):} Apple M5 Pro ($32\text{ GB}$ RAM, LAN IP \texttt{192.168.68.90}), running the \texttt{FP16} non-expert trunk on \texttt{mps} plus $48$ logical slots ($16..63$, $2{,}491.42\text{ MB}$ in \texttt{INT4} during Stage~3a). % source: results/stage3a_armA2_direct_lan_results.json
+    \item \textbf{Memory-Constrained Peer (\texttt{air-m1}):} Apple M1 MacBook Air ($8\text{ GB}$ RAM, $4$ Firestorm P-cores + $4$ Icestorm E-cores, LAN IP \texttt{192.168.68.56}), hosting $16$ logical slots ($0..15$, $256$ experts, $830.47\text{ MB}$ SafeTensors shard) on CPU. % source: results/stage3a_armA2_direct_lan_results.json
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_lan_and_dvfs_diagnosis.pdf}
+  \caption{\textbf{Stage~3a live LAN latency and Step~1 non-RTT / DVFS root-cause profiler.} \textbf{(a)} While $4$-worker localhost \texttt{FP16} passes all gates ($51.564\text{ ms/token} \le 79.96\text{ ms}$), physical two-Mac Wi-Fi runs hit $590.240\text{ ms/token}$ on Direct-LAN \texttt{armA2}, $617.602\text{ ms/token}$ on Direct-LAN \texttt{FP16} wire, and $618.508\text{ ms/token}$ over Tailscale---proving neither Tailscale ($4.57\%$ delta) nor the codec is responsible while $16$ Wi-Fi handshakes impose a $122.96\text{ ms/token}$ zero-compute floor. \textbf{(b)} Replaying $64$ authentic decode tokens ($1{,}024$ layer steps) reveals $+332.315\text{ ms/token}$ of Apple Silicon stop-and-wait DVFS inflation ($242.753\text{ ms}$ at $0\text{ ms}$ gap vs.\ $575.068\text{ ms}$ across excluded $18.0\text{ ms}$ Wi-Fi pauses) atop unfused PyTorch \texttt{INT4} dequantization.} % source: results/stage3a_local4_results.json, results/stage3a_armA2_lan_results.json, results/stage3a_armA2_direct_lan_results.json, results/stage3a_step1_profiler_results.json, results/stage3a0_codec_timing_results.json
+  \label{fig:lan_dvfs}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Stage~3a localhost and physical two-Mac LAN swarm evaluation} ($50$ deterministic greedy prompts, up to $64$ tokens; pre-fixed gates: accuracy $\ge 73.0\%$, framed wire $\le 515.0\text{ KiB/tok}$, single-stream latency $\le 79.96\text{ ms/tok}$, $100\text{ Mbps}$-shaped throughput $> \text{\texttt{FP16}}$; verified from \texttt{results/\allowbreak{}stage3a\_\allowbreak{}local4\_\allowbreak{}results.json}, \texttt{results/\allowbreak{}stage3a\_\allowbreak{}armA2\_\allowbreak{}lan\_\allowbreak{}results.json}, and \texttt{results/\allowbreak{}stage3a\_\allowbreak{}armA2\_\allowbreak{}direct\_\allowbreak{}lan\_\allowbreak{}results.json}).}
+\label{tab:stage3a}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{Deployment Topology} & \textbf{Wire Arm} & \textbf{Peer RTT Med / p95} & \textbf{50-Prompt Acc} & \textbf{Live TCP KiB/tok} & \textbf{Med E2E (Decode) ms/tok} & \textbf{100 Mbps tok/s ($\Delta\%$)} & \textbf{Gate Verdict} \\
+\midrule
+Step~B \texttt{local4} \texttt{FP16} ($4\times 16$ slots) & \texttt{armA2 unicast64} & $0.064$ / $0.071\text{ ms}$ & $74.0\%$ (PASS) & $516.100$ ($514.5$ spec) & $51.564$ ($47.730$) & $5.199$ ($+20.292\%$) & \textbf{PASS (4/4)} \\ % source: results/stage3a_local4_results.json
+Step~B \texttt{local4} \texttt{FP16} ($4\times 16$ slots) & \texttt{armA2 peer\_dedup} & $0.064$ / $0.071\text{ ms}$ & $74.0\%$ ($100\%$ bit-eq) & $377.523$ & $51.000$ ($47.095$) & $5.496$ ($+18.474\%$) & \textbf{PASS} \\ % source: results/stage3a_local4_results.json
+Step~B \texttt{local4} \texttt{FP16} ($4\times 16$ slots) & \texttt{FP16 unicast64} & $0.064$ / $0.071\text{ ms}$ & $74.0\%$ & $1{,}027.606$ ($1026$ spec) & $49.473$ ($45.589$) & $4.322$ (baseline) & Control \\ % source: results/stage3a_local4_results.json
+\midrule
+Step~C 2-Mac Tailscale (\texttt{INT4} slots) & \texttt{armA2 unicast64} & $8.748$ / $51.358\text{ ms}$ & $74.0\%$ (PASS) & $515.757$ ($514.5$ spec) & $618.508$ ($590.585$) & $1.623$ ($+11.164\%$) & FAIL Gate~3 \\ % source: results/stage3a_armA2_lan_results.json
+Step~C 2-Mac Tailscale (\texttt{INT4} slots) & \texttt{FP16 unicast64} & $8.748$ / $51.358\text{ ms}$ & $74.0\%$ & $1{,}027.257$ & $609.704$ ($575.982$) & $1.460$ (baseline) & Control \\ % source: results/stage3a_armA2_lan_results.json
+\midrule
+\textbf{Step~C 2-Mac Direct-LAN (\texttt{INT4})} & \textbf{\texttt{armA2 unicast64}} & \textbf{$6.515$ / $9.366\text{ ms}$}$^{\dagger}$ & \textbf{$74.0\%$ (PASS)} & \textbf{$515.757$ ($514.5$ spec)} & \textbf{$590.240$ ($562.644$)} & \textbf{$1.536$ ($+8.017\%$)} & \textbf{3/4 PASS, Lat FAIL} \\ % source: results/stage3a_armA2_direct_lan_results.json
+Step~C 2-Mac Direct-LAN (\texttt{INT4}) & \texttt{armA2 peer\_dedup} & $6.515$ / $9.366\text{ ms}$ & $74.0\%$ ($100\%$ bit-eq) & $320.750$ & $588.041$ ($557.900$) & $1.650$ ($+0.671\%$ vs dedup) & 3/4 PASS, Lat FAIL \\ % source: results/stage3a_armA2_direct_lan_results.json
+Step~C 2-Mac Direct-LAN (\texttt{INT4}) & \texttt{FP16 unicast64} & $6.515$ / $9.366\text{ ms}$ & $74.0\%$ & $1{,}027.257$ & $617.602$ ($589.019$) & $1.422$ (baseline) & Control \\ % source: results/stage3a_armA2_direct_lan_results.json
+\bottomrule
+\multicolumn{8}{l}{\scriptsize $^{\dagger}$Direct-LAN TCP \texttt{OP\_PING} ($n{=}50$, $0\%$ loss): Pro$\to$Air $6.515\text{ ms}$ med / $9.366\text{ ms}$ p95; Air$\to$Pro $6.955\text{ ms}$ med / $9.788\text{ ms}$ p95; coordinator handshake RTT $7.685\text{ ms}$ med ($122.96\text{ ms/tok}$ $16$-layer floor).} % source: results/stage3a_armA2_direct_lan_results.json
+\end{tabular}}
+\end{table*}
+
+\subsection{Step B Localhost Gate and Step C Physical Wi-Fi LAN Results}
+\label{sec:lan_results}
+
+On $4$-worker localhost \texttt{FP16} (Step~B, Table~\ref{tab:stage3a}), \texttt{armA2} passes all four pre-fixed gates ($74.0\%$ accuracy, $514.5\text{ KiB/token}$ framed wire, $51.564\text{ ms/token}$ vs.\ $79.96\text{ ms/token}$ ceiling, and $+20.292\%$ throughput at $100\text{ Mbps}$), and survives graceful mid-inference termination of $1/64$, $8/64$, and $16/64$ logical slots without coordinator crashes (\texttt{survived\_\allowbreak{}without\_\allowbreak{}crash=true}, retaining $33.33\%$, $53.33\%$, and $46.67\%$ accuracy on $n{=}15$ diagnostic prompts by renormalizing surviving top-$8$ weights). % source: results/stage3a_local4_results.json
+
+On the physical two-Mac split (Step~C, Table~\ref{tab:stage3a}), the $8\text{ GB}$ M1 Air actively executes routed experts on $95.8\%$ of layer steps ($15.33$ active RPC layers and $33.19$ routed expert evaluations per token on average), proving genuine weak-peer participation while matching the unsharded $74.0\%$ task accuracy and improving $100\text{ Mbps}$-shaped throughput by $+8.017\%$ ($1.536$ vs.\ $1.422\text{ tok/s}$ on Direct-LAN; $+11.164\%$ on the earlier overlay run). % source: results/stage3a_armA2_direct_lan_results.json, results/stage3a_step1_profiler_results.json, results/stage3a_armA2_lan_results.json
+However, single-stream latency over Wi-Fi fails Gate~3 ($590.240\text{ ms/token}$ end-to-end, $562.644\text{ ms/token}$ decode vs.\ $79.96\text{ ms/token}$ ceiling). % source: results/stage3a_armA2_direct_lan_results.json
+Eliminating Tailscale entirely in a strict direct-IP rerun (\texttt{192.168.68.90} $\leftrightarrow$ \texttt{192.168.68.56}) cut TCP \texttt{OP\_PING} p95 jitter from $51.358\text{ ms}$ to $9.366\text{ ms}$, yet lowered median token latency by only $4.57\%$ ($618.508 \to 590.240\text{ ms/token}$) because both paths traverse the same physical Wi-Fi mesh ($6.515\text{ ms}$ Pro$\to$Air and $6.955\text{ ms}$ Air$\to$Pro TCP ping medians; $7.685\text{ ms}$ worker handshake median $\times 16$ layers $= 122.96\text{ ms/token}$ zero-compute physical Wi-Fi floor). % source: results/stage3a_armA2_direct_lan_results.json
+Same-session uncompressed \texttt{FP16} wire took $617.602\text{ ms/token}$ ($589.019\text{ ms/token}$ decode), ruling out codec overhead. % source: results/stage3a_armA2_direct_lan_results.json
+
+\subsection{Non-RTT Latency Attribution: Unfused \texttt{INT4} Dequantization and Stop-and-Wait DVFS}
+\label{sec:profiler}
+
+Subtracting the ${\sim}117.8$--$123.0$~ms/\allowbreak{}token Wi-Fi RTT floor from $562.644$~ms/\allowbreak{}token decode still left ${\sim}440$~ms/\allowbreak{}token of unexplained non-RTT time. % source: results/stage3a_step1_profiler_results.json
+Table~\ref{tab:profiler} and Figure~\ref{fig:lan_dvfs}b report two zero-network diagnostic experiments (\texttt{results/\allowbreak{}stage3a0\_\allowbreak{}codec\_\allowbreak{}timing\_\allowbreak{}results.json} and \texttt{results/\allowbreak{}stage3a\_\allowbreak{}step1\_\allowbreak{}profiler\_\allowbreak{}results.json}):
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Zero-network latency attribution across $64$ authentic decode tokens ($1{,}024$ layer steps)} (\texttt{results/\allowbreak{}stage3a\_\allowbreak{}step1\_\allowbreak{}profiler\_\allowbreak{}results.json} and \texttt{results/\allowbreak{}stage3a0\_\allowbreak{}codec\_\allowbreak{}timing\_\allowbreak{}results.json}). In the barrier-paced regime, an $18.0\text{ ms}$ inter-layer idle pause reproduces Wi-Fi stop-and-wait clock downscaling and is strictly excluded from all timers.}
+\label{tab:profiler}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Measured Component ($16$ Layers Summed)} & \textbf{Sustained $0\text{ ms}$ Gap (Med / p95)} & \textbf{Paced $18\text{ ms}$ Gap (Med / p95)} & \textbf{DVFS Factor} & \textbf{Root Cause / Share} \\
+\midrule
+\texttt{3a-0} Isolated \texttt{armA2} Codec ($256$ pkts, Pro / Air) & $1.121$ / $1.140\text{ ms}$ (Air $1.994$ / $2.033$) & --- (isolated microbench) & --- & $<1.9\%$ of decode; codec cleared \\ % source: results/stage3a0_codec_timing_results.json
+Standalone Air \texttt{INT4} Slots $0..15$ ($\sim 33.2$ calls/tok) & $128.771$ / $160.760\text{ ms}$ & $177.429$ / $193.401\text{ ms}$ & $1.38\times$ & $113.836\text{ ms}$ ($88.4\%$) is \texttt{INT4} dequant \\ % source: results/stage3a_step1_profiler_results.json
+\quad $\hookrightarrow$ Single Air Expert Micro-Ablation & $3.805\text{ ms/exp}$ ($3.381$ deq + $0.423$ lin) & --- & --- & Pre-dequant \texttt{FP16} MLP is $0.325\text{ ms}$ \\ % source: results/stage3a_step1_profiler_results.json
+Standalone Pro Worker \texttt{INT4} Slots $16..63$ (MPS) & $201.123$ / $212.277\text{ ms}$ & $473.356$ / $504.782\text{ ms}$ & $2.35\times$ & Unfused \texttt{INT4} MPS nibble unpack \\ % source: results/stage3a_step1_profiler_results.json
+Pro Coordinator Trunk + MPS$\leftrightarrow$CPU Staging & $25.367$ / $26.342\text{ ms}$ & $85.206$ / $91.309\text{ ms}$ & $3.36\times$ & Per-layer sync + uncoalesced copies \\ % source: results/stage3a_step1_profiler_results.json
+\midrule
+\textbf{Critical-Path Non-RTT Decode Total} & \textbf{$242.753$ / $265.765\text{ ms/tok}$} & \textbf{$575.068$ / $612.987\text{ ms/tok}$} & \textbf{$2.37\times$} & \textbf{$+332.315\text{ ms/tok}$ DVFS inflation} \\ % source: results/stage3a_step1_profiler_results.json
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+    \item \textbf{Codec Execution Is Negligible (\texttt{3a-0}):} Across $500$ timed trials of all $256$ packets per token ($514.500\text{ KiB}$), vectorized NumPy \texttt{armA2} encode+decode takes $1.121\text{ ms}$ median ($1.140\text{ ms}$ p95) on \texttt{pro-m5} and $1.994\text{ ms}$ median ($2.033\text{ ms}$ p95) on \texttt{air-m1}. % source: results/stage3a0_codec_timing_results.json
+    \item \textbf{Unfused \texttt{INT4} Dequantization Dominates Sustained Compute:} Even at $0\text{ ms}$ inter-layer gap (sustained turbo clocks), non-RTT decode takes $242.753\text{ ms/token}$ because PyTorch per-call nibble unpacking (\texttt{\_dequant\_entry\_torch}) consumes $201.123\text{ ms/token}$ on Pro MPS ($48$ slots) and $113.836\text{ ms}$ out of $128.771\text{ ms/token}$ ($88.4\%$) on Air CPU ($3.381\text{ ms}$ dequantization vs.\ $0.423\text{ ms}$ linear math per expert). % source: results/stage3a_step1_profiler_results.json
+    \item \textbf{Stop-and-Wait Wi-Fi Barriers Trigger $+332.315\text{ ms/token}$ DVFS Downclocking:} Inserting an excluded $18.0\text{ ms}$ idle pause between layers to mimic Wi-Fi round-trip stalls causes Apple Silicon CPU/MPS clocks to drop between every layer barrier \citep{zhao2026minimesh}, inflating Pro worker compute $2.35\times$ ($201.123 \to 473.356\text{ ms}$), coordinator compute $3.36\times$ ($25.367 \to 85.206\text{ ms}$), and total non-RTT decode from $242.753$ to $575.068\text{ ms/token}$ ($+332.315\text{ ms/token}$). % source: results/stage3a_step1_profiler_results.json
+\end{enumerate}
+
+% ===========================================================================
+\section{Local Compute Remediation and Paired Barrier Accounting}
+\label{sec:remediation}
+
+Because a $242.753\text{ ms/token}$ zero-RTT floor would dominate even an ideal sub-millisecond link, Step~1C (\texttt{results/\allowbreak{}stage3a\_\allowbreak{}step1c\_\allowbreak{}remediation\_\allowbreak{}results.json}) executes three local compute remediations under pre-fixed pass/fail gates---strictly locally, with zero network benchmark and zero slot rebalancing:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+    \item \textbf{Fix~1 (Pro Slots $16..63$ In-Process \texttt{FP16}):} On \texttt{pro-m5} ($32\text{ GB}$), local slots $16..63$ ($768$ experts, $9.000\text{ GiB}$) run in native \texttt{FP16} directly in-process on \texttt{mps}, eliminating \texttt{INT4} MPS unpacking and the localhost TCP hop while preserving $514.500\text{ KiB/token}$ \texttt{unicast64} wire accounting. Standalone compute drops $18.15\times$ from $201.123$ to \textbf{$11.082\text{ ms/token}$} pipelined ($14.009\text{ ms/token}$ force-synced per layer; gate $\le 35.0\text{ ms/token}$). % source: results/stage3a_step1c_remediation_results.json
+    \item \textbf{Fix~2 (Air Slots $0..15$ Fused C/NEON \texttt{Q4\_g128}$\times$\texttt{Q8\_g32} Kernel):} On \texttt{air-m1} ($8\text{ GB}$), \texttt{fused\_q4\_neon.c} implements a zero-dependency ARMv8.2+ NEON \texttt{vdotq\_s32} SwiGLU engine in a torch-free worker subprocess across all $16$ slots $\times$ $16$ layers ($256$ experts; zero LRU \texttt{FP16} cache, zero static \texttt{FP16}). Streaming SafeTensors via \texttt{pread()} holds raw weights+scales to \textbf{$0.7734\text{ GiB}$} ($830{,}472{,}192\text{ B}$; cap $\le 1.0\text{ GiB}$) and clean worker peak RSS to \textbf{$0.8248\text{ GiB}$} ($885{,}669{,}888\text{ B}$; cap $\le 1.5\text{ GiB}$). Splitting each $128$-weight \texttt{INT4} group into four $32$-element dynamically quantized \texttt{Q8\_g32} activation sub-blocks cuts DRAM-cold ($830\text{ MiB}$ sweep) single-expert latency $55.96\times$ from $3.805$ to \textbf{$0.068\text{ ms/expert}$} ($0.111\text{ ms}$ p95; gate $\le 0.50\text{ ms}$) and Air standalone expert time $59.92\times$ from $128.771$ to \textbf{$2.149\text{ ms/token}$} at $0\text{ ms}$ gap ($2.280\text{ ms/token}$ at $1.0\text{ ms}$ gap; $2.858 / 3.046\text{ ms/token}$ full worker frame including \texttt{armA2} codec and framing; gate $\le 18.0\text{ ms/token}$). Keeping four \texttt{QOS\_\allowbreak{}CLASS\_\allowbreak{}USER\_\allowbreak{}INTERACTIVE} Firestorm P-core threads in a $2.5\text{ ms}$ \texttt{CLOCK\_UPTIME\_RAW} user-space spin window avoids \texttt{pthread\_cond\_wait} park/unpark penalties across short sub-$2.5\text{ ms}$ barriers. % source: results/stage3a_step1c_remediation_results.json
+    \item \textbf{Fix~4 (Coordinator Cleanup and Parallel Branch Accounting):} Stripping redundant per-layer \texttt{torch.mps.synchronize()} calls, coalescing device--host copies into one \texttt{torch.cat} per direction, and batching prefill updates cuts sustained coordinator time from $25.367$ to \textbf{$14.744\text{ ms/token}$} (gate $\le 25.5\text{ ms/token}$) and prefill amortization ($\text{e2e} - \text{decode}$) from $27.596$ to \textbf{$6.886\text{ ms/token}$} on stratified $n{=}20$ (\textbf{$4.227\text{ ms/token}$} on full $n{=}50$; gate $\le 8.0\text{ ms/token}$). % source: results/stage3a_step1c_remediation_results.json
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_step1c_remediation_and_inversion.pdf}
+  \caption{\textbf{Step~1C local compute remediation and dispatch activation-inversion audit.} \textbf{(a)} Step~1C component fixes and full $n{=}50$ local zero-network hybrid latencies clear their pre-fixed Adjudication~25 gates, cutting measured local decode $6.6$--$7.2\times$ ($242.753 \to 36.841\text{ ms/token}$ on $n{=}50$ and $33.628\text{ ms/token}$ on $n{=}20$; measured end-to-end $41.068$ and $40.514\text{ ms/token}$). \textbf{(b)} A $50{,}304$-way 2-layer MLP inversion probe trained on disjoint packets recovers $71.552\%$ ($4$-bit \texttt{1d-1}, $1{,}040\text{ B}$) and $73.334\%$ ($8$-bit \texttt{armA2}, $2{,}058\text{ B}$) of exact input token IDs at Layer~0 ($41.302\%$--$43.207\%$ at Layer~15) versus $4.3945\%$ unigram chance.} % source: results/stage3a_step1c_remediation_results.json, results/stage1d_dir_asym_results.json, results/stage1c_smallest_fix_results.json
+  \label{fig:remediation_inv}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Step~1C local compute remediation, measured local zero-network hybrid latency, and diagnostic-only $64$-token paired replay} (\texttt{results/\allowbreak{}stage3a\_\allowbreak{}step1c\_\allowbreak{}remediation\_\allowbreak{}results.json}; local execution only, zero physical wired network benchmark run).}
+\label{tab:step1c}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Step~1C Metric / Gate} & \textbf{Before (Step~1)} & \textbf{After Step~1C (Med / p95)} & \textbf{Pre-Fixed Gate} & \textbf{Verdict / Detail} \\
+\midrule
+Fix~1: Pro Slots $16..63$ \texttt{FP16} In-Proc & $201.123\text{ ms/tok}$ & \textbf{$11.082$} / $11.486\text{ ms/tok}$ & $\le 35.0\text{ ms/tok}$ & \textbf{PASS} ($18.15\times$ speedup; $9.000\text{ GiB}$) \\ % source: results/stage3a_step1c_remediation_results.json
+Fix~2: Air Fused C/NEON Single Expert & $3.805\text{ ms/exp}$ & \textbf{$0.068$} / $0.111\text{ ms/exp}$ & $\le 0.50\text{ ms/exp}$ & \textbf{PASS} ($55.96\times$ DRAM-cold $256$-exp sweep) \\ % source: results/stage3a_step1c_remediation_results.json
+Fix~2: Air Slots $0..15$ Standalone ($0\text{ ms}$) & $128.771\text{ ms/tok}$ & \textbf{$2.149$} / $2.617\text{ ms/tok}$ & $\le 18.0\text{ ms/tok}$ & \textbf{PASS} ($59.92\times$; $2.280\text{ ms}$ at $1\text{ ms}$ gap) \\ % source: results/stage3a_step1c_remediation_results.json
+Fix~2: Air Weights / Clean Worker Peak RSS & $0.7734\text{ GiB}$ / --- & \textbf{$0.7734$} / \textbf{$0.8248\text{ GiB}$} & $\le 1.0$ / $\le 1.5\text{ GiB}$ & \textbf{PASS} ($256$ experts, torch-free worker) \\ % source: results/stage3a_step1c_remediation_results.json
+Fix~2: Routed Expert Cosine ($2{,}105$ calls) & $1.0$ (PyTorch ref) & \textbf{$0.999927$ mean} ($1.0000$ med) & $\ge 0.999$ or $n{=}20 \ge 70\%$ & \textbf{PASS} (p05 $1.0000$; 1-call min $0.99877$) \\ % source: results/stage3a_step1c_remediation_results.json
+Fix~4: Coordinator Sustained / Prefill Amort & $25.367$ / $27.596\text{ ms}$ & \textbf{$14.744$} / \textbf{$6.886\text{ ms/tok}$} & $\le 25.5$ / $\le 8.0\text{ ms}$ & \textbf{PASS} ($4.227\text{ ms/tok}$ amort on $n{=}50$) \\ % source: results/stage3a_step1c_remediation_results.json
+Local Hybrid Accuracy ($n{=}20$ / $n{=}50$) & $74.0\%$ ($n{=}50$) & \textbf{$85.0\%$} ($n{=}20$) / \textbf{$76.0\%$} ($n{=}50$) & Non-regression ($\ge 70\%$) & \textbf{PASS} (same-$n{=}20$ \texttt{FP16} ref $= 80.0\%$) \\ % source: results/stage3a_step1c_remediation_results.json
+\midrule
+\textbf{Measured Local Hybrid Decode ($n{=}20$, zero-network)} & $242.753\text{ ms/tok}$ & \textbf{$33.628\text{ ms/tok}$} & $\le 65.0\text{ ms/tok}$ & \textbf{PASS} ($7.22\times$ vs.\ $242.753$) \\
+\textbf{Measured Local Hybrid Decode ($n{=}50$, zero-network)} & $242.753\text{ ms/tok}$ & \textbf{$36.841\text{ ms/tok}$} & $\le 65.0\text{ ms/tok}$ & \textbf{PASS} ($6.59\times$ vs.\ $242.753$) \\
+\textbf{Measured Local Hybrid E2E ($n{=}20$ / $n{=}50$)} & --- & \textbf{$40.514$ / $41.068\text{ ms/tok}$} & $\le 70.0\text{ ms/tok}$ & \textbf{PASS} \\
+\midrule
+\multicolumn{5}{l}{\emph{Diagnostic Only --- Synthetic Component-Merge Lower Bound (Non-Authoritative)}} \\
+Paired 64-Tok Replay: $0\text{ ms}$ Gap & $242.753\text{ ms/tok}$ & $25.730$ / $26.341\text{ ms/tok}$ & --- & Diagnostic only (diverges $23.5$--$30.2\%$ from measured) \\ % source: results/stage3a_step1c_remediation_results.json
+Paired 64-Tok Replay: $1.0\text{ ms}$ Gap & --- & $34.328$ / $35.091\text{ ms/tok}$ & --- & Diagnostic only (strictly local replay, not wired) \\ % source: results/stage3a_step1c_remediation_results.json
+Diagnostic DVFS Drift ($1.0\text{ ms}$ vs.\ $0\text{ ms}$ replay) & $+136.9\%$ ($18\text{ ms}$) & $+1.543\%$ ($+0.397\text{ ms/tok}$) & --- & Diagnostic only (in-loop codec $0.999 / 1.096\text{ ms}$) \\ % source: results/stage3a_step1c_remediation_results.json
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\paragraph{Numerical Candidness and Parallel Overlap Mechanics.}
+We report two subtle findings plainly (Table~\ref{tab:step1c}, Figure~\ref{fig:remediation_inv}a).
+First, across $2{,}105$ routed expert evaluations in the $64$-token trace, \texttt{fused\_q4\_neon.c} achieves a mean cosine similarity of $0.999927$ and a median and $5$th-percentile cosine of $1.0000$ against the Stage~3a PyTorch \texttt{INT4} reference (median relative $\ell_2$ error $0.0110$), with a single tiny-norm activation call touching a minimum cosine of $0.99877$; end-to-end hybrid generation scores $85.0\%$ on stratified $n{=}20$ (same-subset native $64$-slot \texttt{FP16} reference $80.0\%$; small sample, not a claim of beating \texttt{FP16}) and $76.0\%$ on the unpaired full $50$-prompt suite (not a claim of matching the $74.0\%$ \texttt{FP16} reference); exact-sequence match is $40.0\%$ (positional $47.87\%$), consistent with greedy cascade under \texttt{Q4} weights on $16/64$ slots. The cosine minimum $0.99877 < 0.999$ is a nominal threshold miss discharged via the pre-specified OR clause ($n{=}20$ accuracy $85\% \ge 70\%$), with the worst-case spot-check not executed. % source: results/stage3a_step1c_remediation_results.json
+Second, under exact parallel branch accounting,
+\begin{equation}
+    T_{\text{decode}} = T_{\text{head}} + \sum_{l=0}^{15} \Big[ T_{\text{coord}}(l) + \max\!\big(T_{\text{Pro\_FP16}}(l),\; \mathbb{I}[\text{Air\_hit}(l)] \cdot (T_{\text{Air\_Q4\_branch}}(l) + \text{RTT})\big) \Big],
+    \label{eq:max_acct}
+\end{equation}
+Air's remediated branch ($\sim 0.13$--$0.26\text{ ms/layer}$ including \texttt{armA2} codec and framing) finishes entirely inside Pro's concurrent \texttt{FP16} local-slot compute ($\sim 0.64$--$0.76\text{ ms/layer}$) on $16/16$ median layers in the diagnostic $0\text{ ms}$-gap synthetic paired-replay lower bound ($25.730\text{ ms/token}$, non-authoritative; measured local hybrid decode is $33.628 / 36.841\text{ ms/token}$, end-to-end $40.514 / 41.068\text{ ms/token}$). % source: results/stage3a_step1c_remediation_results.json
+Under a $1.0\text{ ms}$ inter-layer busy-wait stress gap (excluded from compute timers and added strictly inside $\max(\cdot)$ on the median $15.0$ active Air layers/token), Pro's local \texttt{FP16} compute overlaps the first $\sim 0.48\text{ ms/layer}$ of remote wait, exposing $8.163\text{ ms/token}$ of unoverlapped wait plus only $+1.543\%$ ($+0.397\text{ ms/token}$) of DVFS clock drift in that diagnostic replay ($34.328\text{ ms/token}$ total, synthetic paired-replay with $1\text{ ms}$ injected gap; diagnostic only, strictly local, not a wired-LAN measurement). % source: results/stage3a_step1c_remediation_results.json
+Because we deliberately declined to procure or run a physical wired Gigabit/Thunderbolt setup, $34.328\text{ ms/token}$ is reported strictly as a diagnostic local paired clock-and-barrier replay, not a physical wired benchmark; for the $16$-barrier vertical-slot topology, live wireless latency remains fundamentally lower-bounded by $16 \times \text{RTT} \approx 123\text{ ms/token}$, motivating the Stage~v2 topology flip to horizontal layer islands evaluated live over Direct-LAN Wi-Fi next.
+
+% ===========================================================================
+\section{Routing Physics Audit and Horizontal Island Wi-Fi Trip Collapse}
+\label{sec:stage_v2}
+
+Step~1C removed local compute bottlenecks, yet left the $16$-barrier wireless speed-of-light wall intact. Stage~v2 asks a first-principles routing and topology question: \emph{can an $8\text{ GB}$ consumer peer still contribute $256$ \textup{\texttt{INT4}} experts ($<1.1\text{ GiB}$ weights, $<1.5\text{ GiB}$ peak RSS) over physical Direct-LAN Wi-Fi at $\le 55.0\text{ ms/token}$ without model retraining?}
+
+\subsection{Routing Physics Across 6,208 Tokens and the Domain-Shift Barrier Trap}
+\label{sec:routing_physics}
+
+Before modifying the runtime, we audited authentic \textsc{OLMoE-1B-7B} router traces across $6{,}208$ tokens ($2{,}048$ out-of-domain HotpotQA calibration tokens $= 32{,}768$ layer routings; $4{,}096$ WikiText-2 evaluation tokens $= 65{,}536$ routings; and $64$ math/code/factual greedy decode tokens with full $2{,}048$-d hidden states; \texttt{results/\allowbreak{}stage\_\allowbreak{}v2\_\allowbreak{}routing\_\allowbreak{}physics\_\allowbreak{}audit.json}; Table~\ref{tab:routing_physics}). % source: results/stage_v2_routing_physics_audit.json
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Stage~v2 routing-physics audit and $256$-expert weak-peer partition barrier comparison across $6{,}208$ tokens} (calibrated strictly out-of-domain on $2{,}048$ HotpotQA tokens and evaluated on $4{,}096$ WikiText-2 tokens plus $64$ math/code/factual decode tokens; verified from \texttt{results/\allowbreak{}stage\_\allowbreak{}v2\_\allowbreak{}routing\_\allowbreak{}physics\_\allowbreak{}audit.json}).}
+\label{tab:routing_physics}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{2-Mac Partition Topology (Air Budget)} & \textbf{Air Memory} & \textbf{WT2 Barriers/tok} & \textbf{WT2 Layer Hit} & \textbf{Math/Code Barriers/tok} & \textbf{0-RTT Toks (Decode)} & \textbf{Domain-Shift Behavior} \\
+\midrule
+A. Stage~3a Static Vertical Slots $0..15$ ($256$ exp) & $830.5\text{ MB}$ Q4 & $14.863$ & $92.89\%$ & $15.172$ ($94.82\%$) & $0.0\%$ & Uniform vertical hit on $\sim 15/16$ layers \\ % source: results/stage_v2_routing_physics_audit.json
+B. Cold-$16$ Vertical Slots ($256$ exp) & $830.5\text{ MB}$ Q4 & $13.917$ & $86.98\%$ & $14.672$ ($91.70\%$) & $0.0\%$ & Vertical Gini $0.0953$ (near-flat across $16$L) \\ % source: results/stage_v2_routing_physics_audit.json
+C1. Per-Layer Cold-$16$ Experts ($256$ exp) & $830.5\text{ MB}$ Q4 & $9.667$ & $60.42\%$ & $15.672$ ($97.95\%$) & $0.0\%$ & Prose-cold experts turn hot on math/code \\ % source: results/stage_v2_routing_physics_audit.json
+C2. Per-Layer Submodular Mincut-$16$ ($256$ exp) & $830.5\text{ MB}$ Q4 & $8.853$ & $55.33\%$ & $15.344$ ($95.90\%$) & $0.0\%$ & Prose Top-48 hit drops $87.06\% \to 67.44\%$ \\ % source: results/stage_v2_routing_physics_audit.json
+D. Pin $L_0..L_1$ + Mincut-$8$ Hot-Rep ($112$ exp) & $363.3\text{ MB}$ Q4 & $3.706$ & $23.16\%$ & $12.609$ ($78.81\%$) & $0.0\%$ & $+467.1\text{ MB}$ Pro Q4; still $12.6$ hops on code \\ % source: results/stage_v2_routing_physics_audit.json
+\textbf{E. Horizontal 4-Layer Island $L_{12}..L_{15}$ ($256$ exp)} & \textbf{$830.5\text{ MB}$ Q4 + $135.3\text{ MB}$ FP16} & \textbf{$1.000$} & \textbf{$100.0\%$ ($1$ hop)} & \textbf{$1.000$ ($1$ hop)} & \textbf{$100.0\%$ on $L_0..L_{11}$} & \textbf{Deterministic $1.000$ RTT/tok (domain-invariant)} \\ % source: results/stage_v2_routing_physics_audit.json, results/stage_v2_step2b_direct_lan_results.json
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Three empirical laws explain why vertical slot sharding and static frequency placement fail over wireless links:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+    \item \textbf{Zero Vertical Same-ID Locality Versus Strong Permuted Co-Routing:} Because \textsc{OLMoE} numbers experts $0..63$ independently at every layer without a cross-layer identity prior, adjacent-layer same-ID frequency correlation is $-0.0153$: per-layer routing is moderately skewed (mean Gini $0.3204$, peaking at $0.3999$ at $L_6$ where top-$32$ experts capture $64.60\%$ of out-of-domain hits), yet summing vertically across $16$ layers flattens the $64$-slot Gini to $0.0953$ (entropy $4.1444$ vs.\ $4.1589\text{ nats}$ uniform maximum; max/min slot ratio $2.355\times$). Conditional vertical same-slot stickiness $P(e \in \mathcal{S}_{l+1} \mid e \in \mathcal{S}_l)$ is $12.38\%$ at Lag~$+1$ ($12.08\%$ at Lag~$+2$), indistinguishable from $8/64 = 12.50\%$ uniform chance, whereas the best out-of-domain permuted partner $e \to e^*$ co-routes at \textbf{$58.78\%$} at Lag~$+1$ ($4.70\times$ random; $3.251$ expected hits in top-$8$ partners vs.\ $1.000$, peaking at $76.21\%$ for $L_8 \to L_6$). Two-layer lookahead recalls $61.99\%$ of true top-$8$ experts from $\mathcal{S}_{l-2}$ top-$8$ alone ($68.15\%$ from $\mathbf{h}_{l-2}$ cross-validated linear probes) and \textbf{$86.72\%$} at top-$16$ from $\mathcal{S}_{l-2,l-1}$ ($92.97\%$ at top-$24$; residual lag-$1$ median cosine $0.8126$). % source: results/stage_v2_routing_physics_audit.json
+    \item \textbf{The Prose-to-Code Domain-Shift Barrier Trap:} Under top-$8$ of $64$ routing, placing $16$ experts per layer remotely triggers a wireless barrier unless \emph{all eight} selected experts fall inside the $48$ coordinator-resident slots ($(48/64)^8 \approx 10.0\%$ under uniformity). Calibrating a per-layer submodular min-cut of $16$ cold experts on HotpotQA prose reduces WikiText-2 barriers to $8.853/\text{token}$ (Topology~C2, Table~\ref{tab:routing_physics}), but when evaluated on $64$-token math, code, and factual greedy decode, prose-cold specialists activate heavily (out-of-domain top-$48$ hit share drops from $87.06\%$ to $67.44\%$), driving remote barriers right back to \textbf{$15.344/\text{token}$}. % source: results/stage_v2_routing_physics_audit.json
+    \item \textbf{Domain-Invariant Collapse via Horizontal Layer Islands:} Assigning all $64$ experts of layers $L_{12}..L_{15}$ ($256$ experts $= 830.472\text{ MB}$ \texttt{INT4}) plus their $4$-layer non-expert attention/router trunk ($135.332\text{ MB}$ \texttt{FP16}) and local $4$-layer KV cache to the $8\text{ GB}$ Air collapses communication to \textbf{exactly $1.000$ round trip per token} across every domain, cuts wire traffic $128.0\times$ ($514.500 \to 4.020\text{ KiB/token}$), and keeps $L_0..L_{11}$ activation exposure on the wire at $0.0\%$. % source: results/stage_v2_routing_physics_audit.json, results/stage_v2_step2b_direct_lan_results.json
+\end{enumerate}
+
+\subsection{Horizontal Four-Layer Island ($L_{12}..L_{15}$) and Step 2B Live Direct-LAN Wi-Fi Verification}
+\label{sec:island_wifi}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_stage_v2_island_and_crossover.pdf}
+  \caption{\textbf{Stage~v2 horizontal $4$-layer island ($L_{12}..L_{15}$) live Direct-LAN Wi-Fi results and empirical LAN-vs-WAN crossover.} \textbf{(a)} Across $50$ greedy prompts over physical Direct-LAN Wi-Fi (\texttt{192.168.68.90} $\leftrightarrow$ \texttt{192.168.68.56}, port \texttt{19610}, \texttt{--forbid-tailscale}, $7.382\text{ ms}$ median TCP \texttt{OP\_PING}), Step~2B Arm~A cuts median decode latency $12.42\times$ from Stage~3a's $562.644\text{ ms/token}$ (and $2.79\times$ from initial Step~2's $126.532\text{ ms/token}$) to \textbf{$45.284\text{ ms/token}$} ($22.083\text{ tok/s}$), clearing the $55.0\text{ ms/token}$ Gate~V2-4 ceiling while lifting task accuracy $+72.0\text{ pts}$ over a solo memory-capped Pro running $L_0..L_{11}$ ($4.0\% \to 76.0\%$). \textbf{(b)} Separating Step~2B compute medians from network RTT reveals an empirical crossover at $\text{RTT}^* \approx 52.11\text{ ms}$ ($\sim 90.31\text{ ms/token}$) where batch-invariant Arm~AB ($0.3077\text{ RTT/token}$, $100.0\%$ exact $64$-token parity) overtakes $1$-RTT Arm~A.} % source: results/stage_v2_step2_initial_direct_lan_results.json, results/stage_v2_step2b_direct_lan_results.json, results/stage3a_armA2_direct_lan_results.json
+  \label{fig:stage_v2}
+\end{figure*}
+
+In Stage~v2 (\texttt{run\_\allowbreak{}stage\_\allowbreak{}v2\_\allowbreak{}island\_\allowbreak{}swarm.py}, AST-verified zero-\texttt{pickle}), the $32\text{ GB}$ M5 Pro executes complete layers $L_0..L_{11}$ in-process in \texttt{FP16} ($0.7619\text{ GiB}$ trunk + $9.0000\text{ GiB}$ experts $= 9.7619\text{ GiB}$), sends a single $2{,}058\text{ B}$ \texttt{armA2}-quantized boundary packet $\hat{\mathbf{h}}_{12}$ (\texttt{OP\_ISLAND\_STEP = 0x21}) over direct TCP to the $8\text{ GB}$ M1 Air, receives $\hat{\mathbf{h}}_{15}$ ($2{,}058\text{ B}$; $4{,}116\text{ B} = 4.020\text{ KiB/token}$ round-trip framed, $4.042\text{ KiB/token}$ live TCP), and applies the final RMSNorm and LM head locally. % source: results/stage_v2_step2b_direct_lan_results.json, results/stage_v2_island_selftest.json
+Offline socketpair self-tests verify $1.5\times 10^{-7}$ maximum \texttt{FP32} logit difference ($100.0\%$ exact greedy match) against unsharded execution. % source: results/stage_v2_island_selftest.json
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Stage~v2 live two-Mac Direct-LAN Wi-Fi evaluation} (\texttt{192.168.68.90} $\leftrightarrow$ \texttt{192.168.68.56}, port \texttt{19610}, \texttt{--forbid-tailscale}; precheck TCP \texttt{OP\_PING} $n{=}50$: $7.382\text{ ms}$ median, $10.476\text{ ms}$ p95, $0.0\%$ loss; Air $L_{12}..L_{15}$ weights $0.8995\text{ GiB} \le 1.10\text{ GiB}$, live peak RSS $1.1587\text{ GiB} \le 1.50\text{ GiB}$; verified from \texttt{results/\allowbreak{}stage\_\allowbreak{}v2\_\allowbreak{}step2\_\allowbreak{}initial\_\allowbreak{}direct\_\allowbreak{}lan\_\allowbreak{}results.json} and \texttt{results/\allowbreak{}stage\_\allowbreak{}v2\_\allowbreak{}step2b\_\allowbreak{}direct\_\allowbreak{}lan\_\allowbreak{}results.json}).}
+\label{tab:stage_v2}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{Live Direct-LAN Arm} & \textbf{Prompts} & \textbf{RTT/tok} & \textbf{Framed KiB/tok} & \textbf{Task Acc (Parity)} & \textbf{Air / Wave RPC Med} & \textbf{Decode Med / p95 (E2E)} & \textbf{Gate Status} \\
+\midrule
+Stage~3a Vertical $64$-Slot Ref & $n{=}50$ & $15.33$ & $514.500$ & $74.0\%$ (72\% vs FP16) & --- ($16$ barriers) & $562.644$ / $616.887$ ($590.240$) & Baseline FAIL \\ % source: results/stage3a_armA2_direct_lan_results.json
+Step~2 Initial Arm~A (pre-2B) & $n{=}50$ & $1.000$ & $4.020$ & $76.0\%$ (ref) & $30.433$ / $38.900\text{ ms}$ & $126.532$ / $158.097$ ($134.800$) & DVFS stall \\ % source: results/stage_v2_step2_initial_direct_lan_results.json
+Step~2 Initial Arm~AB ($\gamma{=}6$) & $n{=}50$ & $0.3068$ & $10.437$ & $76.0\%$ ($84.0\%$ seq) & $61.060$ / $133.249\text{ ms}$ & $136.287$ / $201.958$ ($160.299$) & PSM + drift \\ % source: results/stage_v2_step2_initial_direct_lan_results.json
+\midrule
+\textbf{Step~2B Arm~A ($L_{12}..L_{15}$ \texttt{armA2})} & \textbf{$n{=}50$} & \textbf{$1.000$} & \textbf{$4.020$ ($128\times$ cut)} & \textbf{$76.0\%$ (reference)} & \textbf{$7.338$ / $14.658\text{ ms}$} & \textbf{$45.284$ / $50.838$ ($50.145$)} & \textbf{PASS (5/5 Gates)} \\ % source: results/stage_v2_step2b_direct_lan_results.json
+\textbf{Step~2B Arm~AB ($\gamma{=}6$ Batch-Inv)} & \textbf{$n{=}50$} & \textbf{$0.3077$} & \textbf{$10.470$ gen tok} & \textbf{$76.0\%$ ($100.0\%$ seq/tok)} & \textbf{$43.889$ / $69.539\text{ ms}$} & \textbf{$76.544$ / $120.504$ ($91.321$)} & \textbf{V2-3 Parity PASS}$^{\ddagger}$ \\ % source: results/stage_v2_step2b_direct_lan_results.json
+Step~2B Arm~A \texttt{FP16} Wire Control & $n{=}20$ & $1.000$ & $8.016$ & $40.0\%$ ($85.0\%$ vs A)$^{\S}$ & --- ($1$ barrier) & $55.588$ / $63.925\text{ ms}$ & \texttt{armA2} $1.23\times$ faster \\ % source: results/stage_v2_step2b_direct_lan_results.json
+Solo Pro Memory-Capped $L_0..L_{11}$ & $n{=}50$ & $0.000$ & $0.000$ & $4.0\%$ ($2/50$ correct) & Local Pro only & $21.605$ / $21.726\text{ ms}$ & $+72.0\text{ pt}$ swarm win \\ % source: results/stage_v2_step2b_direct_lan_results.json
+\bottomrule
+\multicolumn{8}{l}{\scriptsize $^{\ddagger}$Arm~AB cuts Stage~3a trips $52.0\times$ ($7.35\times$ faster than $562.644\text{ ms/tok}$) and beats Stage~3a's $79.96\text{ ms}$ gate, missing $55.0\text{ ms}$ on LAN ($50.171\text{ ms/tok}$ local draft) before overtaking Arm~A above $\sim 52.1\text{ ms}$ WAN RTT.} \\
+\multicolumn{8}{l}{\scriptsize $^{\S}$Evaluated on the first-$20$ prompt subset (where Step~2B Arm~A \texttt{armA2} scores $45.0\%$ accuracy); \texttt{armA2} halves island wire bytes and avoids straddling the $55.0\text{ ms/tok}$ Wi-Fi ceiling.}
+\end{tabular}}
+\end{table*}
+
+\paragraph{From Initial Step 2 ($126.532\text{ ms/tok}$) to Step 2B Live Pass ($45.284\text{ ms/tok}$).}
+Our first live Direct-LAN island run (Step~2, Table~\ref{tab:stage_v2}) collapsed network round trips to $1.000/\text{token}$ and reached $76.0\%$ accuracy, yet decoded at $126.532\text{ ms/token}$ because (i) PyTorch's $4$-thread OpenMP pool contended with our $4$-thread \texttt{fused\_q4\_neon.c} pool on Air's four Firestorm P-cores while idle gaps let CPU clocks drop ($30.433\text{ ms/RPC}$), and (ii) Pro's \texttt{index\_select+bmm} expert path copied $1.12\text{ GiB/token}$ while MPS GPU clocks downscaled during the $\sim 39\text{ ms}$ remote RPC ($87.632\text{ ms}$ implied Pro time vs.\ $21.848\text{ ms}$ solo). % source: results/stage_v2_step2_initial_direct_lan_results.json, results/stage_v2_step2b_local_verify.json
+Step~2B eliminates both bottlenecks without changing model weights or wire packets (\texttt{results/\allowbreak{}stage\_\allowbreak{}v2\_\allowbreak{}step2b\_\allowbreak{}local\_\allowbreak{}verify.json}):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+    \item \textbf{Air P-Core QoS Pinning and Thread Isolation:} Restricting PyTorch attention to \texttt{threads=1}, elevating worker and NEON pool threads to \texttt{QOS\_CLASS\_USER\_INTERACTIVE} (\texttt{0x21}), and pulsing a $200\,\mu\text{s}$ P-core clock keeper every $4\text{ ms}$ of socket idle cuts offline $28\text{ ms}$-gap island compute $4.16\times$ to $7.319\text{ ms}$ ($7.445\text{ ms}$ at $90\text{ ms}$ gap) and live Wi-Fi Air compute to \textbf{$7.338\text{ ms/RPC}$} ($11.121\text{ ms}$ p95) inside \textbf{$0.8995\text{ GiB}$} weights and \textbf{$1.1587\text{ GiB}$} live peak RSS ($341{,}120$ expert evaluations served across $3{,}525$ island steps). % source: results/stage_v2_step2b_local_verify.json, results/stage_v2_step2b_direct_lan_results.json
+    \item \textbf{Pro Zero-Copy Slot Views and $250\,\mu\text{s}$ MPS Clock Warmer:} Replacing \texttt{index\_select} tensor copies with pre-transposed zero-copy slot views ($0\text{ B}$ weight copy, single $8\text{ B}$ \texttt{uint8} host transfer; $22.708\text{ ms/tok}$ at $T{=}32$ prefill) and pulsing a lightweight \texttt{[64,64]} \texttt{FP16} MPS matmul every $250\,\mu\text{s}$ while awaiting Air's TCP reply ($108{,}728$ pulses) lowers live Pro in-loop time from $87.632$ to \textbf{$30.626\text{ ms/token}$}. % source: results/stage_v2_step2b_local_verify.json, results/stage_v2_step2b_direct_lan_results.json
+\end{itemize}
+On the live $50$-prompt Direct-LAN rerun (Figure~\ref{fig:stage_v2}a, Table~\ref{tab:stage_v2}), \textbf{Step~2B Arm~A passes all five pre-fixed Stage~v2 gates (\texttt{verdict=PASS})}: median physical Wi-Fi decode reaches \textbf{$45.284\text{ ms/token}$} ($50.838\text{ ms}$ p95, $22.083\text{ tok/s}$, $50.145\text{ ms/token}$ median E2E; \textbf{$12.42\times$ faster} than Stage~3a's $562.644\text{ ms/token}$), island RPC wall time drops to $14.658\text{ ms}$ ($7.338\text{ ms}$ Air compute $+ 7.089\text{ ms}$ exposed Wi-Fi RTT and framing), and adding the $8\text{ GB}$ Air lifts $50$-prompt accuracy by \textbf{$+72.0\text{ percentage points}$} over a solo memory-capped Pro executing only $L_0..L_{11}$ ($4.0\% \to 76.0\%$). % source: results/stage_v2_step2b_direct_lan_results.json
+
+\subsection{Batch-Invariant Waves, 802.11 PSM Keepalives, and the LAN-vs-WAN Crossover Law}
+\label{sec:crossover}
+
+To test sub-$1$-RTT amortization for wider-area links, Arm~AB drafts $\gamma{=}6$ candidate tokens locally on Pro using a CPU-resident top-$2$ \texttt{INT4} $4$-layer tail proxy ($0.8995\text{ GiB}$, $5.449\text{ ms/tok}$ tail compute, reusing $\mathbf{h}_{12}$ to avoid double $L_0..L_{11}$ prefill) and verifies all $\gamma{+}1 = 7$ states in a single batched $L_{12}..L_{15}$ island wave on Air (carrying an inline KV-cache crop header so rollback costs zero extra RTTs). % source: results/stage_v2_step2b_local_verify.json, results/stage_v2_step2b_direct_lan_results.json
+Initial Step~2 exposed two systems traps that Step~2B resolves cleanly:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+    \item \textbf{Exact IEEE-754 Batch-Invariant Island Verification (\texttt{0x04}):} Naive $T{=}7$ batched verification drifted from sequential $T{=}1$ execution by $0.025562$ max abs error ($84.0\%$ $64$-token sequence match in Step~2) due to SIMD reduction reassociation. Enforcing \texttt{FLAG\_BATCH\_INVARIANT\_VERIFY}---step-wise \texttt{[1,1,d]} RMSNorm, QK-norm, RoPE, and SDPA over the growing KV cache, $L_2$-sorted single-token \texttt{fused\_q4\_neon.c} calls ($43.889\text{ ms/wave}$ live), and fixed router-rank \texttt{FP32} accumulation---reduces $T{=}7$ vs.\ $7{\times}T{=}1$ discrepancy to \textbf{$0.0$ exact zero}, yielding \textbf{$100.0\%$ exact $64$-token greedy sequence match ($50/50$)} and \textbf{$100.0\%$ positional token match} against Arm~A on live Wi-Fi. % source: results/stage_v2_step2b_local_verify.json, results/stage_v2_step2b_direct_lan_results.json
+    \item \textbf{Defeating Wi-Fi 802.11 Power Save Mode (PSM) Radio Sleep:} During $\sim 300\text{ ms}$ of quiet local $\gamma{=}6$ drafting, macOS Wi-Fi entered 802.11 PSM sleep, inflating Step~2 wave RTT to $69.923\text{ ms/wave}$. Transmitting a non-blocking $6\text{-byte}$ \texttt{OP\_PING} keepalive every two draft steps ($7.313\,\mu\text{s}$ send overhead; $1{,}927$ sent / $1{,}927$ pongs drained before wave verify, $0$ leaked frames) keeps the Wi-Fi radio awake and cuts exposed wave RTT \textbf{$5.07\times$} to \textbf{$13.799\text{ ms/wave}$}. % source: results/stage_v2_step2b_local_verify.json, results/stage_v2_step2b_direct_lan_results.json
+\end{enumerate}
+
+Across $50$ live Wi-Fi prompts, Arm~AB reduces network round trips \textbf{$52.0\times$} relative to Stage~3a to \textbf{$0.3077$~RTT/\allowbreak{}decode token} (median $3.233$ verified tokens/wave, $48.405\%$ median acceptance) at \textbf{$76.544$~ms/token} median decode ($7.35\times$ faster than Stage~3a, though above Arm~A's $45.284$~ms/token on a $7.382\text{ ms}$ home LAN where one direct RTT costs less than $50.171$~ms/\allowbreak{}accepted token of local drafting). % source: results/stage_v2_step2b_direct_lan_results.json
+Decomposing Step~2B median decode latencies into measured non-RTT compute and RTT slope (Figure~\ref{fig:stage_v2}b),
+\begin{equation}
+    T_{\text{Arm A}}(\text{RTT}) = 38.195 + 1.0000\,\text{RTT}, \qquad T_{\text{Arm AB}}(\text{RTT}) = 74.273 + 0.3077\,\text{RTT},
+    \label{eq:crossover}
+\end{equation}
+yields an empirical LAN-to-WAN crossover at \textbf{$\text{RTT}^* \approx 52.11\text{ ms}$} ($\sim 90.31\text{ ms/token}$): direct $1$-RTT horizontal islands dominate on local Wi-Fi ($<52\text{ ms}$ RTT), whereas lossless batch-invariant speculative waves overtake $1$-RTT execution across inter-city and wide-area links ($>52\text{ ms}$ RTT). % source: results/stage_v2_step2b_direct_lan_results.json
+Finally, this horizontal-island advantage generalizes across modern high-granularity sparse MoEs without vertical co-routing priors (such as \textsc{OLMoE} top-$8/64$ or \textsc{DeepSeek}-style top-$8/256$ routers, where $1-(1-p)^k$ forces near-$100\%$ per-layer remote hits under vertical sharding), whereas only coarse low-$k$ MoEs (e.g., top-$2/8$) offer non-trivial vertical skip rates before domain shift.
+
+% ===========================================================================
+\section{Activation Inversion Audit: Zero Text Is Not Privacy}
+\label{sec:privacy}
+
+Because dispatch packets carry quantized hidden states $\hat{\mathbf{h}}_l \in \mathbb{R}^{2048}$ rather than raw prompt strings, distributed inference systems are occasionally described loosely as ``privacy-preserving.''
+To test that assumption directly, we trained a lightweight 2-layer MLP classifier on $16{,}384$ disjoint dispatch packets to predict the exact originating BPE input token ID across the full $|V|{=}50{,}304$ vocabulary, and evaluated top-1 and top-5 recovery on $16{,}384$ held-out tokens at entry ($L_0$), middle ($L_8$), and final ($L_{15}$) MoE layers (Table~\ref{tab:inversion}, Figure~\ref{fig:remediation_inv}b). % source: results/stage1d_dir_asym_results.json, results/stage1c_smallest_fix_results.json
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Dispatch-packet token-identity inversion audit} ($|V|{=}50{,}304$ vocabulary, $16{,}384$ train / $16{,}384$ held-out test tokens; uniform chance $0.001988\%$, empirical test unigram majority chance $4.3945\%$; verified from \texttt{results/\allowbreak{}stage1d\_\allowbreak{}dir\_\allowbreak{}asym\_\allowbreak{}results.json} and \texttt{results/\allowbreak{}stage1c\_\allowbreak{}smallest\_\allowbreak{}fix\_\allowbreak{}results.json}).}
+\label{tab:inversion}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Probed Wire Codec} & \textbf{Framed Packet} & \textbf{Layer 0 Top-1 (Top-5)} & \textbf{Layer 8 Top-1 (Top-5)} & \textbf{Layer 15 Top-1 (Top-5)} & \textbf{L0 vs.\ Unigram} \\
+\midrule
+\texttt{arm1d\_1} (4-bit Lloyd--Max LUT) & $1{,}040\text{ B}$ & $71.552\%$ ($71.582\%$) & $49.127\%$ ($55.310\%$) & $41.302\%$ ($50.403\%$) & $16.28\times$ \\ % source: results/stage1d_dir_asym_results.json
+\texttt{armE2} (4-bit Uniform + Markov) & $1{,}040\text{ B}$ & $73.291\%$ ($73.346\%$) & $48.792\%$ ($55.688\%$) & $42.712\%$ ($51.654\%$) & $16.68\times$ \\ % source: results/stage1c_smallest_fix_results.json
+\textbf{Locked \texttt{armA2} (\texttt{INT8} + 2B Gain)} & \textbf{$2{,}058\text{ B}$} & \textbf{$73.334\%$ ($73.340\%$)} & \textbf{$49.030\%$ ($55.499\%$)} & \textbf{$43.207\%$ ($51.904\%$)} & \textbf{$16.69\times$} \\ % source: results/stage1c_smallest_fix_results.json
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Even under $4$-bit non-uniform quantization ($1{,}040\text{ B}$), a passive worker hosting an expert slot recovers exact input token IDs at \textbf{$71.552\%$} ($L_0$), \textbf{$49.127\%$} ($L_8$), and \textbf{$41.302\%$} ($L_{15}$) top-1 accuracy---$9.4\times$ to $16.28\times$ above the $4.3945\%$ empirical unigram baseline ($20{,}776\times$ to $35{,}992\times$ above $0.001988\%$ uniform chance). % source: results/stage1d_dir_asym_results.json
+On the locked $2{,}058\text{ B}$ \texttt{armA2} wire, top-1 recovery reaches $73.334\%$, $49.030\%$, and $43.207\%$. % source: results/stage1c_smallest_fix_results.json
+Consequently, zero text on the wire eliminates casual plaintext logging on worker nodes, \emph{not} semantic or token-level privacy; deployments across mutually untrusted peers remain unsuitable for confidential prompts without cryptographic isolation or trusted execution environments.
+
+% ===========================================================================
+\section{Related Work}
+\label{sec:related}
+
+Table~\ref{tab:priorart} situates our study relative to ten closely related distributed LLM and MoE systems.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Differentiation from prior distributed MoE and edge LLM serving systems.} Our study claims novelty only in the measured combination of logical MoE expert-slot disaggregation onto a memory-capped ($8\text{ GB}$) consumer peer, zero-text $2{,}058\text{ B}$ quantized packets, a $70$-arm frozen sub-$2\text{ KB}$ negative boundary, Apple Silicon DVFS remediation, and quantitative token-inversion auditing.}
+\label{tab:priorart}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+\textbf{System / Reference} & \textbf{Sharding Granularity} & \textbf{Target Hardware \& Fabric} & \textbf{Key Distinction From This Study} \\
+\midrule
+GShard \citep{lepikhin2021gshard} (\texttt{arXiv:2006.16668}) & Expert parallelism (all-to-all) & Homogeneous TPU pods & Datacenter training/serving; no consumer RAM or Wi-Fi/DVFS limits \\
+Switch \citep{fedus2022switch} (\texttt{arXiv:2101.03961}) & Top-1 expert parallelism & Datacenter TPU/GPU fabrics & Co-designed sparse pretraining; uncompressed high-speed collectives \\
+Petals \citep{borzunov2022petals,ryabinin2023petals} (\texttt{2209.01188}, \texttt{2312.08361}) & Contiguous multi-layer blocks & Volunteer GPUs over Internet & Pipeline stages ($1$ hop/block), not per-layer logical MoE expert slots \\
+\texttt{exo} \citep{exolabs2024exo} (\texttt{exo-explore/exo}) & Pipeline / tensor sharding & Home multi-Mac / GPU clusters & Shards contiguous layers or tensor slices, not routed logical MoE slots \\
+FloE \citep{zhou2025floe} (\texttt{arXiv:2505.05950}) & On-the-fly CPU$\to$GPU experts & Single host over local PCIe & Single-machine DRAM offloading; no network framing or multi-host RTT \\
+SlimCaching \citep{chen2025slimcaching} (\texttt{arXiv:2507.06567}) & Edge wireless expert caching & Simulated edge base stations & Cache-replacement optimization; no $70$-arm frozen codec or C/NEON audit \\
+DanceMoE \citep{wu2025dancemoe} (\texttt{arXiv:2508.12851}) & Activation-aware placement & GPU-equipped edge servers & Optimizes expert placement/migration; we test weak $8\text{ GB}$ CPU/NEON slots \\
+Director \citep{liu2026director} (\texttt{arXiv:2607.08782}) & Proactive online migration & Distributed GPU serving nodes & Predictor-driven placement under shifting loads, not frozen wire cliffs \\
+EchoMoE \citep{liu2026echomoe} (\texttt{arXiv:2611.22215}) & Cross-layer delta EP packets & Multi-GPU Ethernet clusters & $58\%$ traffic cut within $3.8$ pts; we enforce $\le +2\%$ PPL \& map $70$ frozen arms \\
+MiniMesh \citep{zhao2026minimesh} (\texttt{arXiv:2612.03838}) & Draft + $(\text{TP}{\times}\text{PP})$ ring & $7\times 16\text{ GiB}$ M4 Mac minis (TB4) & Uses TB4 rings + speculative draft; we test asymmetric $32\text{ GB}{+}8\text{ GB}$ slot split \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\paragraph{Datacenter Expert Parallelism and Activation Compression.}
+Sparsely gated MoE architectures \citep{shazeer2017outrageously,lepikhin2021gshard,fedus2022switch,muennighoff2024olmoe} distribute experts across tightly coupled accelerators via synchronous all-to-all collectives.
+EchoMoE \citep{liu2026echomoe} (\texttt{arXiv:\allowbreak{}2611.22215}) reduces multi-GPU expert-parallel traffic by $58\%$ over bandwidth-limited Ethernet by transmitting compressed differences relative to a periodically refreshed earlier-layer reference state, tolerating an average $3.8$-point benchmark shift across $18$ tasks.
+Our $70$-arm frozen rate-distortion study complements EchoMoE under a stricter $\le +2.0\%$ perplexity fidelity bar on \textsc{OLMoE-1B-7B}: we show that without cross-layer state or weight adaptation, linear subspaces collapse ($+143.8\%$ to $+506.7\%$), sub-$4$-bit combine quantization hits an immediate cliff ($+11.682\%$ at \texttt{INT3}), and $2{,}058\text{ B}$ per-packet dynamic-gain \texttt{INT8} ($+0.307\%$ perplexity delta) is the tightest reliable frozen per-packet representation.
+
+\paragraph{Collaborative Edge Serving, Expert Placement, and Apple Silicon Clusters.}
+Petals \citep{borzunov2022petals,ryabinin2023petals} (\texttt{arXiv:\allowbreak{}2209.01188}, \texttt{arXiv:\allowbreak{}2312.08361}) and \texttt{exo} \citep{exolabs2024exo} (\texttt{exo-\allowbreak{}explore/\allowbreak{}exo}) pool consumer devices by partitioning contiguous Transformer layer blocks (pipeline parallelism) or tensor slices rather than disaggregating routed MoE expert slots while keeping a lightweight trunk on a coordinator.
+FloE \citep{zhou2025floe} (\texttt{arXiv:\allowbreak{}2505.05950}) offloads MoE experts across CPU memory and a single memory-constrained GPU over PCIe, whereas SlimCaching \citep{chen2025slimcaching} (\texttt{arXiv:\allowbreak{}2507.06567}), DanceMoE \citep{wu2025dancemoe} (\texttt{arXiv:\allowbreak{}2508.12851}), and Director \citep{liu2026director} (\texttt{arXiv:\allowbreak{}2607.08782}) optimize expert caching, static activation-aware placement, and proactive online expert migration across edge or cluster servers.
+Those placement policies are orthogonal to our work: we hold the logical-slot partition fixed ($48$ coordinator slots + $16$ remote slots) to verify whether an $8\text{ GB}$ consumer laptop can execute its $256$ experts in $<0.83\text{ GiB}$ RSS fast enough ($0.068\text{ ms/expert}$) not to bottleneck a $32\text{ GB}$ coordinator.
+Most recently, MiniMesh \citep{zhao2026minimesh} (\texttt{arXiv:\allowbreak{}2612.03838}) independently documented Apple Silicon GPU DVFS frequency collapse after $6$--$7\text{ ms}$ of pipeline idleness across seven homogeneous $16\text{ GiB}$ M4 Mac minis over Thunderbolt~4 rings, mitigating it via $(\text{TP}{=}\text{2}\times\text{PP}{=}\text{3})$ rings, speculative draft rollback, and GPU keep-warm kernels.
+Our Step~1, Step~1C, and Stage~v2 measurements extend this DVFS diagnosis to asymmetric $32\text{ GB} + 8\text{ GB}$ consumer Wi-Fi ($+332.315\text{ ms/token}$ in Stage~3a and $126.532 \to 45.284\text{ ms/token}$ once P-core QoS isolation and $250\,\mu\text{s}$ MPS keep-warm pulses are applied), bridge vertical expert-slot sharding with horizontal $4$-layer suffix islands ($L_{12}..L_{15}$, $1.000$ RTT/token inside $<1.16\text{ GiB}$ weak-peer RSS), and expose macOS 802.11 PSM radio sleep during speculative drafting ($69.923 \to 13.799\text{ ms/wave}$ via non-blocking $6\text{ B}$ \texttt{OP\_PING} keepalives) alongside IEEE-754 batch-invariant verification ($0.0$ drift).
+
+% ===========================================================================
+\section{Limitations and Conclusion}
+\label{sec:limitations}
+
+\paragraph{Limitations.}
+We state each boundary of our empirical findings on a separate line:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt,topsep=3pt]
+    \item \textbf{Vertical-Slot Wi-Fi Floor and Analytical WAN Crossover:} Vertical $16$-layer expert-slot sharding remains bounded on Wi-Fi by its $122.96\text{ ms/token}$ $16$-RTT floor (post-Step~1C live vertical-slot Wi-Fi was superseded rather than re-run), and while Stage~v2's horizontal $4$-layer island achieves $45.284\text{ ms/token}$ on live $7.382\text{ ms}$ Direct-LAN Wi-Fi, the $\text{RTT}^* \approx 52.11\text{ ms}$ WAN crossover where Arm~AB ($0.3077\text{ RTT/token}$) overtakes Arm~A is derived analytically from Step~2B live medians rather than measured over a physical wide-area Internet link. % source: results/stage3a_armA2_direct_lan_results.json, results/stage_v2_step2b_direct_lan_results.json
+    \item \textbf{Physical Wired Interconnect Untested by User Decision:} We did not procure or run a wired Gigabit Ethernet or Thunderbolt bridge setup; the $34.328\text{ ms/token}$ ($+1.543\%$ DVFS) figure at a $1.0\text{ ms}$ inter-layer gap is strictly a diagnostic synthetic local paired-replay lower bound (\texttt{results/\allowbreak{}stage3a\_\allowbreak{}step1c\_\allowbreak{}remediation\_\allowbreak{}results.json}), and we make no physical wired throughput or latency claim.
+    \item \textbf{Zero Text on the Wire Is Not Privacy:} Dispatch hidden-state packets leak exact input token IDs at $71.552\% / 49.127\% / 41.302\%$ ($1{,}040\text{ B}$ $4$-bit) and $73.334\% / 49.030\% / 43.207\%$ ($2{,}058\text{ B}$ \texttt{armA2}) top-1 accuracy across Layers $0 / 8 / 15$ (versus $4.3945\%$ unigram chance); although horizontal islands avoid exposing $L_0..L_{11}$ states on the wire, $L_{12}..L_{15}$ boundary packets still carry deep token semantics, ruling out untrusted-peer deployment for confidential prompts without cryptographic isolation. % source: results/stage1d_dir_asym_results.json, results/stage1c_smallest_fix_results.json
+    \item \textbf{Two-Device Scale Rather Than $64$ Physical Hosts:} Our experiments map $64$ \emph{logical} expert slots or a $4$-layer $256$-expert horizontal island across $4$--$8$ local processes or $2$ physical consumer laptops ($32\text{ GB}$ M5 Pro + $8\text{ GB}$ M1 Air); we do not evaluate $64$ physical machines, multi-island peer churn over the open Internet, or dynamic hot-join orchestration.
+    \item \textbf{Single Backbone and $4{,}096$-Token Context Scope:} All measurements use frozen \textsc{OLMoE-1B-7B-0125-Instruct} ($4{,}096$-token context window) evaluated on $512$-token WikiText-2 segments ($102{,}200$ tokens), $500$-example ARC-Challenge/BoolQ subsets, $6{,}208$ routing-audit tokens, and $50$ deterministic $64$-token generation prompts.
+    \item \textbf{Frozen Sub-$2\text{ KB}$ Packets Closed; Router Co-Training Excluded:} All $70$ frozen sub-$2\text{ KB}$ codecs failed our $+2.0\%$ perplexity gate ($+5.525\%$ best out-of-domain at $1{,}040\text{ B}$); achieving sub-kilobyte packets requires communication-aware weight or router co-training, which lies outside this frozen-model study.
+    \item \textbf{Single-Call Fused \texttt{Q4} Cosine Tail and Pre-Remediation Gap:} While our C/NEON \texttt{Q4\_g128}$\times$\texttt{Q8\_g32} kernel achieves $0.999927$ mean ($1.0000$ median/$5$th-percentile) cosine similarity against PyTorch \texttt{INT4}, one tiny-norm call out of $2{,}105$ measured $0.99877$, and pre-remediation Stage~3a profiler reconciliation left a $-23.14\%$ unattributed residual prior to Step~1C and Stage~v2 instrumentation. % source: results/stage3a_step1c_remediation_results.json
+\end{itemize}
+
+\paragraph{Conclusion.}
+Disaggregating frozen \textsc{OLMoE-1B-7B-0125-Instruct} across heterogeneous $32\text{ GB}$ and $8\text{ GB}$ consumer Macs is practical over physical home Wi-Fi once partition topology matches routing physics. Grouping experts into $64$ vertical logical slots proves exact sharding equivalence, $0.068\text{ ms/expert}$ C/NEON \texttt{INT4} execution ($33.628 / 36.841\text{ ms/token}$ local zero-network decode), and $2{,}058\text{ B}$ dynamic-gain \texttt{INT8} wire fidelity ($+0.307\%$ perplexity delta), while exposing three hard boundaries: frozen sub-$2\text{ KB}$ activation compression fails across $70$ arms, binary hidden-state packets remain $71.55\%$--$73.33\%$ token-invertible at Layer~0, and $16$ sequential per-layer barriers trap vertical slots above a $122.96\text{ ms/token}$ Wi-Fi RTT floor ($15.344$ barriers/token even after prose min-cut calibration once prompts shift to math/code). Flipping the $8\text{ GB}$ Air into a horizontal $4$-layer island ($L_{12}..L_{15}$, $0.8995\text{ GiB}$ weights, $1.1587\text{ GiB}$ peak RSS) with P-core QoS isolation and $250\,\mu\text{s}$ MPS clock warmers collapses wire volume $128.0\times$ ($4.020\text{ KiB/token}$, $1.000$ RTT/token) and achieves $45.284\text{ ms/token}$ live Direct-LAN Wi-Fi decode ($22.083\text{ tok/s}$, $12.42\times$ speedup, $+72.0\text{ pts}$ over a solo memory-capped coordinator), while IEEE-754 batch-invariant $\gamma{=}6$ self-drafting with $6\text{ B}$ 802.11 PSM keepalives delivers $100.0\%$ lossless $64$-token parity at $0.3077$ RTT/token and defines an empirical $\sim 52.11\text{ ms}$ RTT crossover from $1$-RTT LAN islands to sub-$1$-RTT WAN waves.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\section{Primary JSON Provenance and Reproducibility Manifest}
+\label{app:provenance}
+
+To guarantee zero invented or manually drifted figures, every chart and table in this paper is generated directly from committed SafeTensors and JSON artifacts via \texttt{paper/\allowbreak{}moe\_\allowbreak{}slot\_\allowbreak{}swarm/\allowbreak{}generate\_\allowbreak{}paper\_\allowbreak{}assets.py} (which enforces AST-verified zero-\texttt{pickle} execution, \texttt{weights\_only=True}, and built-in step heartbeat logging to \texttt{asset\_\allowbreak{}gen\_\allowbreak{}heartbeat.json}).
+Tables~\ref{tab:provenance}, \ref{tab:provenance_v2}, and \ref{tab:json_checksums} map every headline number across all $17$ primary JSON artifacts to its exact \texttt{results/*.json} file, JSON key path, byte size, and MD5 digest.
+
+\input{appendix_provenance_table.tex}
+
+\end{document}
