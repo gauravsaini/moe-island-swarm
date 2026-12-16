@@ -1,21 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 410" width="980" height="410" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif">
   <rect width="980" height="410" rx="12" fill="#fcfbf9" stroke="#e5e0d8" stroke-width="1.5"/>
 
-  <!-- Left chart: Rate-distortion across packet bytes -->
-  <text x="38" y="38" font-size="15" font-weight="700" fill="#1e293b">A. 70-Arm Frozen Rate-Distortion Wall (102,200 WikiText-2 Tokens)</text>
-  <text x="38" y="57" font-size="12" fill="#64748b">Relative perplexity delta (%) vs framed packet bytes · Pre-fixed PASS gate ≤ +2.0%</text>
+  <text x="38" y="38" font-size="15" font-weight="700" fill="#1e293b">A. Why You Cannot Bolt a Sub-2 KB Code Onto Frozen OLMoE (70 Arms)</text>
+  <text x="38" y="57" font-size="12" fill="#64748b">WikiText-2 perplexity damage (%) vs packet bytes (102,200 tokens) · Quality limit ≤ +2.0%</text>
 
   <rect x="64" y="76" width="436" height="270" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-  <!-- Pass zone band (y from 306 to 346 = <= 2.0%) -->
   <rect x="65" y="302" width="434" height="43" fill="#ecfdf5"/>
   <line x1="64" y1="302" x2="500" y2="302" stroke="#10b981" stroke-width="1.5" stroke-dasharray="5,3"/>
-  <text x="492" y="296" text-anchor="end" font-size="10.5" font-weight="700" fill="#047857">+2.0% Pre-Fixed PASS Gate</text>
+  <text x="492" y="296" text-anchor="end" font-size="10.5" font-weight="700" fill="#047857">+2.0% Quality Ceiling</text>
 
-  <!-- Sub-2KB target vertical cutoff at x=210 (1048 B) -->
   <line x1="210" y1="76" x2="210" y2="346" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,4"/>
-  <text x="215" y="94" font-size="10.5" font-weight="600" fill="#475569">Sub-2 KB Target (≤ 1,048 B): 0 / 70 Pass</text>
+  <text x="215" y="94" font-size="10.5" font-weight="600" fill="#475569">≤ 1,048 B Goal: 0 of 70 Pass</text>
 
-  <!-- Y axis log ticks: 0.1%, 1%, 2%, 10%, 100%, 1000%+ -->
   <g font-size="10.5" fill="#64748b" text-anchor="end">
     <text x="58" y="344">0.2%</text>
     <text x="58" y="306">2.0%</text>
@@ -29,80 +25,63 @@
     <line x1="65" y1="124" x2="499" y2="124"/>
   </g>
 
-  <!-- X axis ticks: 528 B, 1040 B, 2058 B, 4104 B -->
   <g font-size="10.5" fill="#475569" text-anchor="middle">
     <text x="128" y="365">528 B (d=512)</text>
     <text x="206" y="365">1,040 B (4-bit)</text>
     <text x="336" y="365">2,058 B (armA2)</text>
     <text x="468" y="365">4,104 B (FP16)</text>
   </g>
-  <text x="282" y="390" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Framed Packet Size (Bytes per Dispatch or Combine)</text>
+  <text x="282" y="390" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Bytes per Internal Expert Packet (vs 256 B When Trained From Birth!)</text>
 
-  <!-- Data points Left -->
-  <!-- 528 B STE: +3313% (x=128, y=94) -->
   <circle cx="128" cy="96" r="5.5" fill="#991b1b"/>
   <text x="136" y="100" font-size="10" fill="#991b1b" font-weight="600">STE d=512 (+3,313%)</text>
 
-  <!-- 528 B E2E: +506.67% (x=128, y=148) -->
   <circle cx="128" cy="148" r="5.5" fill="#dc2626"/>
-  <text x="136" y="152" font-size="10" fill="#b91c1c">E2E KL+CE d=512 (+506.7%)</text>
+  <text x="136" y="152" font-size="10" fill="#b91c1c">Distilled d=512 (+506.7%)</text>
 
-  <!-- 1048 B E2E d=1024: +143.81% (x=210, y=182) -->
   <circle cx="210" cy="182" r="5.5" fill="#dc2626"/>
-  <text x="218" y="185" font-size="10" fill="#b91c1c">E2E d=1024 (+143.8%)</text>
+  <text x="218" y="185" font-size="10" fill="#b91c1c">Distilled d=1024 (+143.8%)</text>
 
-  <!-- 1040 B Best 1d-1 OOD: +5.525% (x=206, y=274) -->
   <circle cx="206" cy="274" r="6.5" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
-  <text x="196" y="266" text-anchor="end" font-size="10.5" font-weight="700" fill="#b45309">Best ≤1 KB: 1d-1 (+5.525% KILL)</text>
+  <text x="196" y="266" text-anchor="end" font-size="10.5" font-weight="700" fill="#b45309">Best ≤1 KB: 1d-1 (+5.525%)</text>
 
-  <!-- 2056 B static INT8 armA1: +1479.15% (x=332, y=116) -->
   <circle cx="332" cy="116" r="5.5" fill="#991b1b"/>
   <text x="342" y="119" font-size="10" fill="#991b1b" font-weight="600">Static INT8 2,056 B (+1,479%)</text>
 
-  <!-- Arrow from 2056 B static to 2058 B armA2 (+2 B dynamic gain!) -->
   <line x1="333" y1="125" x2="336" y2="326" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="3,3"/>
-  <text x="344" y="232" font-size="10.5" font-weight="700" fill="#0f766e">+2 B FP16 peak gain</text>
+  <text x="344" y="232" font-size="10.5" font-weight="700" fill="#0f766e">+2 B peak gain fixes spikes!</text>
 
-  <!-- 2058 B armA2: +0.307% OOD (x=336, y=335) -->
   <circle cx="336" cy="335" r="7.5" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
-  <text x="336" y="322" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Locked armA2 (+0.307% OOD)</text>
+  <text x="336" y="322" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">armA2 INT8 (+0.307% OOD)</text>
 
-  <!-- 4104 B FP16 ref -->
   <circle cx="468" cy="342" r="5.5" fill="#334155"/>
   <text x="460" y="332" text-anchor="end" font-size="10" fill="#334155">FP16 Ref (0.0%)</text>
 
-  <!-- Right chart: Combine Bit-Width Cliff & Asymmetry -->
-  <text x="546" y="38" font-size="15" font-weight="700" fill="#1e293b">B. Sub-4-Bit Combine Cliff &amp; Asymmetry (16.4k Val)</text>
-  <text x="546" y="57" font-size="12" fill="#64748b">Full-rank D4/C4 ratio collapses to 1.294× · Combine cliff below 4 bits</text>
+  <text x="546" y="38" font-size="15" font-weight="700" fill="#1e293b">B. The Sub-4-Bit Cliff on Return Packets (16.4k Val)</text>
+  <text x="546" y="57" font-size="12" fill="#64748b">Outgoing vs return sensitivity is nearly equal (1.294×); 3-bit &amp; 2-bit shatter</text>
 
   <rect x="546" y="76" width="398" height="270" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
 
-  <!-- Horizontal bars for Phase 0 Diagnostics -->
   <g font-size="11">
-    <!-- diag-C4 -->
-    <text x="558" y="112" font-weight="600" fill="#334155">diag-C4 (FP16 Disp + INT4 Comb)</text>
+    <text x="558" y="112" font-weight="600" fill="#334155">4-bit Return Only (FP16 Out + INT4 Back)</text>
     <rect x="558" y="120" width="34" height="18" rx="3" fill="#0ea5e9"/>
     <text x="600" y="133" font-weight="700" fill="#0369a1">+2.634%</text>
 
-    <!-- diag-D4 -->
-    <text x="558" y="162" font-weight="600" fill="#334155">diag-D4 (INT4 Disp + FP16 Comb) — 1.294× C4</text>
+    <text x="558" y="162" font-weight="600" fill="#334155">4-bit Outgoing Only (INT4 Out + FP16 Back)</text>
     <rect x="558" y="170" width="44" height="18" rx="3" fill="#0284c7"/>
-    <text x="610" y="183" font-weight="700" fill="#075985">+3.409%</text>
+    <text x="610" y="183" font-weight="700" fill="#075985">+3.409% (1.294×)</text>
 
-    <!-- diag-C3 LUT+EF -->
-    <text x="558" y="212" font-weight="600" fill="#334155">diag-C3 (3-bit Lloyd-Max LUT + Markov EF)</text>
+    <text x="558" y="212" font-weight="600" fill="#334155">3-bit Return (Lloyd-Max LUT + Error Memory)</text>
     <rect x="558" y="220" width="104" height="18" rx="3" fill="#f59e0b"/>
     <text x="670" y="233" font-weight="700" fill="#b45309">+8.216%</text>
 
-    <!-- diag-C3 INT3 -->
-    <text x="558" y="262" font-weight="600" fill="#334155">diag-C3 (Uniform INT3 Combine — Hard Pre-Kill)</text>
+    <text x="558" y="262" font-weight="600" fill="#334155">3-bit Return (Uniform INT3 — Cliff)</text>
     <rect x="558" y="270" width="148" height="18" rx="3" fill="#ea580c"/>
     <text x="714" y="283" font-weight="700" fill="#c2410c">+11.682%</text>
 
-    <!-- diag-C2 INT2 -->
-    <text x="558" y="312" font-weight="600" fill="#334155">diag-C2 (INT2 Combine — Permanently Banned)</text>
+    <text x="558" y="312" font-weight="600" fill="#334155">2-bit Return (Uniform INT2 — Total Breakdown)</text>
     <rect x="558" y="320" width="318" height="18" rx="3" fill="#dc2626"/>
     <text x="884" y="333" font-weight="700" fill="#991b1b">+51.99%</text>
   </g>
-  <text x="745" y="390" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">1-Layer K=1 (L7 at 528 B) also breaks gate: +6.100% on 102.2k</text>
+  <text x="745" y="390" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Squeezing even 1 layer (L7) to 528 B breaks quality (+6.100% PPL)</text>
 </svg>

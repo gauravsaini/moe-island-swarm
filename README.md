@@ -1,64 +1,45 @@
-# Logical Expert-Slot and Horizontal-Island Disaggregation for Open Mixture-of-Experts Across Heterogeneous Consumer Devices
+# Can Neural Networks Speak a Secret Language Over Home Wi-Fi?
 
-**A Feasibility and Failure-Boundary Study on Frozen `allenai/OLMoE-1B-7B-0125-Instruct`**
+**A First-Principles Study of Communication-First Mixture-of-Experts — From 256-Byte Emergent Secret Languages & Blind-Curve Swarms to 45.28 ms/word Two-Mac Wi-Fi Islands**
 
 **Author:** Gaurav Saini (Independent Researcher)
 
-- **Interactive Research Article (GitHub Pages `/docs`):** [`docs/index.html`](docs/index.html)
-- **Full 17-Page Technical Paper (PDF):** [`docs/paper.pdf`](docs/paper.pdf) · LaTeX source in [`paper/moe_slot_swarm/main.tex`](paper/moe_slot_swarm/main.tex)
-- **Primary Empirical Artifacts (17 JSON files + 70-arm CSV):** [`results/`](results/)
+- **Interactive Research Post (GitHub Pages `/docs`):** [`docs/index.html`](docs/index.html)
+- **Paper I — Secret-Language & Blind-OPRF Swarm (PDF):** [`docs/swarm-paper.pdf`](docs/swarm-paper.pdf)
+- **Paper II — Frozen OLMoE 70-Arm Wall & 45 ms Wi-Fi Island (PDF):** [`docs/paper.pdf`](docs/paper.pdf) · LaTeX source in [`paper/moe_slot_swarm/main.tex`](paper/moe_slot_swarm/main.tex)
+- **Verified Empirical Artifacts & MD5 Manifest:** [`docs/data/verified_metrics.json`](docs/data/verified_metrics.json) · [`results/`](results/)
 
-## Overview
+## The Story in Plain English
 
-Can heterogeneous consumer devices pool memory to serve an unmodified open Mixture-of-Experts language model (`allenai/OLMoE-1B-7B-0125-Instruct`, `6.9B` total / `~1.3B` active parameters, `16` layers x `64` experts, top-`8` routing) over commodity Wi-Fi without retraining?
+Today's distributed AI does two clumsy things: RAG ships entire private documents to one central server, while distributed Mixture-of-Experts (MoE) models assume terabit datacenter cables and stop sixteen times in the middle of every word to spray megabytes of numbers across the network.
 
-We evaluate two disaggregation topologies across a `32 GB` Apple M5 MacBook Pro and an `8 GB` Apple M1 MacBook Air using zero-`pickle` binary framing (`safetensors` + `json` only):
+We asked a simpler question: **what if the forward pass itself is a communication protocol—where models and experts talk directly in a tiny secret language of numbers (zero English words shipped), while private files and heavy weights stay home?**
 
-1. **Vertical Logical Expert-Slot Disaggregation (`64` logical slots across `2` physical Macs):**
-   - **70-Arm Frozen Rate-Distortion Wall:** `0 / 70` training-free and frozen-backbone learned packet codecs at `<= 1,048 B` (`4x`) meet a `<= +2.0%` WikiText-2 perplexity gate (`102,200`–`102,400` tokens, out-of-domain HotpotQA calibration). Even `1,040 B` non-uniform 4-bit Lloyd-Max + Markov error feedback degrades perplexity by `+5.525%` (`KILL`), whereas `2,058 B` dynamic-gain `INT8` (`armA2`, `2.0x`) holds `+0.307%` OOD perplexity loss (`73.334%` greedy top-1 agreement vs `4.3945%` uniform chance).
-   - **Why Vertical Slots Fail on Wi-Fi:** Per-layer stop-and-wait routing forces `16` sequential network round-trips (`514.500 KiB/tok` framed wire traffic) and `16` barrier-induced DVFS idle gaps (`+332.315 ms/tok` clock down-binning penalty), stalling live 2-Mac Direct-LAN Wi-Fi decode at `562.644 ms/tok` (`590.240 ms/tok` end-to-end). Even after remediating compute (`11.082 ms/tok` FP16 batched expert gather on M5 Pro + `0.068 ms/expert` custom C/ARM64 NEON `Q4` kernel in `fused_q4_neon.c` on M1 Air, `36.841 ms/tok` local zero-network decode), `16 x ~7.4 ms` Wi-Fi RTT imposes a `> 118 ms/tok` irreducible wireless floor.
+Across two companion studies, every experiment points to two plain physical laws:
 
-2. **Routing Physics Audit & Horizontal 4-Layer Island (`L12..L15` on `8 GB` M1 Air):**
-   - Auditing `6,208` real tokens (`results/stage_v2_routing_physics_audit.json`) shows uniform vertical 64-slot load (`Gini = 0.0953`, same-slot stickiness `12.38%` vs `12.50%` uniform) and domain-shift barrier rebound when prose-calibrated expert subsets encounter math/code decode (`8.853 -> 15.344` barriers/tok; top-48 hit rate drops `87.06% -> 67.44%`).
-   - Placing layers `L0..L11` (`9.7619 GiB` FP16) on the M5 Pro and offloading the complete 4-layer tail `L12..L15` (`256` experts in group-64 `Q4` via `fused_q4_neon.c` + FP16 attention/norms = `0.8995 GiB` weights, `1.1587 GiB` peak RSS) onto the `8 GB` M1 Air deterministically collapses wireless exposure from `16` trips and `514.5 KiB/tok` to **`1.000` RTT/tok and `4.020 KiB/tok` (`128.0x` wire reduction)**.
-   - **Live Direct-LAN Wi-Fi Pass (`results/stage_v2_step2b_direct_lan_results.json`):** With P-core QoS pinning + background clock-keeper on M1 Air (`7.338 ms` 4-layer island compute), zero-copy expert weight views + MPS idle-gap warmer on M5 Pro, Arm A achieves **`45.284 ms/tok` median physical Wi-Fi decode (`22.083 tok/s`, `12.42x` speedup over Stage 3a, `76.0%` task accuracy, `+72.0` percentage points over a solo memory-capped `L0..L11` Pro)**.
-   - **Exact Batch-Invariant `gamma = 6` Self-Draft Verification (Arm AB) & LAN-vs-WAN Crossover:** Fixed-order per-token accumulation (`FLAG_BATCH_INVARIANT_VERIFY=0x04`) eliminates floating-point reduction drift (`0.0` IEEE-754 batch diff, **`100.0%` exact 64-token greedy sequence parity** across `50/50` prompts), while asynchronous `6 B` `OP_PING` keepalives cut 802.11 power-save wake latency from `69.923 ms` to `13.799 ms/wave` (`0.3077` RTT/tok, `52.0x` trip cut vs Stage 3a). Because `1` LAN RTT (`7.382 ms`) is cheaper than `6` local draft passes (`76.544 ms/tok`), 1-RTT Arm A dominates on local Wi-Fi while Arm AB crosses over above **`RTT* ~ 52.11 ms`** (WAN links).
+### 1. The Doorway Law (Bandwidth): Narrow Secret Languages Must Be Grown—or Spoken at Thought Boundaries—Never Sawed Into Frozen Plumbing
 
-## Repository Layout
+- **First, don't fool yourself (`Shuffle` control):** When we bolted a vector bridge onto frozen `Gemma-4-E2B`, cross-entropy dropped by `−6.84 nats` (`Link − Cut`). Swapping in a random wrong partner (`Shuffle`) gave almost the exact same drop (`Link − Shuffle = −0.019 nats`, `0.0%` Exact Match)—`99.7%` was generic bias knob-turning, not reading! Every experiment after was tested against a shuffled partner.
+- **Born with it (`256 bytes/token` from scratch):** Putting remote-KV reading *inside* attention heads from step zero (with zero routing supervision, `λ_route = 0`) grew a genuine secret language: **`98.18 ± 0.97%` unseen-word Exact Match** at 128-dim and **`92.19%` at 32-dim (`256 B/tok`)** versus **`0.00%` on `Shuffle`**, with `99.2%–100%` self-learned routing, `99.74%` local refusal when outside help wasn't needed, zero-shot scaling from `N=4` to `N=8` peers, and `100.0%` accuracy across four pure parameter-specialized brains (`0` text documents, `6.0 KB`/query).
+- **Between strangers (`Llama-3.2` ↔ `Qwen2.5` in `264 bytes`, `0` words spoken):** Holding `100%` of base LLM weights frozen and training just **`4.13 MiB`** of total adapters across four models, a weak peer pins private notes in resident local KV caches (**`21.6×` faster** `4,096`-token CPU reads) and fires a **`264-byte` pointer-latent packet** in **one forward pass (`0` decoded words, `3.9×–4.9×` faster than 6-word text)** across incompatible tokenizers—lifting Hop-2 discovery `+24` to `+33` points (`59.0%–65.0%` on `800` HotpotQA shards) and reaching **`47.0%–48.5%` oracle Exact Match** (beating `39.0%` fair centralized BM25 RAG while shipping `0` raw documents).
+- **Why you cannot bolt it inside an existing single-machine MoE (`0 / 70` below `2 KB`):** When we tried `70` ways to squeeze internal `4,104-byte` expert packets inside frozen `OLMoE-1B-7B` (`16` layers × `64` experts, top-`8`) below `2 KB` (`≤ 1,048 B`), **every single one broke our `≤ +2.0%` perplexity limit** (`+5.525%` best 4-bit at `1,040 B`; `+11.682%` at 3-bit; `+143.8%` on distilled subspaces; `+6.10%` squeezing even 1 of 16 layers). Only `2,058 B` (`INT8` + one `2-byte` dynamic peak scale, `armA2`) holds `+0.307%` OOD perplexity.
 
-| Path | Description |
-| :--- | :--- |
-| `docs/` | Self-contained interactive GitHub Pages research post (`index.html`, `styles.css`, `app.js`, 4 standalone vector SVGs in `diagrams/`, `data/verified_metrics.json`, and `paper.pdf`) |
-| `paper/moe_slot_swarm/` | 17-page LaTeX paper (`main.tex`, `main.pdf`, `references.bib`, `appendix_provenance_table.tex`, 5 vector figures in `figures/`, and deterministic asset generator `generate_paper_assets.py`) |
-| `results/` | Committed empirical JSON, CSV, and Markdown artifacts backing every table and figure in the paper and interactive article (checksums audited in Appendix Table 12) |
-| `fused_q4_neon.c` | Custom C/ARM64 NEON 4-bit symmetric group-64 SwiGLU expert MLP kernel (`vdotq_s32` / `vpaddlq_s16`) with multi-token batched verification and `FLAG_BATCH_INVARIANT_VERIFY` |
-| `olmoe_swarm.py` | Stage 0 vertical 64-slot disaggregation harness, exact token-equivalence verifier, and binary TCP wire protocol |
-| `moe_packet_codec.py`, `moe_stage1c_codecs.py`, `moe_stage1d_codecs.py` | Frozen rate-distortion codec suite (`armA2` `2,058 B` dynamic-gain `INT8`, Hadamard/DCT/PCA, Lloyd-Max LUT, Markov error feedback, frozen-backbone distillation) |
-| `run_stage3a_*.{py,sh}` | Stage 3a Direct-LAN benchmark, paired-clock barrier DVFS profiler, and Step 1C local hybrid remediation drivers |
-| `run_stage_v2_routing_physics_audit.py` | 6,208-token OLMoE routing physics, skew, co-activation, lookahead, and submodular mincut audit |
-| `run_stage_v2_island_swarm.py`, `run_stage_v2_direct_lan.sh` | Stage v2 Horizontal 4-Layer Island worker/coordinator (`Arm A` 1-RTT + `Arm AB` batch-invariant `gamma=6` self-draft + `OP_PING` 802.11 PSM keepalive + `--self_test`) |
+### 2. The Crosswalk Law (Latency) & Real Privacy: Trips and Sleeping Chips Beat Bytes—and Vectors Are Not Encryption
 
-## Reproducing Paper Figures, Provenance Tables, and Site Assets
+- **Why 16 Wi-Fi stops crawl (`562.6 ms/word`):** Splitting `64` vertical logical expert slots across a `32 GB` M5 MacBook Pro (`48` slots) and an `8 GB` M1 MacBook Air (`16` slots = `256` `4-bit` experts, *64 logical slots on 2 laptops, never 64 physical machines*) preserves `74.0%` accuracy, but stops for Wi-Fi on `15.17` of `16` layers (`12.38%` vertical repeat rate = `12.50%` coin flip; prose-tuned min-cuts snap back from `8.85` to `15.34` trips as soon as you type Python or math). Worse, every `7 ms` Wi-Fi wait lulls Apple Silicon into battery-saving clock sleep (**`+332.3 ms/word` DVFS penalty**).
+- **Talk once per word & keep silicon awake (`45.284 ms/word` = `22.08 words/s` on Home Wi-Fi):** Giving the `8 GB` Air a complete **4-layer Horizontal Island (`L12..L15`, all `256` `Q4` experts in `0.068 ms/expert` custom ARM C/NEON `fused_q4_neon.c`, `0.90 GiB` weights, `1.16 GiB` peak RAM)** while Pro runs `L0..L11` in zero-copy `FP16` with P-core/MPS clock-keepers collapses network traffic **`128.0×`** (`514.5 → 4.02 KiB/word`) and crossings to **`1.000` trip/word**—running **`12.42×` faster (`45.284 ms/word`)** on live home Wi-Fi (`+72.0` points over a solo memory-capped `L0..L11` Pro).
+- **Zero-drift `γ = 6` WAN waves (`52.1 ms` crossover):** Locking floating-point addition order (`FLAG_BATCH_INVARIANT_VERIFY`) drives 7-token batched verification drift from `0.0256` (`84.0%` sequence match) to **literal IEEE-754 `0.0` (`50/50 = 100.0%` identical 64-word sequences)**, while `6-byte` `OP_PING` heartbeats stop macOS Wi-Fi from taking `70 ms` 802.11 power-save naps (`69.92 → 13.80 ms/wave`, `0.3077` trips/word, overtaking 1-trip islands past **`~52.1 ms` WAN RTT**).
+- **Why "no English text" needs real cryptography:** Shared-key swarm HMAC tags let an insider hash `151,665` words in **`665 ms`** and steal **`58.2%–61.8%`** of proper nouns, while raw `OLMoE` hidden vectors leak **`73.3%`** (`L0`) to **`43.2%`** (`L15`) of exact `50,304`-vocab tokens. Replacing shared keys with **Per-Peer Blind NIST P-256 DH-OPRF (`RFC 9497`)** cuts offline insider dictionary theft to **`0.0%`** in `74.7 ms` (`528 B` wire).
 
-All paper figures, Appendix A provenance/checksum tables, and interactive site metrics are generated deterministically from `results/*.json`:
+## Reproduce Figures, Offline Self-Tests & Local Site Preview
 
 ```bash
 python3 paper/moe_slot_swarm/generate_paper_assets.py
 python3 docs/generate_site_assets.py
-```
-
-To run the offline single-machine socketpair verification for the Stage v2 Horizontal 4-Layer Island (verifying `0.0` IEEE-754 batch invariance, `100.0%` Arm AB vs Arm A greedy sequence parity, and zero-`pickle` framing):
-
-```bash
 python3 run_stage_v2_island_swarm.py --self_test
-```
-
-To preview the interactive GitHub Pages article locally:
-
-```bash
 python3 -m http.server 8080 --directory docs
 ```
 
 ## License
 
-Source code (`*.py`, `*.c`, `*.sh`) is licensed under the MIT License; the paper manuscript, vector diagrams, and interactive article (`paper/` and `docs/`) are licensed under CC BY 4.0. See [`LICENSE`](LICENSE).
+Source code (`*.py`, `*.c`, `*.sh`) is licensed under MIT; papers, diagrams, and the interactive article (`paper/` and `docs/`) are licensed under CC BY 4.0. See [`LICENSE`](LICENSE).

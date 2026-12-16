@@ -339,11 +339,11 @@ article li {
   color: var(--ink);
 }
 
-/* Kohsuke-Style Metric Pill Tabs (Widget 1) */
+/* Kohsuke-Style Metric Pill Tabs (Widget 1: 3x2 grid for 6 unified tabs) */
 .pill-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
   margin-bottom: 18px;
 }
 
@@ -433,7 +433,7 @@ article li {
 
 .hbar-row {
   display: grid;
-  grid-template-columns: 205px minmax(0, 1fr) 96px;
+  grid-template-columns: 232px minmax(0, 1fr) 114px;
   align-items: center;
   gap: 12px;
   font-size: 0.83rem;

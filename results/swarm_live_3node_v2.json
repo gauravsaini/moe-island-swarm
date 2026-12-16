@@ -1,0 +1,189 @@
+{
+  "status": "ok",
+  "mode": "live_edge_swarm_coordinator",
+  "coordinator": {
+    "host": "Mac.lan",
+    "arch": "arm64",
+    "device": "mps",
+    "model": "Qwen/Qwen2.5-3B-Instruct"
+  },
+  "peers": [
+    {
+      "node_id": "gsai",
+      "host": "gsai",
+      "arch": "x86_64",
+      "device": "cpu",
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "n_shards": 72,
+      "kv_kib_per_tok": 12.0,
+      "rtt_mean_ms": 176.17,
+      "rtt_median_ms": 173.5
+    },
+    {
+      "node_id": "air-m1",
+      "host": "EktaAir.local",
+      "arch": "arm64",
+      "device": "mps",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "n_shards": 72,
+      "kv_kib_per_tok": 28.0,
+      "rtt_mean_ms": 274.43,
+      "rtt_median_ms": 191.1
+    },
+    {
+      "node_id": "pro-m5",
+      "host": "Mac.lan",
+      "arch": "arm64",
+      "device": "mps",
+      "model": "Qwen/Qwen2.5-3B-Instruct",
+      "n_shards": 72,
+      "kv_kib_per_tok": 36.0,
+      "rtt_mean_ms": 0.13,
+      "rtt_median_ms": 0.1
+    }
+  ],
+  "gossip_sync_bytes": 78851,
+  "gossip_routing_stats": {
+    "hop1_hit_pct": 89.58,
+    "hop2_hit_pct": 39.58,
+    "both_hops_hit_pct": 37.5
+  },
+  "arms": {
+    "Central_Cloud_RAG": {
+      "n": 48,
+      "em_pct": 58.33,
+      "em_wilson_ci95": [
+        44.28,
+        71.15
+      ],
+      "f1_pct": 71.31,
+      "f1_ci95": 11.54,
+      "avg_e2e_ms": 1275.8,
+      "median_e2e_ms": 1031.9,
+      "p95_e2e_ms": 2395.9,
+      "avg_wire_bytes": 1003.9,
+      "sequential_rtts": 2
+    },
+    "Federated_RAG": {
+      "n": 48,
+      "em_pct": 41.67,
+      "em_wilson_ci95": [
+        28.85,
+        55.72
+      ],
+      "f1_pct": 55.82,
+      "f1_ci95": 12.59,
+      "avg_e2e_ms": 1654.1,
+      "median_e2e_ms": 1626.9,
+      "p95_e2e_ms": 2723.1,
+      "avg_wire_bytes": 760.5,
+      "sequential_rtts": 2
+    },
+    "Text_Fwd_OnDemand_NoKV": {
+      "n": 48,
+      "em_pct": 33.33,
+      "em_wilson_ci95": [
+        21.68,
+        47.46
+      ],
+      "f1_pct": 46.25,
+      "f1_ci95": 12.61,
+      "avg_e2e_ms": 2476.5,
+      "median_e2e_ms": 2253.0,
+      "p95_e2e_ms": 4195.5,
+      "avg_wire_bytes": 533.5,
+      "sequential_rtts": 2
+    },
+    "Text_Fwd_Resident_KV": {
+      "n": 48,
+      "em_pct": 29.17,
+      "em_wilson_ci95": [
+        18.24,
+        43.18
+      ],
+      "f1_pct": 46.53,
+      "f1_ci95": 12.23,
+      "avg_e2e_ms": 1968.9,
+      "median_e2e_ms": 1859.0,
+      "p95_e2e_ms": 3272.6,
+      "avg_wire_bytes": 534.1,
+      "sequential_rtts": 2
+    },
+    "Resident_KV_ID_Ours": {
+      "n": 48,
+      "em_pct": 31.25,
+      "em_wilson_ci95": [
+        19.95,
+        45.33
+      ],
+      "f1_pct": 46.67,
+      "f1_ci95": 12.37,
+      "avg_e2e_ms": 2105.0,
+      "median_e2e_ms": 1845.1,
+      "p95_e2e_ms": 3457.6,
+      "avg_wire_bytes": 561.2,
+      "sequential_rtts": 2
+    },
+    "Gossip_Routed_ID_Ours": {
+      "n": 48,
+      "em_pct": 18.75,
+      "em_wilson_ci95": [
+        10.19,
+        31.94
+      ],
+      "f1_pct": 32.67,
+      "f1_ci95": 11.6,
+      "avg_e2e_ms": 1871.6,
+      "median_e2e_ms": 1635.9,
+      "p95_e2e_ms": 3048.2,
+      "avg_wire_bytes": 562.1,
+      "sequential_rtts": 2
+    },
+    "Shuffle_Control": {
+      "n": 48,
+      "em_pct": 12.5,
+      "em_wilson_ci95": [
+        5.86,
+        24.7
+      ],
+      "f1_pct": 19.15,
+      "f1_ci95": 10.35,
+      "avg_e2e_ms": 0.0,
+      "median_e2e_ms": 0.0,
+      "p95_e2e_ms": 0.0,
+      "avg_wire_bytes": 0.0,
+      "sequential_rtts": 2
+    }
+  },
+  "by_hop2_peer": {
+    "gsai": {
+      "resident_oracle_n": 16,
+      "resident_oracle_em_pct": 25.0,
+      "resident_oracle_f1_pct": 40.87,
+      "gossip_routed_n": 15,
+      "gossip_routed_em_pct": 0.0,
+      "gossip_routed_f1_pct": 10.07
+    },
+    "air-m1": {
+      "resident_oracle_n": 16,
+      "resident_oracle_em_pct": 18.75,
+      "resident_oracle_f1_pct": 38.09,
+      "gossip_routed_n": 9,
+      "gossip_routed_em_pct": 33.33,
+      "gossip_routed_f1_pct": 59.21
+    },
+    "pro-m5": {
+      "resident_oracle_n": 16,
+      "resident_oracle_em_pct": 50.0,
+      "resident_oracle_f1_pct": 61.04,
+      "gossip_routed_n": 24,
+      "gossip_routed_em_pct": 25.0,
+      "gossip_routed_f1_pct": 36.84
+    }
+  },
+  "live_churn": {
+    "dropped_peer": "gsai",
+    "surviving_queries": "16/48",
+    "availability_pct": 33.33
+  }
+}

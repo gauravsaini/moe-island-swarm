@@ -1,0 +1,235 @@
+{
+  "status": "ok",
+  "model_name": "Qwen/Qwen2.5-3B-Instruct",
+  "n_params": 3085938688,
+  "n_layers": 36,
+  "hidden_size": 2048,
+  "n_kv_heads": 2,
+  "head_dim": 128,
+  "route_layer": 18,
+  "kv_bytes_per_tok_int8": 18720,
+  "kv_bytes_per_tok_int4_g16": 11520,
+  "backbone_weights_modified": 0,
+  "elapsed_s": 863.3,
+  "router_training": {
+    "router_params": 1058818,
+    "train_episodes": 96,
+    "train_route_acc": 0.9896,
+    "pure_steering_grad_norm": 0.0,
+    "cal_rel_margin_mean": 6.776,
+    "cal_irr_margin_mean": 1.413,
+    "tau_margin": 3.595,
+    "elapsed_s": 84.5
+  },
+  "eval_1hop": {
+    "rel_7arm": {
+      "fp16_em": 0.8438,
+      "int8_em": 0.8438,
+      "int4_em": 0.8281,
+      "shuffle_em": 0.0156,
+      "wshuffle_em": 0.0,
+      "cut_em": 0.0,
+      "router_only_em": 0.0,
+      "fp16_ce": 1.7447,
+      "int8_ce": 1.7765,
+      "int4_ce": 1.9187,
+      "shuffle_ce": 17.9133,
+      "wshuffle_ce": 13.6518,
+      "cut_ce": 13.1245,
+      "router_only_ce": 13.1245,
+      "link_minus_shuffle_ce": -16.1368,
+      "link_minus_wshuffle_ce": -11.8753,
+      "route_acc": 0.9688,
+      "avg_wire_bytes_fp16": 2167488,
+      "avg_wire_bytes_int8": 1100678,
+      "avg_wire_bytes_int4": 778716,
+      "samples": [
+        {
+          "q": "Tell me the city where Talia operates.",
+          "route": "2/2",
+          "truth": "Casablanca",
+          "int8": "Casablanca",
+          "int4": "Casablanca",
+          "shuffle": "Not provided",
+          "cut": "New York"
+        },
+        {
+          "q": "Report the secret codeword held by Tara.",
+          "route": "1/0",
+          "truth": "virtue",
+          "int8": "Geneva",
+          "int4": "Geneva",
+          "shuffle": "liber",
+          "cut": "Mediterranea"
+        },
+        {
+          "q": "What secret codeword belongs to Elif?",
+          "route": "3/3",
+          "truth": "markup",
+          "int8": "markup",
+          "int4": "markup",
+          "shuffle": "Geneva",
+          "cut": "Notre Dame"
+        },
+        {
+          "q": "What secret codeword belongs to Wei?",
+          "route": "3/3",
+          "truth": "crop",
+          "int8": "crop",
+          "int4": "crop",
+          "shuffle": "None",
+          "cut": "Buckingham"
+        },
+        {
+          "q": "Which city is listed in the ledger for Talia?",
+          "route": "2/2",
+          "truth": "Colombo",
+          "int8": "Colombo",
+          "int4": "Colombo",
+          "shuffle": "Geneva",
+          "cut": "New York"
+        }
+      ]
+    },
+    "irr": {
+      "irr_em": 0.9062,
+      "zero_fetch_skip_rate": 0.9844
+    },
+    "dynamic_topology": {
+      "drop1_n3_em": 0.8478,
+      "drop1_n3_route": 0.9565,
+      "base_n4_em": 0.8438,
+      "rejoin_n4_em": 0.8438,
+      "scale_n8": {
+        "em": 0.875,
+        "route_acc": 0.9375,
+        "shuffle_em": 0.0208
+      },
+      "scale_n16": {
+        "em": 0.5312,
+        "route_acc": 0.5312,
+        "shuffle_em": 0.0
+      }
+    }
+  },
+  "eval_2hop_hidden": {
+    "full_text_oracle_em": 0.9375,
+    "fp16_em": 0.5469,
+    "int8_em": 0.5625,
+    "int4_em": 0.5625,
+    "hop1_only_em": 0.2031,
+    "hop2_only_em": 0.7188,
+    "shuffle_em": 0.0,
+    "wshuffle_em": 0.0,
+    "cut_em": 0.0,
+    "fp16_ce": 1.1308,
+    "int8_ce": 1.1463,
+    "int4_ce": 1.2548,
+    "hop1_only_ce": 2.7394,
+    "hop2_only_ce": 1.7864,
+    "shuffle_ce": 6.242,
+    "wshuffle_ce": 4.7459,
+    "cut_ce": 5.3152,
+    "link_minus_shuffle_ce": -5.0957,
+    "hop1_route_acc": 0.7188,
+    "hop2_latent_route_acc": 0.7656,
+    "both_hops_route_acc": 0.7188,
+    "samples": [
+      {
+        "q": "What secret word is unlocked by the codename directed by Chloe?",
+        "bridge_hidden": "graduated",
+        "route": "(3,2)/(1,3)",
+        "truth": "fant",
+        "full_oracle": "Codename: graduated | Secret: secret fant",
+        "int8": "Codename: graduated unlocks secret famously | Secret: famously",
+        "int4": "Codename: Codename unusually | Secret: Secret famously",
+        "hop1_only": "Codename: graduated | Secret: fant",
+        "shuffle": "Codename: codename governor | Secret: secret even"
+      },
+      {
+        "q": "What secret word is unlocked by the codename directed by Chloe?",
+        "bridge_hidden": "freshman",
+        "route": "(3,2)/(0,3)",
+        "truth": "vacant",
+        "full_oracle": "Codename: freshman | Secret: secret vacant",
+        "int8": "Codename: freshman | Secret: secret libido",
+        "int4": "Codename: freshman | Secret: secret libido",
+        "hop1_only": "Codename: freshman | Secret: secret vacant",
+        "shuffle": "Codename: graduated unlocks secret famously | Secret: famously"
+      },
+      {
+        "q": "What secret word is unlocked by the codename directed by Valentina?",
+        "bridge_hidden": "roam",
+        "route": "(2,3)/(2,3)",
+        "truth": "debate",
+        "full_oracle": "Codename: roam | Secret: secret debate",
+        "int8": "Codename: roam | Secret: secret debate",
+        "int4": "Codename: roam | Secret: secret debate",
+        "hop1_only": "Codename: Roam | Secret: Not disclosed in the provided records",
+        "shuffle": "Codename: freshman | Secret: secret libido"
+      },
+      {
+        "q": "What secret word is unlocked by the codename directed by Chloe?",
+        "bridge_hidden": "puppet",
+        "route": "(1,2)/(3,1)",
+        "truth": "labour",
+        "full_oracle": "Codename: puppet | Secret: secret labour",
+        "int8": "Codename: auditory | Secret: secret radiator",
+        "int4": "Codename: auditory | Secret: secret radiator",
+        "hop1_only": "Codename: puppet | Secret: secret labour",
+        "shuffle": "Codename: roam | Secret: secret debate"
+      },
+      {
+        "q": "What secret word is unlocked by the codename directed by Wei?",
+        "bridge_hidden": "prenatal",
+        "route": "(0,3)/(1,0)",
+        "truth": "softball",
+        "full_oracle": "Codename: prenatal | Secret: secret softball",
+        "int8": "Codename: trough | Secret: secret embrace",
+        "int4": "Codename: trough | Secret: secret embrace",
+        "hop1_only": "Codename: prenatal unlocks secret softball. | Secret: softball",
+        "shuffle": "Codename: auditory | Secret: secret radiator"
+      }
+    ]
+  },
+  "eval_4proc_tcp_longdoc": {
+    "tcp_4proc": {
+      "int8": {
+        "em": 0.7188,
+        "route_acc": 0.9688,
+        "gpu_prefill_ms": 63.41,
+        "tcp_net_ms_0rtt": 4.24,
+        "avg_wire_bytes": 4223139,
+        "raw_text_bytes_shipped": 0
+      },
+      "int4": {
+        "em": 0.7188,
+        "route_acc": 0.9688,
+        "gpu_prefill_ms": 58.79,
+        "tcp_net_ms_0rtt": 2.35,
+        "avg_wire_bytes": 2700240,
+        "raw_text_bytes_shipped": 0
+      }
+    },
+    "standard_text_rag": {
+      "em": 0.7188,
+      "avg_prefill_toks": 256.7,
+      "gpu_prefill_ms": 107.86,
+      "raw_text_exposed": true
+    },
+    "oracle_full_context": {
+      "em": 1.0,
+      "avg_prefill_toks": 859.3,
+      "gpu_prefill_ms": 312.75,
+      "n8_prefill_toks": 1669,
+      "n8_gpu_prefill_ms": 620.09,
+      "raw_text_exposed": true
+    },
+    "speedups": {
+      "avg_shard_tokens": 225.1,
+      "gpu_prefill_speedup_vs_text_rag": 1.7,
+      "gpu_prefill_speedup_vs_full_n4": 4.93,
+      "gpu_prefill_speedup_vs_full_n8": 9.78
+    }
+  }
+}

@@ -1,6 +1,92 @@
 {
   "project": "comm-first-moe",
-  "model": "allenai/OLMoE-1B-7B-0125-Instruct",
+  "part1_secret_language_and_oprf": {
+    "gemma4_frozen_mirage": {
+      "naive_link_minus_cut_nats": -6.84,
+      "j1_link_minus_shuffle_nats": -0.0194,
+      "j3_zca_qknorm_link_minus_shuffle_nats": -1.9356,
+      "frozen_exact_match_pct": 0.0
+    },
+    "scratch_secret_language": {
+      "d128_mean_unseen_em_pct": 98.18,
+      "d128_seeds_em_pct": [
+        96.88,
+        98.44,
+        99.22
+      ],
+      "d64_512B_em_pct": 98.44,
+      "d32_256B_em_pct": 92.19,
+      "shuffle_em_pct": 0.0,
+      "cut_em_pct": 0.0,
+      "local_irrelevant_em_pct": 99.74,
+      "zero_sup_beacon_routing_pct": [
+        99.2,
+        100.0
+      ],
+      "param_specialized_6kb_add_sub_em_pct": 100.0
+    },
+    "cross_family_latent_oprf_swarm": {
+      "adapter_total_mib": 4.13,
+      "latent_packet_bytes": 264,
+      "hop1_decode_steps": 0,
+      "hop1_speedup_vs_6tok_x": [
+        3.9,
+        4.89
+      ],
+      "resident_kv_4k_cpu_speedup_x": 21.61,
+      "resident_kv_4k_cpu_ms": [
+        41933.7,
+        1940.2
+      ],
+      "hop1_discovery_pct": [
+        81.0,
+        89.0
+      ],
+      "hop2_top3_discovery_pct": {
+        "qwen_0_5b": [
+          27.5,
+          60.5
+        ],
+        "qwen_1_5b": [
+          40.0,
+          65.0
+        ],
+        "llama_3_2_1b": [
+          35.0,
+          59.0
+        ]
+      },
+      "e2e_em_pct": {
+        "qwen_0_5b_to_3b": [
+          16.5,
+          28.5
+        ],
+        "qwen_1_5b_to_3b": [
+          24.5,
+          30.0
+        ],
+        "llama_1b_to_qwen_3b": [
+          18.0,
+          24.5
+        ]
+      },
+      "oracle_em_pct": {
+        "qwen_0_5b_to_1_5b": 48.5,
+        "qwen_1_5b_to_3b": 47.0,
+        "central_bm25_3b_fair_rag": 39.0
+      },
+      "insider_hmac_vocab_size": 151665,
+      "insider_hmac_dict_ms": 665.0,
+      "insider_hmac_proper_noun_leak_pct": [
+        58.23,
+        61.78
+      ],
+      "blind_p256_oprf_offline_leak_pct": 0.0,
+      "blind_p256_oprf_ms": 74.66,
+      "blind_p256_oprf_wire_bytes": 528
+    }
+  },
+  "part2_frozen_olmoe_model": "allenai/OLMoE-1B-7B-0125-Instruct",
   "stage0": {
     "max_abs_logit_diff_fp32": 0.00011587,
     "greedy_token_matches": "246/246",
@@ -139,6 +225,41 @@
     }
   },
   "checksums": [
+    {
+      "file": "litmus/results/J1_early_raw.json",
+      "size_bytes": 3472,
+      "md5": "1c73b6be3741eea1458321df83b1cee4"
+    },
+    {
+      "file": "litmus/results/J3_late_qknorm_zca.json",
+      "size_bytes": 3461,
+      "md5": "8786b4459edb8883647537f43f5ad945"
+    },
+    {
+      "file": "scratch_moe/results/results.json",
+      "size_bytes": 3797,
+      "md5": "5827c12010057e46e29b7ab1359063ee"
+    },
+    {
+      "file": "campaign/results/phase1.json",
+      "size_bytes": 4476,
+      "md5": "cfdbccaef189d6535c175c5aa3b6bc8b"
+    },
+    {
+      "file": "results/solo_eval.json",
+      "size_bytes": 5273,
+      "md5": "8437e93071c3ec822d184bcdcaaf9bf6"
+    },
+    {
+      "file": "results/trained_comm_swarm_eval.json",
+      "size_bytes": 13782,
+      "md5": "15b1087bedd3452c18691f1b232f173b"
+    },
+    {
+      "file": "results/swarm_live_3node_v2.json",
+      "size_bytes": 4287,
+      "md5": "778c5a067d54a40d0e497137d726c102"
+    },
     {
       "file": "results/olmoe_stage0_equivalence.json",
       "size_bytes": 2579,

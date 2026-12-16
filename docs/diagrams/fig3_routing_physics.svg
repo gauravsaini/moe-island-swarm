@@ -1,81 +1,78 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 380" width="980" height="380" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif">
   <rect width="980" height="380" rx="12" fill="#fcfbf9" stroke="#e5e0d8" stroke-width="1.5"/>
 
-  <text x="32" y="36" font-size="15.5" font-weight="700" fill="#1e293b">OLMoE-1B-7B Routing Physics Audit Across 6,208 Real Tokens (Why Vertical Slots Have Zero Locality)</text>
-  <text x="32" y="55" font-size="12" fill="#64748b">HotpotQA OOD calibration (2,048 tok) → WikiText-2 eval (4,096 tok) + Math/Code/Factual greedy decode (64 tok)</text>
+  <text x="32" y="36" font-size="15.5" font-weight="700" fill="#1e293b">What 6,208 Real Tokens Do Inside OLMoE-1B-7B (And Why Clever Prose Splits Break on Code)</text>
+  <text x="32" y="55" font-size="12" fill="#64748b">Measured on 2,048 HotpotQA tokens + 4,096 WikiText-2 tokens + 64 Math/Code/Factual greedy decode tokens</text>
 
-  <!-- Card 1: Skew & Stickiness -->
   <rect x="28" y="74" width="296" height="282" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="44" y="100" font-size="13.5" font-weight="700" fill="#0f172a">1. Cross-Layer Stickiness</text>
-  <text x="44" y="117" font-size="11" fill="#64748b">Same expert ID vs permuted partner e → e*</text>
+  <text x="44" y="100" font-size="13.5" font-weight="700" fill="#0f172a">1. Expert Numbers Are Arbitrary Labels</text>
+  <text x="44" y="117" font-size="11" fill="#64748b">Expert #7 at Layer 3 has no tie to Expert #7 at Layer 4</text>
 
   <g font-size="11">
-    <text x="44" y="146" fill="#475569">Uniform random top-8/64</text>
+    <text x="44" y="146" fill="#475569">Pure coin-flip chance (8 of 64)</text>
     <rect x="44" y="152" width="38" height="15" rx="3" fill="#94a3b8"/>
     <text x="88" y="164" font-weight="700" fill="#475569">12.50%</text>
 
-    <text x="44" y="188" fill="#991b1b" font-weight="600">Vertical same-ID e → e (Lag +1)</text>
+    <text x="44" y="188" fill="#991b1b" font-weight="600">Same expert ID next layer (e → e)</text>
     <rect x="44" y="194" width="37.5" height="15" rx="3" fill="#ef4444"/>
-    <text x="88" y="206" font-weight="700" fill="#b91c1c">12.38% (zero locality)</text>
+    <text x="88" y="206" font-weight="700" fill="#b91c1c">12.38% (pure noise!)</text>
 
-    <text x="44" y="230" fill="#0f766e" font-weight="600">OOD Partner e → e* (Lag +1)</text>
+    <text x="44" y="230" fill="#0f766e" font-weight="600">True partner across layers (e → e*)</text>
     <rect x="44" y="236" width="178" height="15" rx="3" fill="#0d9488"/>
     <text x="228" y="248" font-weight="700" fill="#0f766e">58.78% (4.7×)</text>
 
-    <text x="44" y="272" fill="#065f46" font-weight="600">Peak Deep Co-Route (L8 → L6)</text>
+    <text x="44" y="272" fill="#065f46" font-weight="600">Strongest pair (Layer 8 → Layer 6)</text>
     <rect x="44" y="278" width="230" height="15" rx="3" fill="#059669"/>
     <text x="280" y="290" font-weight="700" fill="#065f46">76.2%</text>
   </g>
-  <text x="44" y="324" font-size="11" fill="#334155">Vertical Gini: <tspan font-weight="700">0.0953</tspan> (flat across 16L)</text>
-  <text x="44" y="341" font-size="11" fill="#334155">Per-Layer Gini: <tspan font-weight="700">0.3204</tspan> (L6 peak <tspan font-weight="700">0.3999</tspan>)</text>
+  <text x="44" y="324" font-size="11" fill="#334155">Vertical 64-slot Gini: <tspan font-weight="700">0.0953</tspan> (washed flat)</text>
+  <text x="44" y="341" font-size="11" fill="#334155">Single-layer Gini: <tspan font-weight="700">0.3204</tspan> (L6 peak <tspan font-weight="700">0.3999</tspan>)</text>
 
-  <!-- Card 2: 2-Layer Lookahead Recall -->
   <rect x="342" y="74" width="296" height="282" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="358" y="100" font-size="13.5" font-weight="700" fill="#0f172a">2. Two-Layer Router Lookahead</text>
-  <text x="358" y="117" font-size="11" fill="#64748b">Predicting layer l top-8 from l−2 &amp; l−1</text>
+  <text x="358" y="100" font-size="13.5" font-weight="700" fill="#0f172a">2. Two-Layer Lookahead Works</text>
+  <text x="358" y="117" font-size="11" fill="#64748b">Guessing Layer l's 8 experts two layers early</text>
 
   <g font-size="11">
-    <text x="358" y="146" fill="#475569">Random Top-16 Prefetch</text>
+    <text x="358" y="146" fill="#475569">Blind guess of 16 experts</text>
     <rect x="358" y="152" width="62" height="15" rx="3" fill="#94a3b8"/>
     <text x="426" y="164" font-weight="700" fill="#475569">25.00%</text>
 
-    <text x="358" y="188" fill="#334155">Routing IDs S(l−2) Top-8</text>
+    <text x="358" y="188" fill="#334155">From Layer l−2 IDs (Top-8 guess)</text>
     <rect x="358" y="194" width="154" height="15" rx="3" fill="#3b82f6"/>
     <text x="518" y="206" font-weight="700" fill="#1d4ed8">61.99%</text>
 
-    <text x="358" y="230" fill="#334155">Hidden State h(l−2) Top-8 (CV)</text>
+    <text x="358" y="230" fill="#334155">From Layer l−2 vector (Top-8 guess)</text>
     <rect x="358" y="236" width="170" height="15" rx="3" fill="#2563eb"/>
     <text x="534" y="248" font-weight="700" fill="#1e40af">68.15%</text>
 
-    <text x="358" y="272" fill="#0f766e" font-weight="600">Combined S(l−2, l−1) Top-16</text>
+    <text x="358" y="272" fill="#0f766e" font-weight="600">From l−2 &amp; l−1 IDs (Top-16 prefetch)</text>
     <rect x="358" y="278" width="216" height="15" rx="3" fill="#0d9488"/>
     <text x="580" y="290" font-weight="700" fill="#0f766e">86.72%</text>
   </g>
-  <text x="358" y="324" font-size="11" fill="#334155">Residual lag-1 cosine: <tspan font-weight="700">0.8126</tspan> median</text>
-  <text x="358" y="341" font-size="11" fill="#334155">Top-24 lookahead recall reaches <tspan font-weight="700">92.97%</tspan></text>
+  <text x="358" y="324" font-size="11" fill="#334155">Adjacent-layer vector cosine: <tspan font-weight="700">0.8126</tspan></text>
+  <text x="358" y="341" font-size="11" fill="#334155">Top-24 prefetch catches <tspan font-weight="700">92.97%</tspan> of hits</text>
 
-  <!-- Card 3: Domain Shift Trap vs Horizontal Island -->
   <rect x="656" y="74" width="296" height="282" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="672" y="100" font-size="13.5" font-weight="700" fill="#0f172a">3. Domain-Shift Trap vs Island</text>
-  <text x="672" y="117" font-size="11" fill="#64748b">Remote Wi-Fi barriers per token (out of 16)</text>
+  <text x="672" y="100" font-size="13.5" font-weight="700" fill="#0f172a">3. Why "Hot Expert" Cuts Betray You</text>
+  <text x="672" y="117" font-size="11" fill="#64748b">Wi-Fi trips per word (out of 16 layers)</text>
 
   <g font-size="11">
-    <text x="672" y="146" fill="#991b1b" font-weight="600">Stage 3a Vertical (Math/Code)</text>
+    <text x="672" y="146" fill="#991b1b" font-weight="600">Naive Vertical Split (Math/Code)</text>
     <rect x="672" y="152" width="212" height="15" rx="3" fill="#ef4444"/>
     <text x="890" y="164" font-weight="700" fill="#991b1b">15.17</text>
 
-    <text x="672" y="188" fill="#b45309">Per-Layer Mincut-16 (Prose WT2)</text>
+    <text x="672" y="188" fill="#b45309">Prose-Tuned Mincut-16 (on Prose)</text>
     <rect x="672" y="194" width="124" height="15" rx="3" fill="#f59e0b"/>
     <text x="802" y="206" font-weight="700" fill="#b45309">8.85</text>
 
-    <text x="672" y="230" fill="#991b1b" font-weight="600">Same Mincut-16 on Math/Code!</text>
+    <text x="672" y="230" fill="#991b1b" font-weight="600">Same Prose Mincut on Math/Code!</text>
     <rect x="672" y="236" width="215" height="15" rx="3" fill="#dc2626"/>
     <text x="892" y="248" font-weight="700" fill="#991b1b">15.34</text>
 
-    <text x="672" y="272" fill="#065f46" font-weight="700">Horizontal 4-Layer Island (Any)</text>
+    <text x="672" y="272" fill="#065f46" font-weight="700">Horizontal 4-Layer Island (Any Topic)</text>
     <rect x="672" y="278" width="14" height="15" rx="3" fill="#059669"/>
-    <text x="694" y="290" font-weight="700" fill="#065f46">1.000 (deterministic!)</text>
+    <text x="694" y="290" font-weight="700" fill="#065f46">1.000 trip — always!</text>
   </g>
-  <text x="672" y="324" font-size="11" fill="#7f1d1d">Prose Top-48 hit drops <tspan font-weight="700">87.1% → 67.4%</tspan> on code</text>
-  <text x="672" y="341" font-size="11" fill="#065f46" font-weight="600">Horizontal Island is 100% domain-invariant</text>
+  <text x="672" y="324" font-size="11" fill="#7f1d1d">Prose "cold" experts wake up on Python/Math!</text>
+  <text x="672" y="341" font-size="11" fill="#065f46" font-weight="600">Islands never care what topic you type.</text>
 </svg>

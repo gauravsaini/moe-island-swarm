@@ -27,9 +27,8 @@
   urlcolor=blue!70!black
 }
 
-\title{\textbf{Logical Expert-Slot and Horizontal-Island Disaggregation\\
-for Open Mixture-of-Experts Across Heterogeneous Consumer Devices:\\
-A Feasibility and Failure-Boundary Study}}
+\title{\textbf{Why You Cannot Bolt a Tiny Code Inside a Frozen MoE---and\\
+How One-Trip Islands Make Two Macs Fast Over Home Wi-Fi}}
 
 \author{
   Gaurav Saini\\
@@ -42,34 +41,35 @@ A Feasibility and Failure-Boundary Study}}
 \maketitle
 
 % ===========================================================================
-% ABSTRACT — Strictly measured claims only; <= 250 words; zero hype.
+% ABSTRACT — Feynman/Vaswani clear story; strictly measured claims; <= 250 words.
 % ===========================================================================
 \begin{abstract}
-Can frozen \textsc{OLMoE-1B-7B-0125-Instruct} ($16{\times}64$ experts, top-$8$, $d{=}2048$) span consumer laptops exchanging only quantized hidden states (zero wire text) so an $8\text{ GB}$ peer adds capacity? % source: results/olmoe_stage0_equivalence.json
-A $953.47\text{ MB}$ trunk plus $64$ logical slots (expert $e$ across $16$ layers; $51.92\text{ MB/slot}$ group-$128$ \texttt{INT4}) matches unsharded \texttt{FP32} across $4$ TCP workers to $1.16{\times}10^{-4}$ logit error ($246/246$ tokens; $74.0\%$ accuracy). % source: results/olmoe_stage0_equivalence.json
-Across $70$ frozen codecs ($102{,}200$ WikiText-2 tokens), zero sub-$2\text{ KB}$ ($\le 1{,}048\text{ B}$) arms pass $+2.0\%$ perplexity ($+5.525\%$ best at $1{,}040\text{ B}$; $+11.682\%$ \texttt{INT3}, $+51.994\%$ \texttt{INT2} cliffs), while $2.0{\times}$ dynamic-gain \texttt{INT8} ($2{,}058\text{ B}$ \texttt{armA2}) holds $+0.307\%$. % source: results/stage1d_dir_asym_results.json, results/frozen_codec_negative_curve.json
-Over Direct-LAN Wi-Fi ($32\text{ GB}$ M5 Pro, $48$ slots + $8\text{ GB}$ M1 Air, $16$ slots), vertical slots keep $74.0\%$ accuracy ($514.5\text{ KiB/tok}$; $+8.017\%$ at $100\text{ Mbps}$), and in-process \texttt{FP16} plus C/NEON \texttt{INT4} ($0.068\text{ ms/expert}$) cut local zero-network decode to $33.628/36.841\text{ ms/tok}$ ($n{=}20/50$), yet $16$ Wi-Fi barriers impose a $122.96\text{ ms/tok}$ RTT floor ($590.24\text{ ms/tok}$ pre-remediation). % source: results/stage3a_armA2_direct_lan_results.json, results/stage3a_step1c_remediation_results.json
-Auditing $6{,}208$ tokens shows $12.38\%$ vertical stickiness ($12.50\%$ random) and prose min-cuts rebounding from $8.853$ to $15.344$ barriers/tok on math/code. % source: results/stage_v2_routing_physics_audit.json
-Flipping Air into a horizontal $4$-layer island ($L_{12}..L_{15}$, $0.8995\text{ GiB}$ weights, $1.1587\text{ GiB}$ RSS) with P-core/MPS warmers cuts traffic $128.0{\times}$ ($4.020\text{ KiB/tok}$, $1.000$ RTT/tok) and reaches $45.284\text{ ms/tok}$ live Wi-Fi decode ($12.42{\times}$ vs.\ $562.644\text{ ms/tok}$; $76.0\%$ vs.\ $4.0\%$ solo-capped Pro). % source: results/stage_v2_step2b_direct_lan_results.json
-Batch-invariant $\gamma{=}6$ self-drafting with $6\text{ B}$ Wi-Fi keepalives hits $100.0\%$ $64$-token parity at $0.3077$ RTT/tok ($76.544\text{ ms/tok}$, overtaking $1$-RTT above ${\sim}52.1\text{ ms}$ RTT), while $50{,}304$-way token inversion ($71.552\%$--$73.334\%$ vs.\ $4.3945\%$ chance) shows zero wire text is not privacy. % source: results/stage_v2_step2b_direct_lan_results.json, results/stage1d_dir_asym_results.json
+When neural networks are trained from birth with narrow attention bottlenecks---or bridged across separate models at a question boundary---$256$--$264\text{ bytes}$ can carry a thought without raw text.
+Can we instead split an existing single-machine sparse Mixture-of-Experts (\textsc{OLMoE-1B-7B-0125-Instruct}, $16{\times}64$ experts, top-$8$, $d{=}2048$) across a $32\text{ GB}$ M5 MacBook Pro and an $8\text{ GB}$ M1 MacBook Air over home Wi-Fi without retraining? % source: results/olmoe_stage0_equivalence.json
+Bundling expert $e$ across $16$ layers into $64$ logical slots ($51.92\text{ MB/slot}$ in \texttt{INT4}) matches unsharded \texttt{FP32} logits to $1.16{\times}10^{-4}$ ($246/246$ tokens; $74.0\%$ accuracy), yet hits two physical walls. % source: results/olmoe_stage0_equivalence.json
+First, across $70$ frozen codecs ($102{,}200$ WikiText-2 tokens), zero sub-$2\text{ KB}$ ($\le 1{,}048\text{ B}$) packets pass $+2.0\%$ perplexity ($+5.525\%$ best at $1{,}040\text{ B}$; $+11.682\%$ \texttt{INT3} cliff), locking packets at $2{,}058\text{ B}$ dynamic-gain \texttt{INT8} (\texttt{armA2}, $+0.307\%$). % source: results/stage1d_dir_asym_results.json, results/frozen_codec_negative_curve.json
+Second, $16$ Wi-Fi stops per token ($122.96\text{ ms}$ floor) lull Apple Silicon into $+332.3\text{ ms/tok}$ of DVFS sleep ($562.644\text{ ms/tok}$ decode), while $6{,}208$ routed tokens show coin-flip vertical locality ($12.38\%$) and prose min-cuts rebounding on code ($8.853{\to}15.344$ trips). % source: results/stage3a_armA2_direct_lan_results.json, results/stage3a_step1_profiler_results.json, results/stage_v2_routing_physics_audit.json
+Giving the $8\text{ GB}$ Air a $4$-layer horizontal island ($L_{12}..L_{15}$, $0.8995\text{ GiB}$ weights, $1.1587\text{ GiB}$ RSS, $0.068\text{ ms/expert}$ C/NEON) and keeping clocks warm cuts traffic $128.0{\times}$ ($4.020\text{ KiB/tok}$, $1.000$ trip/tok) and reaches $45.284\text{ ms/tok}$ live Wi-Fi decode ($12.42{\times}$ faster; $76.0\%$ vs.\ $4.0\%$ solo-capped Pro). % source: results/stage_v2_step2b_direct_lan_results.json
+Batch-invariant $\gamma{=}6$ waves ($0.0$ drift) plus $6\text{ B}$ Wi-Fi keepalives hit $100.0\%$ $64$-token parity at $0.3077$ trips/tok (winning past ${\sim}52.1\text{ ms}$ RTT), while $73.3\%$ Layer-$0$ token inversion proves raw vectors are not private. % source: results/stage_v2_step2b_direct_lan_results.json, results/stage1d_dir_asym_results.json
 \end{abstract}
 
 % ===========================================================================
 \section{Introduction}
 \label{sec:intro}
 
-Open sparse Mixture-of-Experts (MoE) language models such as \textsc{OLMoE-1B-7B} \citep{muennighoff2024olmoe} decouple total parameter capacity ($6.9\text{B}$ parameters) from per-token active computation ($\sim 1.3\text{B}$ active parameters, routing each token to top-$k{=}8$ of $E{=}64$ experts across $L{=}16$ layers). % source: results/olmoe_stage0_equivalence.json
-In principle, this sparsity suits heterogeneous consumer hardware: a primary workstation or laptop can hold the shared non-expert attention trunk ($953.47\text{ MB}$ in \texttt{FP16}) plus a majority of experts, while a smaller secondary laptop hosts the remaining experts in $4$-bit precision ($51.92\text{ MB}$ per logical expert slot across all $16$ layers). % source: results/olmoe_stage0_equivalence.json
+Today's open sparse Mixture-of-Experts (MoE) language models are built around a single-machine fiction: they assume every expert sits inside one box connected by near-instantaneous wires.
+\textsc{OLMoE-1B-7B} \citep{muennighoff2024olmoe}, for example, holds $6.9\text{B}$ total parameters yet activates only $\sim 1.3\text{B}$ per token, routing each word to top-$k{=}8$ of $E{=}64$ experts across $L{=}16$ layers. % source: results/olmoe_stage0_equivalence.json
+On paper, that sparsity looks ready-made for unequal laptops on a desk: a $32\text{ GB}$ host holds the shared $953.47\text{ MB}$ attention trunk plus most experts, while an $8\text{ GB}$ laptop lends extra memory by holding the remaining experts in $4$-bit precision ($51.92\text{ MB}$ per vertical expert slot). % source: results/olmoe_stage0_equivalence.json
 
-In practice, turning sparse expert disaggregation into a working consumer-device system exposes several empirical traps that simulations and datacenter benchmarks rarely report together.
-First, datacenter expert parallelism \citep{lepikhin2021gshard,fedus2022switch} relies on high-radix RDMA fabrics, whereas consumer devices often sit on multi-millisecond wireless local networks where $16$ synchronous dispatch--combine barriers per generated token establish a hard speed-of-light latency floor.
-Second, while transmitting hidden-state activations rather than raw UTF-8 text avoids shipping prompt strings to remote peers, folklore sometimes conflates binary hidden-state packets with either effortless sub-kilobyte compression or user privacy.
-Third, naive mobile quantization paths (such as per-call \texttt{INT4}$\to$\texttt{FP16} tensor unpacking) interact poorly with Apple Silicon dynamic voltage and frequency scaling (DVFS) across stop-and-wait network pauses \citep{zhao2026minimesh}.
+When you wire two consumer laptops together over living-room Wi-Fi, three comforting assumptions break immediately.
+First, unlike models trained from birth with narrow communication doorways---or separate LLMs exchanging one compact pointer summary at a question boundary---an existing frozen MoE spreads live signal across all $2{,}048$ channels at every layer, defeating $70$ straight sub-$2\text{ KB}$ compression attempts.
+Second, stopping sixteen times per generated word to ask another laptop for experts does far worse than pay sixteen Wi-Fi flight times: every $7\text{ ms}$ network pause convinces macOS power management (DVFS) that work is over, lulling both Apple Silicon chips into low-frequency sleep \citep{zhao2026minimesh}.
+Third, removing UTF-8 text from the wire does not hide what the user typed: a small neural probe reads exact input words straight out of quantized hidden vectors.
 
 \paragraph{Scope and Aim.}
-This paper is a \emph{feasibility and failure-boundary study}, not a throughput competition and not a quest for an aggressive compression ratio.
-We make no claim of $64$-device physical scaling, global wide-area MoE serving, cryptographic privacy, or sub-kilobyte frozen compression breakthroughs.
-Instead, we evaluate one concrete systems configuration end-to-end on frozen \textsc{OLMoE-1B-7B-0125-Instruct} \citep{muennighoff2024olmoe}---hosting logical expert slots across heterogeneous consumer Macs that exchange zero raw text and compact quantized activation packets---and report every positive verification alongside every negative boundary measured along the way:
+This paper is an honest \emph{feasibility and failure-boundary study}, not a benchmark race and not a claim of post-hoc sub-kilobyte compression.
+We make no claim of $64$ physical machines, wired Gigabit/Thunderbolt cable benchmarks, cryptographic privacy from raw activations, or sub-kilobyte frozen codecs.
+Instead, we evaluate frozen \textsc{OLMoE-1B-7B-0125-Instruct} \citep{muennighoff2024olmoe} across a $32\text{ GB}$ M5 MacBook Pro and an $8\text{ GB}$ M1 MacBook Air over physical Direct-LAN Wi-Fi, reporting every wall we hit alongside the topology and hardware fixes that made two-laptop Wi-Fi inference interactive:
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
     \item \textbf{Exact Logical-Slot Sharding Equivalence (Section~\ref{sec:arch}):} Grouping expert $e$ across all $16$ layers into \emph{logical slot} $e \in \{0,\dots,63\}$ (explicitly distinct from physical host count) reproduces unsharded \texttt{FP32} logits across $4$ TCP worker processes to $0.00011587$ maximum absolute difference ($246/246$ identical greedy tokens) and preserves $74.0\%$ 50-prompt task accuracy across \texttt{FP16} and group-$128$ \texttt{INT4} slots. % source: results/olmoe_stage0_equivalence.json
     \item \textbf{Closure of Frozen Sub-$2\text{ KB}$ Packet Compression Across $70$ Arms (Section~\ref{sec:negcurve}):} Under pre-registered quality gates ($\le +2.0\%$ WikiText-2 perplexity delta on $102{,}200$ tokens and non-inferior ARC-Challenge/BoolQ accuracy), all $70$ frozen sub-$2\text{ KB}$ ($\le 1{,}048\text{ B}$ framed) configurations fail. Linear subspaces ($d \le 1024$) collapse even after $500$-step straight-through estimation and end-to-end KL+CE distillation ($+143.805\%$ at $1{,}048\text{ B}$; $+6.100\%$ when compressing even a single least-sensitive layer at $528\text{ B}$); full-rank directional asymmetry shrinks from $4.186\times$ to $1.294\times$; and sub-$4$-bit combine quantization hits a sharp cliff ($+11.682\%$ at \texttt{INT3}, $+51.994\%$ at \texttt{INT2}). We lock standard $2.0\times$ dynamic-gain \texttt{INT8} wire quantization (\texttt{armA2}, $2{,}058\text{ B}$ framed, $+0.307\%$ out-of-domain-calibrated perplexity delta). % source: results/frozen_codec_negative_curve.json, results/stage1d_dir_asym_results.json
