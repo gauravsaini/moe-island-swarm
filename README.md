@@ -1,19 +1,19 @@
-# Can Neural Networks Speak a Secret Language Over Home Wi-Fi?
+# The Forward Pass Is a Communication Protocol
 
-**A First-Principles Study of Communication-First Mixture-of-Experts — From 256-Byte Emergent Secret Languages & Blind-Curve Swarms to 45.28 ms/word Two-Mac Wi-Fi Islands**
+**Communication-First Mixture of Experts: Why Distributed Intelligence Must Grow Around Narrow Latent Messages—Not Be Bolted Onto Single-Machine Models**
 
 **Author:** Gaurav Saini (Independent Researcher)
 
 - **Interactive Research Post (GitHub Pages `/docs`):** [`docs/index.html`](docs/index.html)
-- **Paper I — Secret-Language & Blind-OPRF Swarm (PDF):** [`docs/swarm-paper.pdf`](docs/swarm-paper.pdf)
-- **Paper II — Frozen OLMoE 70-Arm Wall & 45 ms Wi-Fi Island (PDF):** [`docs/paper.pdf`](docs/paper.pdf) · LaTeX source in [`paper/moe_slot_swarm/main.tex`](paper/moe_slot_swarm/main.tex)
+- **Paper I — Decentralized Knowledge Swarm & Blind-OPRF Latent Protocol (PDF):** [`docs/swarm-paper.pdf`](docs/swarm-paper.pdf)
+- **Paper II — Why Communication Cannot Be Bolted Onto Frozen MoEs (PDF):** [`docs/paper.pdf`](docs/paper.pdf) · LaTeX source in [`paper/moe_slot_swarm/main.tex`](paper/moe_slot_swarm/main.tex)
 - **Verified Empirical Artifacts & MD5 Manifest:** [`docs/data/verified_metrics.json`](docs/data/verified_metrics.json) · [`results/`](results/)
 
-## The Story in Plain English
+## The Architectural Premise
 
-Today's distributed AI does two clumsy things: RAG ships entire private documents to one central server, while distributed Mixture-of-Experts (MoE) models assume terabit datacenter cables and stop sixteen times in the middle of every word to spray megabytes of numbers across the network.
+Every major Transformer and Mixture-of-Experts (MoE) system today begins from a single-machine illusion: design one monolithic brain assuming infinite local memory bandwidth, then try to bolt distribution onto it later—either shipping raw private documents into a central server (RAG) or stopping at every layer to spray megabytes of activations across `All-to-All` collectives.
 
-We asked a simpler question: **what if the forward pass itself is a communication protocol—where models and experts talk directly in a tiny secret language of numbers (zero English words shipped), while private files and heavy weights stay home?**
+**Communication-First Mixture of Experts** inverts that foundation: **distribution is the premise, and the forward pass itself is a communication protocol.** Separate experts and models keep their weights and private memory at home; local versus remote is just an address; and intelligence happens by exchanging tiny learned latent messages (`0` raw English words shipped).
 
 Across two companion studies, every experiment points to two plain physical laws:
 

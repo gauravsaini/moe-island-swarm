@@ -27,8 +27,8 @@
   urlcolor=blue!70!black
 }
 
-\title{\textbf{Why You Cannot Bolt a Tiny Code Inside a Frozen MoE---and\\
-How One-Trip Islands Make Two Macs Fast Over Home Wi-Fi}}
+\title{\textbf{Why Communication Cannot Be Bolted Onto Frozen Mixture-of-Experts:\\
+Rate-Distortion Walls, Routing Physics, and One-Trip Island Disaggregation}}
 
 \author{
   Gaurav Saini\\
@@ -44,8 +44,8 @@ How One-Trip Islands Make Two Macs Fast Over Home Wi-Fi}}
 % ABSTRACT — Feynman/Vaswani clear story; strictly measured claims; <= 250 words.
 % ===========================================================================
 \begin{abstract}
-When neural networks are trained from birth with narrow attention bottlenecks---or bridged across separate models at a question boundary---$256$--$264\text{ bytes}$ can carry a thought without raw text.
-Can we instead split an existing single-machine sparse Mixture-of-Experts (\textsc{OLMoE-1B-7B-0125-Instruct}, $16{\times}64$ experts, top-$8$, $d{=}2048$) across a $32\text{ GB}$ M5 MacBook Pro and an $8\text{ GB}$ M1 MacBook Air over home Wi-Fi without retraining? % source: results/olmoe_stage0_equivalence.json
+When distribution is the premise---training narrow attention bottlenecks from birth or bridging separate models at a query boundary---$256$--$264\text{ bytes}$ carry latent state without raw text.
+Can we instead bolt communication onto an existing single-machine sparse Mixture-of-Experts (\textsc{OLMoE-1B-7B-0125-Instruct}, $16{\times}64$ experts, top-$8$, $d{=}2048$) across heterogeneous $32\text{ GB}$ (M5 Pro) and $8\text{ GB}$ (M1 Air) consumer devices without retraining? % source: results/olmoe_stage0_equivalence.json
 Bundling expert $e$ across $16$ layers into $64$ logical slots ($51.92\text{ MB/slot}$ in \texttt{INT4}) matches unsharded \texttt{FP32} logits to $1.16{\times}10^{-4}$ ($246/246$ tokens; $74.0\%$ accuracy), yet hits two physical walls. % source: results/olmoe_stage0_equivalence.json
 First, across $70$ frozen codecs ($102{,}200$ WikiText-2 tokens), zero sub-$2\text{ KB}$ ($\le 1{,}048\text{ B}$) packets pass $+2.0\%$ perplexity ($+5.525\%$ best at $1{,}040\text{ B}$; $+11.682\%$ \texttt{INT3} cliff), locking packets at $2{,}058\text{ B}$ dynamic-gain \texttt{INT8} (\texttt{armA2}, $+0.307\%$). % source: results/stage1d_dir_asym_results.json, results/frozen_codec_negative_curve.json
 Second, $16$ Wi-Fi stops per token ($122.96\text{ ms}$ floor) lull Apple Silicon into $+332.3\text{ ms/tok}$ of DVFS sleep ($562.644\text{ ms/tok}$ decode), while $6{,}208$ routed tokens show coin-flip vertical locality ($12.38\%$) and prose min-cuts rebounding on code ($8.853{\to}15.344$ trips). % source: results/stage3a_armA2_direct_lan_results.json, results/stage3a_step1_profiler_results.json, results/stage_v2_routing_physics_audit.json

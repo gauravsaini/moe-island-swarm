@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Can Neural Networks Speak a Secret Language Over Home Wi-Fi? · Gaurav Saini</title>
-  <meta name="description" content="A first-principles detective story on Communication-First Mixture-of-Experts: how we caught a fake secret language on frozen LLMs, grew a real 256-byte secret language from birth, bridged Llama and Qwen in one 264-byte pass with blind-curve privacy, and cut two-Mac MoE Wi-Fi decoding from 563 ms to 45.3 ms per word." />
+  <title>The Forward Pass Is a Communication Protocol · Gaurav Saini</title>
+  <meta name="description" content="Communication-First Mixture of Experts: why distributed intelligence must grow around narrow latent messages—from 256-byte emergent attention protocols and 264-byte cross-family Blind-OPRF swarms to the 70-arm physical wall against retrofitting single-machine MoEs." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -13,22 +13,22 @@
     <aside class="toc-rail" aria-label="Table of contents">
       <nav class="toc-sticky">
         <div class="toc-header">
-          <span>The Detective Story</span>
+          <span>Architecture &amp; Proofs</span>
           <span id="toc-progress-pct" class="mono">0%</span>
         </div>
         <div class="toc-progress-bar">
           <div id="toc-progress-fill" class="toc-progress-fill"></div>
         </div>
         <ul class="toc-list">
-          <li><a href="#tldr" class="active">The Whole Story on Half a Page</a></li>
-          <li><a href="#dont-fool-yourself">1. Don't Fool Yourself: Fake vs Real Secret Languages</a></li>
-          <li><a href="#cross-family-bridge">2. Teaching Llama &amp; Qwen to Share a Thought in 264 Bytes</a></li>
-          <li><a href="#frozen-wall">3. Why You Can't Bolt That Code Inside an Existing MoE (0/70)</a></li>
-          <li><a href="#sixteen-trips">4. Why 16 Wi-Fi Trips per Word Put Macs to Sleep</a></li>
-          <li><a href="#horizontal-island">5. Talk Once per Word &amp; Keep Chips Awake (45.3 ms!)</a></li>
-          <li><a href="#wan-waves">6. Guessing 6 Words Ahead With Zero Math Drift</a></li>
+          <li><a href="#tldr" class="active">The Architectural Inversion</a></li>
+          <li><a href="#dont-fool-yourself">1. Don't Fool Yourself: Fake vs Real Latent Protocols</a></li>
+          <li><a href="#cross-family-bridge">2. Cross-Family 264 B Bridges &amp; Blind-Curve Privacy</a></li>
+          <li><a href="#frozen-wall">3. Why You Can't Bolt It Onto Frozen MoEs (0/70)</a></li>
+          <li><a href="#sixteen-trips">4. Why 16 Per-Layer Barriers Put Silicon to Sleep</a></li>
+          <li><a href="#horizontal-island">5. One-Trip Device Islands (45.3 ms Live Decode)</a></li>
+          <li><a href="#wan-waves">6. Zero-Drift 6-Word Waves &amp; LAN-to-WAN Crossover</a></li>
           <li><a href="#wire-privacy">7. Open the Packets: Why "No Text" Is Not Privacy</a></li>
-          <li><a href="#laws-and-proofs">8. Two Simple Laws, Gate Proofs &amp; Checksums</a></li>
+          <li><a href="#laws-and-proofs">8. Two Physical Laws, Gate Proofs &amp; Checksums</a></li>
         </ul>
       </nav>
     </aside>
@@ -37,10 +37,10 @@
     <main>
       <article>
         <header class="post-header">
-          <div class="eyebrow sans">Communication-First Mixture-of-Experts · A First-Principles Detective Story</div>
-          <h1 class="post-title">Can Neural Networks Speak a Secret Language Over Home Wi-Fi?</h1>
+          <div class="eyebrow sans">Communication-First Mixture of Experts · Architecture, Latent Protocols &amp; Physical Boundaries</div>
+          <h1 class="post-title">The Forward Pass Is a Communication Protocol</h1>
           <p class="post-subtitle">
-            How we caught ourselves faking communication on frozen LLMs, grew a real 256-byte secret language from birth, bridged Llama and Qwen in one 264-byte pass with blind-curve privacy, and learned why splitting an existing sparse MoE across two laptops takes <strong>1 Wi-Fi trip per word (45.28&nbsp;ms)</strong>—not 16 (562.6&nbsp;ms).
+            Communication-First Mixture of Experts: why distributed intelligence must grow around narrow latent messages—not be bolted onto single-machine models.
           </p>
 
           <div class="meta-grid">
@@ -55,20 +55,20 @@
               <div style="font-size:0.76rem;color:var(--ink-muted);">Zero-Pickle SafeTensors + JSON</div>
             </div>
             <div>
-              <div class="meta-label">Models Tested</div>
+              <div class="meta-label">Models &amp; Regimes</div>
               <div class="meta-val">Scratch · Llama · Qwen · OLMoE</div>
               <div style="font-size:0.76rem;color:var(--ink-muted);">21.8M to 6.9B Parameters</div>
             </div>
             <div>
-              <div class="meta-label">Living-Room Hardware</div>
-              <div class="meta-val">32 GB Pro + 8 GB Air (+ CPU)</div>
-              <div style="font-size:0.76rem;color:var(--ink-muted);">Home Wi-Fi (7.38 ms) &amp; Live WAN</div>
+              <div class="meta-label">Physical Testbeds</div>
+              <div class="meta-val">GPU · CPU · Heterogeneous Macs</div>
+              <div style="font-size:0.76rem;color:var(--ink-muted);">Live TCP, Direct LAN &amp; WAN</div>
             </div>
           </div>
 
           <div class="badge-row">
-            <a class="btn-link primary" href="swarm-paper.pdf" target="_blank" rel="noopener">Paper I: Secret-Language &amp; Blind-OPRF Swarm (PDF)</a>
-            <a class="btn-link primary" href="paper.pdf" target="_blank" rel="noopener">Paper II: OLMoE 70-Arm Wall &amp; 45 ms Wi-Fi Island (PDF)</a>
+            <a class="btn-link primary" href="swarm-paper.pdf" target="_blank" rel="noopener">Paper I: Decentralized Knowledge Swarm &amp; Blind OPRF (PDF)</a>
+            <a class="btn-link primary" href="paper.pdf" target="_blank" rel="noopener">Paper II: Why Communication Cannot Be Bolted Onto Frozen MoEs (PDF)</a>
             <a class="btn-link" href="data/verified_metrics.json" target="_blank" rel="noopener">Verified JSON Metrics &amp; MD5s</a>
             <a class="btn-link" href="#laws-and-proofs">BibTeX</a>
           </div>
@@ -77,7 +77,7 @@
         <!-- TL;DR -->
         <section id="tldr">
           <div class="tldr-box">
-            <div class="tldr-title">The Whole Story on Half a Page</div>
+            <div class="tldr-title">The Architectural Inversion on Half a Page</div>
             <p>
               <strong>The puzzle:</strong> Suppose two people in different rooms want to solve a problem together, and each room holds half the clues—or half the brain. Today's AI systems do this in two clumsy ways. Cloud RAG ships entire filing cabinets of private text into one central server. Distributed Mixture-of-Experts (MoE) models assume terabit datacenter wires, stopping at every single layer—sixteen times in the middle of every word—to spray megabytes of numbers back and forth.
             </p>
@@ -654,22 +654,22 @@
             </div>
             <p style="font-size:0.85rem;color:var(--ink-secondary);margin:8px 0 10px;">
               <strong>Paper I:</strong> Gaurav Saini. “A Decentralized, Privacy-Preserving Knowledge Swarm of Heterogeneous Edge LLMs.” Dec. 2026 (<a href="swarm-paper.pdf" target="_blank" rel="noopener">PDF</a>).<br />
-              <strong>Paper II:</strong> Gaurav Saini. “Why You Cannot Bolt a Tiny Code Inside a Frozen MoE—and How One-Trip Islands Make Two Macs Fast Over Home Wi-Fi.” Dec. 2026 (<a href="paper.pdf" target="_blank" rel="noopener">PDF</a>).
+              <strong>Paper II:</strong> Gaurav Saini. “Why Communication Cannot Be Bolted Onto Frozen Mixture-of-Experts: Rate-Distortion Walls, Routing Physics, and One-Trip Island Disaggregation.” Dec. 2026 (<a href="paper.pdf" target="_blank" rel="noopener">PDF</a>).
             </p>
             <pre id="bibtex-block" class="cite-pre mono">@misc{saini2026secretlanguageswarm,
   title  = {{A Decentralized, Privacy-Preserving Knowledge Swarm of Heterogeneous Edge LLMs}},
   author = {Saini, Gaurav},
   year   = {2026},
   month  = {December},
-  note   = {Companion Paper I: 256 B scratch secret language, 264 B cross-family latent bridge, and Blind NIST P-256 OPRF.}
+  note   = {Companion Paper I: 256 B emergent remote-KV protocol, 264 B cross-family latent bridge, and Blind NIST P-256 OPRF.}
 }
 
 @misc{saini2026moeislandswarm,
-  title  = {{Why You Cannot Bolt a Tiny Code Inside a Frozen MoE---and How One-Trip Islands Make Two Macs Fast Over Home Wi-Fi}},
+  title  = {{Why Communication Cannot Be Bolted Onto Frozen Mixture-of-Experts: Rate-Distortion Walls, Routing Physics, and One-Trip Island Disaggregation}},
   author = {Saini, Gaurav},
   year   = {2026},
   month  = {December},
-  note   = {Companion Paper II: 70-arm frozen MoE boundary and 45.28 ms/tok two-Mac Wi-Fi Horizontal Island on OLMoE-1B-7B.}
+  note   = {Companion Paper II: 70-arm frozen MoE boundary, 6,208-token routing physics, and 45.28 ms/tok one-trip Horizontal Island on OLMoE-1B-7B.}
 }</pre>
             <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:10px;">
               Licensed under CC BY 4.0 · 100% self-contained zero-CDN static site served via GitHub Pages (<code>/docs</code>).
